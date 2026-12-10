@@ -18,6 +18,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip the CMS, the API, Next.js internals and static files.
-  matcher: ['/((?!admin|api|_next|brand|favicon.ico|.*\\..*).*)'],
+  // Skip the CMS, the API, sign-in callbacks, Next.js internals and static files.
+  matcher: ['/((?!admin|api|auth|_next|brand|favicon.ico|.*\\..*).*)'],
 }

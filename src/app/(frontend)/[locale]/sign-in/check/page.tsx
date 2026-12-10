@@ -1,0 +1,42 @@
+import { notFound, redirect } from 'next/navigation'
+import React from 'react'
+
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
+import { isLocale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+
+export const dynamic = 'force-dynamic'
+
+// Where the emailed link lands. The button posts the one-time token to /auth/verify.
+export default async function CheckLinkPage(props: {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
+  const { locale } = await props.params
+  if (!isLocale(locale)) notFound()
+  const t = getDictionary(locale)
+  const { email, token } = await props.searchParams
+  if (!email || !token) redirect(`/${locale}/sign-in?error=link`)
+
+  return (
+    <>
+      <SiteHeader locale={locale} />
+      <main className="auth">
+        <div className="auth-panel">
+          <h1>{t.checkTitle}</h1>
+          <p className="auth-lead">{t.checkIntro.replace('{email}', email)}</p>
+          <form action="/auth/verify" method="post" className="auth-form">
+            <input type="hidden" name="email" value={email} />
+            <input type="hidden" name="token" value={token} />
+            <input type="hidden" name="locale" value={locale} />
+            <button type="submit" className="btn btn-primary" autoFocus>
+              {t.checkButton}
+            </button>
+          </form>
+        </div>
+      </main>
+      <SiteFooter locale={locale} />
+    </>
+  )
+}

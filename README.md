@@ -39,6 +39,18 @@ With `DEV_AUTO_LOGIN=true` in `.env`, `pnpm dev` signs you into `/admin` as the 
 - App: http://localhost:3000 (redirects to `/en` or `/zh` by browser language)
 - CMS: http://localhost:3000/admin. The first account you create becomes an organizer.
 
+## Sign-in
+
+Parents never use passwords. They sign in at `/en/sign-in` with Google or a one-time email link
+(15 minutes, single use). Both create the same Payload session as a password login, so `/admin`
+and the public site share it. Only organizers and leaders can open `/admin`.
+
+- **Email links locally:** without `RESEND_API_KEY`, the email is printed in the terminal and the
+  link is also shown on the page.
+- **Google:** set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (redirect URI
+  `<NEXT_PUBLIC_SERVER_URL>/auth/google/callback`). The Google button is hidden until they are set.
+- Code: `src/auth/`, `src/app/(frontend)/auth/`, `src/app/(frontend)/[locale]/sign-in/` and `account/`.
+
 ## What's here so far
 
 | Area | Where |

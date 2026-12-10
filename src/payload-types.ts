@@ -208,6 +208,13 @@ export interface User {
   id: number;
   name?: string | null;
   role: 'organizer' | 'leader' | 'parent';
+  /**
+   * Set when this person signs in with Google.
+   */
+  googleId?: string | null;
+  loginTokenHash?: string | null;
+  loginTokenExpires?: string | null;
+  loginTokenSentAt?: string | null;
   preferredLanguage?: ('en' | 'zh') | null;
   updatedAt: string;
   createdAt: string;
@@ -370,6 +377,10 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  googleId?: T;
+  loginTokenHash?: T;
+  loginTokenExpires?: T;
+  loginTokenSentAt?: T;
   preferredLanguage?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -1,11 +1,11 @@
-import Image from 'next/image'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import config from '@/payload.config'
-import { isLocale, localeLabels, locales, type Locale } from '@/i18n/config'
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
+import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 
 // Content comes from the CMS, so render on each request.
@@ -57,29 +57,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
 
   return (
     <>
-      <header className="topbar">
-        <Link href={`/${locale}`} className="brand">
-          <Image
-            src="/brand/crfs-logo-white-text.svg"
-            alt="Christian Respite Family Service"
-            width={200}
-            height={52}
-            priority
-          />
-        </Link>
-        <nav aria-label={t.language} className="lang">
-          {locales.map((l) => (
-            <Link
-              key={l}
-              href={`/${l}`}
-              lang={l === 'zh' ? 'zh-Hans' : 'en'}
-              aria-current={l === locale ? 'page' : undefined}
-            >
-              {localeLabels[l]}
-            </Link>
-          ))}
-        </nav>
-      </header>
+      <SiteHeader locale={locale} />
 
       <main>
         <section className="stage" aria-labelledby="hero-heading">
@@ -228,17 +206,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap">
-          <Image
-            src="/brand/crfs-logo-dark-text.svg"
-            alt=""
-            width={160}
-            height={42}
-          />
-          <p>{t.footer}</p>
-        </div>
-      </footer>
+      <SiteFooter locale={locale} />
     </>
   )
 }
