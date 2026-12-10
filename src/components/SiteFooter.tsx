@@ -1,16 +1,36 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import React from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { getPromoDictionary } from '@/i18n/promo'
+import { getScheduleDictionary } from '@/i18n/schedule'
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
+  const p = getPromoDictionary(locale)
+  const links = [
+    ['/schedule', getScheduleDictionary(locale).nav],
+    ['/watch', p.watch],
+    ['/photos', p.photos],
+    ['/donate', p.donate],
+    ['/contact', p.contact],
+  ]
   return (
     <footer className="footer">
-      <div className="wrap">
-        <Image src="/brand/crfs-logo-dark-text.svg" alt="" width={160} height={42} />
-        <p>{t.footer}</p>
+      <div className="wrap footer-inner">
+        <nav aria-label={p.footerNav} className="footer-nav">
+          {links.map(([href, label]) => (
+            <Link key={href} href={`/${locale}${href}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="footer-brand">
+          <Image src="/brand/crfs-logo-dark-text.svg" alt="" width={160} height={42} />
+          <p>{t.footer}</p>
+        </div>
       </div>
     </footer>
   )

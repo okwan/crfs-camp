@@ -223,6 +223,24 @@ async function seed() {
     log(`camp ${en.name}`)
   }
 
+  // Sample performance team (placeholder people: replace in the CMS)
+  await payload.delete({ collection: 'performers', where: { bio: { like: 'SAMPLE' } } })
+  const team = [
+    ['Avery Chan', 'director', 'SAMPLE: Directs the summer showcase and loves a big finale.', 'SAMPLE：负责夏季汇报演出，最爱盛大的结尾。'],
+    ['Jordan Wu', 'dancer', 'SAMPLE: Teaches hip hop and musical theatre dance.', 'SAMPLE：教授街舞和音乐剧舞蹈。'],
+    ['Mei Lin', 'singer', 'SAMPLE: Leads warm-ups and the camp choir.', 'SAMPLE：带领热身和营会合唱团。'],
+    ['Sam Okafor', 'actor', 'SAMPLE: Runs improv games and scene work.', 'SAMPLE：带领即兴游戏和场景排练。'],
+  ] as const
+  for (const [i, [name, role, en, zh]] of team.entries()) {
+    const doc = await payload.create({
+      collection: 'performers',
+      locale: 'en',
+      data: { name, role, bio: en, order: i, active: true },
+    })
+    await payload.update({ collection: 'performers', id: doc.id, locale: 'zh', data: { bio: zh } })
+  }
+  log('sample performance team')
+
   // Contact and donations
   await payload.updateGlobal({
     slug: 'site-settings',
