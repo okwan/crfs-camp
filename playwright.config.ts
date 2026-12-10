@@ -36,6 +36,8 @@ export default defineConfig({
   webServer: {
     command: 'pnpm dev',
     reuseExistingServer: true,
+    // The admin tests log in through the form, so turn off the dev auto-login.
+    env: { DEV_AUTO_LOGIN: 'false' },
     url: 'http://localhost:3000',
   },
 })
