@@ -711,3 +711,468 @@ h2 {
 .staff-note {
   margin: 0 0 2rem;
 }
+
+/* ---------- Sign-up form ---------- */
+
+a.cta {
+  text-decoration: none;
+}
+
+.btn-inline {
+  width: auto;
+  margin-top: 1.25rem;
+}
+
+.signup-head {
+  background: var(--stage);
+  color: #fff;
+  padding-block: clamp(2rem, 5vw, 3.25rem) clamp(4rem, 8vw, 5.5rem);
+}
+
+.signup-head h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.signup-head p {
+  margin: 0;
+  max-width: var(--measure);
+  color: #cfe3e9;
+}
+
+.signup-wrap {
+  max-width: 46rem;
+  margin-top: clamp(-3.5rem, -6vw, -2.5rem);
+  padding-bottom: clamp(3rem, 8vw, 5rem);
+}
+
+.signup,
+.signup-closed {
+  background: #fff;
+  border-radius: 20px;
+  border-top: 8px solid var(--sun);
+  box-shadow: 0 24px 50px -24px rgb(10 42 52 / 0.35);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.step {
+  border: 0;
+  margin: 0;
+  padding: 0 0 2rem;
+  min-width: 0;
+}
+
+.step + .step {
+  border-top: 1px solid var(--line);
+  padding-top: 1.75rem;
+}
+
+.step > legend {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  margin-bottom: 1rem;
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--stage);
+  color: var(--sun);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.field label,
+.yesno legend {
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-height: 48px;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid #9fb2b8;
+  border-radius: 12px;
+  font: inherit;
+  color: var(--charcoal);
+  background: #fff;
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--stage);
+}
+
+[aria-invalid='true'] {
+  border-color: #b3261e !important;
+}
+
+.field-error {
+  margin: 0.15rem 0 0;
+  color: #b3261e;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.grid-2,
+.grid-3 {
+  display: grid;
+  gap: 0 1rem;
+  align-items: end;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.camp-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.camp-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.camp-option:hover {
+  border-color: #9fb2b8;
+}
+
+.camp-option:has(input:checked) {
+  border-color: var(--stage);
+  background: #eef6f8;
+  box-shadow: inset 0 0 0 1px var(--stage);
+}
+
+.camp-option.is-full {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.camp-option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--stage);
+}
+
+.camp-option-body {
+  display: grid;
+}
+
+.camp-option-name {
+  font-weight: 700;
+}
+
+.camp-option-meta,
+.camp-option-spots {
+  font-size: 0.92rem;
+  color: #5c5c5c;
+}
+
+.camp-option-side {
+  display: grid;
+  justify-items: end;
+}
+
+.camp-option-fee {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.yesno {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.yesno legend {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+
+.yesno label,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.yesno input,
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--stage);
+  flex: none;
+}
+
+.yesno .field-error {
+  width: 100%;
+}
+
+.check {
+  align-items: flex-start;
+  margin: 1rem 0 0.25rem;
+}
+
+.check input {
+  margin-top: 0.2rem;
+}
+
+.waiver {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--mist, #f4f8fa);
+  border: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.waiver p {
+  margin: 0 0 0.75rem;
+}
+
+.signature {
+  font-style: italic;
+}
+
+.submit-row {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.signup-closed a {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Ticket page ---------- */
+
+.stage-compact {
+  padding-block: clamp(2rem, 6vw, 4rem) clamp(3rem, 7vw, 5rem);
+}
+
+.ticket-page-inner {
+  width: min(100% - 2.5rem, 40rem);
+  margin-inline: auto;
+}
+
+.ticket-flash {
+  margin: 0 0 1.75rem;
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.ticket-big {
+  transform: rotate(-1.5deg);
+  animation: none;
+}
+
+.ticket-big .ticket-title {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+}
+
+.ticket-camp {
+  margin: 0.35rem 0 0;
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+.ticket-status {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: rgb(41 41 41 / 0.1);
+}
+
+.ticket-status.status-paid {
+  background: var(--leaf);
+  color: #0d2b14;
+}
+
+.ticket.is-cancelled {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.ticket-details {
+  max-width: 40rem;
+  padding-block: 2.5rem 4rem;
+}
+
+.pay {
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  margin-bottom: 2rem;
+}
+
+.pay h2 {
+  margin-top: 0;
+}
+
+.pay-list {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pay-list dt {
+  font-size: 0.9rem;
+  color: #5c5c5c;
+}
+
+.pay-list dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+.copy-btn {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid #9fb2b8;
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.paid-note {
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: #2e7d46;
+}
+
+.cancel {
+  margin: 0 0 2rem;
+}
+
+.cancel summary {
+  cursor: pointer;
+  color: var(--teal-ink);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.cancel form {
+  margin-top: 0.5rem;
+}
+
+/* ---------- Account tickets ---------- */
+
+.ticket-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.mini-ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--charcoal);
+  text-decoration: none;
+  border-left: 6px solid var(--sun);
+}
+
+.mini-ticket:hover {
+  box-shadow: 0 6px 18px -10px rgb(10 42 52 / 0.5);
+}
+
+.mini-ticket.status-paid {
+  border-left-color: var(--leaf);
+}
+
+.mini-ticket.status-cancelled {
+  border-left-color: #b8b8b8;
+  opacity: 0.7;
+}
+
+.mini-name {
+  font-weight: 700;
+}
+
+.mini-camp {
+  grid-column: 1;
+  font-size: 0.92rem;
+  color: #5c5c5c;
+}
+
+.mini-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

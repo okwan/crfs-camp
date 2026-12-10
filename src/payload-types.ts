@@ -67,6 +67,8 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    registrations: Registration;
+    campers: Camper;
     seasons: Season;
     camps: Camp;
     media: Media;
@@ -78,6 +80,8 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    registrations: RegistrationsSelect<false> | RegistrationsSelect<true>;
+    campers: CampersSelect<false> | CampersSelect<true>;
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     camps: CampsSelect<false> | CampsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -92,9 +96,11 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'zh') | ('en' | 'zh')[];
   globals: {
+    'signup-settings': SignupSetting;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
+    'signup-settings': SignupSettingsSelect<false> | SignupSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'en' | 'zh';
@@ -126,38 +132,95 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Each sign-up is one camper in one camp. When a family’s e-transfer arrives, find the reference code and set the status to Paid.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "seasons".
+ * via the `definition` "registrations".
  */
-export interface Season {
+export interface Registration {
   id: number;
-  name: string;
-  year: number;
-  status: 'draft' | 'published' | 'archived';
-  signupOpens?: string | null;
-  signupCloses?: string | null;
-  poster?: (number | null) | Media;
+  ticketCode: string;
+  status: 'awaiting_payment' | 'paid' | 'cancelled';
+  camper: number | Camper;
+  camp: number | Camp;
+  guardian: number | User;
+  /**
+   * CAD, at the time of sign-up.
+   */
+  fee?: number | null;
+  paidAt?: string | null;
+  consent?: {
+    photos?: boolean | null;
+    video?: boolean | null;
+  };
+  waiver?: {
+    signedName?: string | null;
+    signedAt?: string | null;
+    version?: string | null;
+  };
+  language?: ('en' | 'zh') | null;
+  organizerNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "campers".
  */
-export interface Media {
+export interface Camper {
   id: number;
-  alt: string;
+  guardian: number | User;
+  firstName: string;
+  lastName: string;
+  fullName?: string | null;
+  dateOfBirth: string;
+  allergies?: string | null;
+  medical?: string | null;
+  supportNeeds?: string | null;
+  emergencyContact: {
+    name: string;
+    relationship?: string | null;
+    phone: string;
+  };
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  phone?: string | null;
+  role: 'organizer' | 'leader' | 'parent';
+  /**
+   * Set when this person signs in with Google.
+   */
+  googleId?: string | null;
+  loginTokenHash?: string | null;
+  loginTokenExpires?: string | null;
+  loginTokenSentAt?: string | null;
+  preferredLanguage?: ('en' | 'zh') | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -202,39 +265,37 @@ export interface Camp {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "seasons".
  */
-export interface User {
+export interface Season {
   id: number;
-  name?: string | null;
-  role: 'organizer' | 'leader' | 'parent';
-  /**
-   * Set when this person signs in with Google.
-   */
-  googleId?: string | null;
-  loginTokenHash?: string | null;
-  loginTokenExpires?: string | null;
-  loginTokenSentAt?: string | null;
-  preferredLanguage?: ('en' | 'zh') | null;
+  name: string;
+  year: number;
+  status: 'draft' | 'published' | 'archived';
+  signupOpens?: string | null;
+  signupCloses?: string | null;
+  poster?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -260,6 +321,14 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'registrations';
+        value: number | Registration;
+      } | null)
+    | ({
+        relationTo: 'campers';
+        value: number | Camper;
+      } | null)
     | ({
         relationTo: 'seasons';
         value: number | Season;
@@ -320,6 +389,59 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registrations_select".
+ */
+export interface RegistrationsSelect<T extends boolean = true> {
+  ticketCode?: T;
+  status?: T;
+  camper?: T;
+  camp?: T;
+  guardian?: T;
+  fee?: T;
+  paidAt?: T;
+  consent?:
+    | T
+    | {
+        photos?: T;
+        video?: T;
+      };
+  waiver?:
+    | T
+    | {
+        signedName?: T;
+        signedAt?: T;
+        version?: T;
+      };
+  language?: T;
+  organizerNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campers_select".
+ */
+export interface CampersSelect<T extends boolean = true> {
+  guardian?: T;
+  firstName?: T;
+  lastName?: T;
+  fullName?: T;
+  dateOfBirth?: T;
+  allergies?: T;
+  medical?: T;
+  supportNeeds?: T;
+  emergencyContact?:
+    | T
+    | {
+        name?: T;
+        relationship?: T;
+        phone?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "seasons_select".
  */
 export interface SeasonsSelect<T extends boolean = true> {
@@ -376,6 +498,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  phone?: T;
   role?: T;
   googleId?: T;
   loginTokenHash?: T;
@@ -442,6 +565,31 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "signup-settings".
+ */
+export interface SignupSetting {
+  id: number;
+  /**
+   * Change this whenever the waiver wording changes. Each sign-up records the version the parent agreed to.
+   */
+  waiverVersion: string;
+  /**
+   * Separate paragraphs with a blank line.
+   */
+  waiverText?: string | null;
+  /**
+   * Where families send camp fees by e-transfer.
+   */
+  paymentEmail?: string | null;
+  /**
+   * Extra payment instructions, such as the deadline or the security answer.
+   */
+  paymentNote?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
@@ -462,6 +610,19 @@ export interface SiteSetting {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "signup-settings_select".
+ */
+export interface SignupSettingsSelect<T extends boolean = true> {
+  waiverVersion?: T;
+  waiverText?: T;
+  paymentEmail?: T;
+  paymentNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -7,6 +8,8 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { fill, getSignupDictionary } from '@/i18n/signup'
+import { signupWindow } from '@/signup/server'
 
 // Content comes from the CMS, so render on each request.
 export const dynamic = 'force-dynamic'
@@ -24,6 +27,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
   const { locale } = await props.params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
+  const s = getSignupDictionary(locale)
 
   const payload = await getPayload({ config: await config })
 
@@ -52,6 +56,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
   const { contact, donate } = settings
 
   const year = season?.year ?? new Date().getFullYear() + 1
+  const signup = signupWindow(season ?? null)
   const firstCamp = camps[0]
   const days = firstCamp ? daysUntil(firstCamp.startDate) : null
 
@@ -65,9 +70,21 @@ export default async function HomePage(props: { params: Promise<{ locale: string
             <div className="stage-copy">
               <h1 id="hero-heading">{t.headline.replace('{year}', String(year))}</h1>
               <p className="intro">{t.intro}</p>
-              <span className="cta" aria-disabled="true">
-                {t.signUpSoon}
-              </span>
+              {signup.state === 'open' ? (
+                <Link className="cta" href={`/${locale}/sign-up`}>
+                  {s.signUpNow}
+                </Link>
+              ) : (
+                <span className="cta" aria-disabled="true">
+                  {signup.state === 'not_yet'
+                    ? fill(s.opensOn, {
+                        date: fmt(signup.opens, locale, { month: 'long', day: 'numeric' }),
+                      })
+                    : signup.state === 'closed'
+                      ? fill(s.closed, { year })
+                      : t.signUpSoon}
+                </span>
+              )}
             </div>
 
             <div className="ticket" role="img" aria-label={`${t.ticketTitle} ${year}`}>

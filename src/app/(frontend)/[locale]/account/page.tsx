@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { getPayload } from 'payload'
 import React from 'react'
 
 import { getCurrentUser } from '@/auth/currentUser'
@@ -7,6 +8,10 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { fill, getSignupDictionary } from '@/i18n/signup'
+import config from '@/payload.config'
+import { formatDate, formatRange } from '@/signup/dates'
+import { getPublishedSeason, signupWindow } from '@/signup/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,12 +19,31 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
   const { locale } = await props.params
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
+  const s = getSignupDictionary(locale)
 
   const user = await getCurrentUser()
   if (!user) redirect(`/${locale}/sign-in`)
 
+  const payload = await getPayload({ config: await config })
+  const [regs, season] = await Promise.all([
+    payload.find({
+      collection: 'registrations',
+      where: { guardian: { equals: user.id } },
+      overrideAccess: true,
+      depth: 1,
+      locale,
+      sort: '-createdAt',
+      limit: 50,
+    }),
+    getPublishedSeason(payload, locale),
+  ])
+  const window = signupWindow(season)
+
   const firstName = user.name?.trim().split(' ')[0]
   const isStaff = user.role === 'organizer' || user.role === 'leader'
+
+  const statusLabel = (st: string) =>
+    st === 'paid' ? s.statusPaid : st === 'cancelled' ? s.statusCancelled : s.statusAwaiting
 
   return (
     <>
@@ -29,8 +53,36 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
         <p className="auth-lead">{t.accountIntro.replace('{email}', user.email)}</p>
 
         <section className="campers" aria-labelledby="campers-heading">
-          <h2 id="campers-heading">{t.campersTitle}</h2>
-          <p>{t.campersEmpty}</p>
+          <h2 id="campers-heading">{s.myTickets}</h2>
+          {regs.docs.length === 0 ? (
+            <p>{window.state === 'open' ? s.noTickets : t.campersEmpty}</p>
+          ) : (
+            <ul className="ticket-list">
+              {regs.docs.map((r) => {
+                const camp = typeof r.camp === 'object' ? r.camp : null
+                const camper = typeof r.camper === 'object' ? r.camper : null
+                return (
+                  <li key={r.id}>
+                    <Link href={`/${locale}/tickets/${r.ticketCode}`} className={`mini-ticket status-${r.status}`}>
+                      <span className="mini-name">{camper ? `${camper.firstName} ${camper.lastName}` : r.ticketCode}</span>
+                      <span className="mini-camp">
+                        {camp ? `${camp.name} · ${formatRange(camp.startDate, camp.endDate, locale)}` : ''}
+                      </span>
+                      <span className="mini-status">{statusLabel(r.status)}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {window.state === 'open' && (
+            <Link className="btn btn-primary btn-inline" href={`/${locale}/sign-up`}>
+              {s.signUpCta}
+            </Link>
+          )}
+          {window.state === 'not_yet' && (
+            <p className="hint">{fill(s.opensOn, { date: formatDate(window.opens, locale, { year: 'numeric' }) })}</p>
+          )}
         </section>
 
         {isStaff && (

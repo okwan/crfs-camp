@@ -1,0 +1,118 @@
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+import React from 'react'
+
+import { getCurrentUser } from '@/auth/currentUser'
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
+import { isLocale } from '@/i18n/config'
+import { fill, getSignupDictionary } from '@/i18n/signup'
+import config from '@/payload.config'
+import { formatDate, formatRange } from '@/signup/dates'
+import { campsWithSpots, getPublishedSeason, signupWindow } from '@/signup/server'
+
+import { SignupForm, type CamperOption, type CampOption } from './SignupForm'
+
+export const dynamic = 'force-dynamic'
+
+export default async function SignUpPage(props: {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
+  const { locale } = await props.params
+  if (!isLocale(locale)) notFound()
+  const t = getSignupDictionary(locale)
+  const { camp: initialCampId } = await props.searchParams
+
+  const user = await getCurrentUser()
+  if (!user) redirect(`/${locale}/sign-in`)
+
+  const payload = await getPayload({ config: await config })
+  const season = await getPublishedSeason(payload, locale)
+  const window = signupWindow(season)
+
+  let body: React.ReactNode
+  if (window.state !== 'open') {
+    const message =
+      window.state === 'not_yet'
+        ? fill(t.opensOn, { date: formatDate(window.opens, locale, { year: 'numeric' }) })
+        : window.state === 'closed'
+          ? fill(t.closed, { year: window.season.year })
+          : t.opensOn.replace(' {date}', '')
+    body = (
+      <div className="signup-closed">
+        <p className="auth-lead">{message}</p>
+        <Link href={`/${locale}/account`}>{t.back}</Link>
+      </div>
+    )
+  } else {
+    const [camps, campersRes, settings] = await Promise.all([
+      campsWithSpots(payload, window.season.id, locale),
+      payload.find({
+        collection: 'campers',
+        where: { guardian: { equals: user.id } },
+        overrideAccess: true,
+        sort: 'firstName',
+        limit: 50,
+      }),
+      payload.findGlobal({ slug: 'signup-settings', locale }),
+    ])
+
+    const campOptions: CampOption[] = camps.map((c) => ({
+      id: c.id,
+      name: c.name,
+      dates: formatRange(c.startDate, c.endDate, locale),
+      ages:
+        c.minAge != null || c.maxAge != null
+          ? fill(t.agesShort, { min: c.minAge ?? '', max: c.maxAge ?? '' })
+          : null,
+      fee: c.price ?? null,
+      spotsLeft: c.spotsLeft,
+    }))
+
+    const camperOptions: CamperOption[] = campersRes.docs.map((c) => ({
+      id: c.id,
+      name: `${c.firstName} ${c.lastName}`,
+      allergies: c.allergies ?? '',
+      medical: c.medical ?? '',
+      supportNeeds: c.supportNeeds ?? '',
+      emergencyName: c.emergencyContact?.name ?? '',
+      emergencyRelationship: c.emergencyContact?.relationship ?? '',
+      emergencyPhone: c.emergencyContact?.phone ?? '',
+    }))
+
+    const waiverParagraphs = (settings.waiverText ?? '')
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+
+    body = (
+      <SignupForm
+        locale={locale}
+        t={t}
+        camps={campOptions}
+        campers={camperOptions}
+        guardian={{ name: user.name ?? '', phone: user.phone ?? '' }}
+        waiverParagraphs={waiverParagraphs}
+        initialCampId={initialCampId}
+      />
+    )
+  }
+
+  return (
+    <>
+      <SiteHeader locale={locale} path="/sign-up" />
+      <main className="signup-page">
+        <div className="signup-head">
+          <div className="wrap">
+            <h1>{t.title}</h1>
+            <p>{t.intro}</p>
+          </div>
+        </div>
+        <div className="wrap signup-wrap">{body}</div>
+      </main>
+      <SiteFooter locale={locale} />
+    </>
+  )
+}
