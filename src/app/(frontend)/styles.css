@@ -2907,3 +2907,119 @@ html[data-intro='skip'] .intro-screen {
   border-left: 6px solid var(--sun);
   font-weight: 600;
 }
+
+/* ---------- Ticket QR and check-in ---------- */
+
+.checkin-qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 2px dashed var(--teal);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.checkin-qr h2 {
+  margin: 0 0 0.25rem;
+  font-size: var(--step-1);
+}
+
+.checkin-qr-code {
+  width: 11rem;
+  flex: none;
+}
+
+.checkin-qr-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.checkin {
+  padding-block: 2rem 4rem;
+  max-width: 36rem;
+}
+
+.checkin-card {
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(15 57 70 / 0.12);
+}
+
+.checkin-camp {
+  margin: 0;
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+
+.checkin-name {
+  margin: 0.25rem 0 0.75rem;
+  font-size: var(--step-3, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.checkin-warn {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #fde8eb;
+  color: #8a2433;
+  font-weight: 700;
+}
+
+.checkin-note {
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: #fff4dc;
+  font-weight: 600;
+}
+
+.checkin-flags {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.checkin-flags dt {
+  font-weight: 800;
+  color: #8a2433;
+}
+
+.checkin-flags dd {
+  margin: 0;
+}
+
+.checkin-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.checkin-actions .btn {
+  min-height: 60px;
+  font-size: var(--step-1);
+}
+
+.checkin-done {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 14px;
+  background: #e3f4e7;
+  color: #1f5c31;
+  font-size: var(--step-1);
+  font-weight: 800;
+  text-align: center;
+}
+
+.checkin-done.status-late {
+  background: #fff4dc;
+  color: #6b4a00;
+}
+
+.checkin-signin {
+  margin-top: 1rem;
+}

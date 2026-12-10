@@ -15,6 +15,8 @@ import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import { daysUntil, formatDate, formatRange } from '@/signup/dates'
 
+import { checkInQr } from '@/attendance/checkin'
+
 import { cancelRegistration } from './actions'
 
 export const dynamic = 'force-dynamic'
@@ -53,6 +55,8 @@ export default async function TicketPage(props: {
   const statusLabel =
     status === 'paid' ? t.statusPaid : status === 'cancelled' ? t.statusCancelled : t.statusAwaiting
   const canCancel = status !== 'cancelled' && days > 0
+
+  const qr = status !== 'cancelled' ? await checkInQr(locale, code) : null
 
   const st = getScheduleDictionary(locale)
   const seasonId = typeof camp.season === 'object' ? camp.season.id : camp.season
@@ -135,6 +139,17 @@ export default async function TicketPage(props: {
             </section>
           )}
           {status === 'paid' && <p className="paid-note">{t.paidNote}</p>}
+          {qr && (
+            <section className="checkin-qr" aria-labelledby="qr-heading">
+              {/* Drawn by the qrcode library from our own check-in link. */}
+              <div className="checkin-qr-code" role="img" aria-label={code} dangerouslySetInnerHTML={{ __html: qr }} />
+              <div>
+                <h2 id="qr-heading">{t.checkInCode}</h2>
+                <p className="hint">{t.checkInCodeHint}</p>
+                <p className="mono">{code}</p>
+              </div>
+            </section>
+          )}
           {status === 'cancelled' && <p className="hint">{t.cancelledNote}</p>}
 
           {status !== 'cancelled' && (

@@ -41,7 +41,11 @@ test.describe('Photo album', () => {
   })
 
   test('leaders see who has no photo consent before uploading', async ({ page }) => {
-    await signIn(page, 'leader@crfs.test')
+    // By password: the attendance spec signs the leader in by email link at the same time.
+    const login = await page.context().request.post('http://localhost:3000/api/users/login', {
+      data: { email: 'leader@crfs.test', password: 'camp2027!' },
+    })
+    expect(login.ok()).toBeTruthy()
     await page.goto('http://localhost:3000/en/photos')
     await page.getByRole('link', { name: /Junior Stars/ }).click()
     await expect(page.locator('.no-consent')).toContainText('Noah Santos')
