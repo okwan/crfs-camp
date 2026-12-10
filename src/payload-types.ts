@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     registrations: Registration;
     campers: Camper;
+    attendance: Attendance;
     seasons: Season;
     camps: Camp;
     updates: Update;
@@ -83,6 +84,7 @@ export interface Config {
   collectionsSelect: {
     registrations: RegistrationsSelect<false> | RegistrationsSelect<true>;
     campers: CampersSelect<false> | CampersSelect<true>;
+    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     camps: CampsSelect<false> | CampsSelect<true>;
     updates: UpdatesSelect<false> | UpdatesSelect<true>;
@@ -322,6 +324,27 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Leaders take attendance on the site under My account → Take attendance.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance".
+ */
+export interface Attendance {
+  id: number;
+  /**
+   * Camp day, YYYY-MM-DD (Vancouver time).
+   */
+  date: string;
+  status: 'present' | 'late' | 'absent';
+  registration: number | Registration;
+  camp: number | Camp;
+  camper: number | Camper;
+  note?: string | null;
+  markedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -380,6 +403,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'campers';
         value: number | Camper;
+      } | null)
+    | ({
+        relationTo: 'attendance';
+        value: number | Attendance;
       } | null)
     | ({
         relationTo: 'seasons';
@@ -493,6 +520,21 @@ export interface CampersSelect<T extends boolean = true> {
         relationship?: T;
         phone?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance_select".
+ */
+export interface AttendanceSelect<T extends boolean = true> {
+  date?: T;
+  status?: T;
+  registration?: T;
+  camp?: T;
+  camper?: T;
+  note?: T;
+  markedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

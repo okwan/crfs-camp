@@ -192,6 +192,7 @@ async function seed() {
   log('season Summer 2027 (published)')
 
   // Camps: replace this season's camps with the samples
+  await payload.delete({ collection: 'attendance', where: { 'camp.season': { equals: season.id } } })
   await payload.delete({ collection: 'registrations', where: { 'camp.season': { equals: season.id } } })
   await payload.delete({ collection: 'updates', where: { season: { equals: season.id } } })
   await payload.delete({ collection: 'camps', where: { season: { equals: season.id } } })
@@ -307,6 +308,49 @@ async function seed() {
     },
   })
   log('sample family: Pat Parent with Sam, ticket CRFS-SAMPLE')
+
+  // A few more families in the first camp, so the leaders' roll call has a real-looking list
+  const more = [
+    ['Grace Lee', 'grace.lee', '604-555-0111', 'Ethan', 'Lee', '2019-02-03', '', true],
+    ['Wei Zhang', 'wei.zhang', '604-555-0122', 'Lily', 'Zhang', '2017-11-20', 'Dairy', true],
+    ['Maria Santos', 'maria.santos', '604-555-0133', 'Noah', 'Santos', '2018-08-09', '', false],
+    ['Ji-woo Park', 'jiwoo.park', '604-555-0144', 'Hana', 'Park', '2019-06-30', 'Bee stings (EpiPen in bag)', true],
+  ] as const
+  for (const [guardianName, handle, phone, first, last, dob, allergies, photos] of more) {
+    const email = `${handle}@crfs.test`
+    const found = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
+    const data = { email, name: guardianName, phone, role: 'parent' as const, password: DEV_PASSWORD }
+    const g = found.docs[0]
+      ? await payload.update({ collection: 'users', id: found.docs[0].id, data })
+      : await payload.create({ collection: 'users', data })
+    await payload.delete({ collection: 'campers', where: { guardian: { equals: g.id } } })
+    const kid = await payload.create({
+      collection: 'campers',
+      data: {
+        guardian: g.id,
+        firstName: first,
+        lastName: last,
+        dateOfBirth: `${dob}T00:00:00.000Z`,
+        allergies,
+        emergencyContact: { name: `${guardianName.split(' ')[0]}'s sibling`, relationship: 'Uncle', phone },
+      },
+    })
+    await payload.create({
+      collection: 'registrations',
+      data: {
+        ticketCode: `CRFS-${handle.slice(0, 4).toUpperCase()}${first.slice(0, 2).toUpperCase()}`,
+        status: 'paid',
+        camper: kid.id,
+        camp: firstCamp.id,
+        guardian: g.id,
+        fee: firstCamp.price,
+        language: handle === 'wei.zhang' ? 'zh' : 'en',
+        consent: { photos, video: photos },
+        waiver: { signedName: guardianName, signedAt: new Date().toISOString(), version: 'sample-1' },
+      },
+    })
+  }
+  log(`${more.length} more sample families in ${firstCamp.name}`)
 
   // Sample updates (not emailed: emailFamilies is off)
   const samples = [

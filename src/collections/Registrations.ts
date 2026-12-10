@@ -89,6 +89,12 @@ export const Registrations: CollectionConfig = {
     { name: 'organizerNotes', type: 'textarea' },
   ],
   hooks: {
+    // Attendance marks belong to a sign-up, so they go with it.
+    beforeDelete: [
+      async ({ id, req }) => {
+        await req.payload.delete({ collection: 'attendance', where: { registration: { equals: id } }, req })
+      },
+    ],
     beforeChange: [
       ({ data, originalDoc }) => {
         if (data.status === 'paid' && originalDoc?.status !== 'paid') data.paidAt = new Date().toISOString()
