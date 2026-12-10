@@ -479,7 +479,13 @@ async function seed() {
     const data = await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer()
     await payload.create({
       collection: 'photos',
-      data: { camp: firstCamp.id, caption: captions[i], consentConfirmed: true },
+      data: {
+        camp: firstCamp.id,
+        caption: captions[i],
+        consentConfirmed: true,
+        // Spread over the first days of camp, so the album shows its day headings.
+        createdAt: new Date(new Date(firstCamp.startDate).getTime() + Math.floor(i / 2) * 864e5 + 3 * 36e5).toISOString(),
+      },
       file: { data, mimetype: 'image/jpeg', name: `sample-${i + 1}.jpg`, size: data.length },
     })
   }

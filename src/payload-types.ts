@@ -277,6 +277,10 @@ export interface Camp {
   } | null;
   leaders?: (number | User)[] | null;
   /**
+   * After this date families can no longer see or download this camp’s photos. Staff still can, and can delete them under Photos. Leave empty to keep the album open.
+   */
+  albumClosesOn?: string | null;
+  /**
    * Day 1 is the first day of camp, so the schedule still works if you copy this camp to next year. Times use the 24-hour clock, like 09:00 or 15:30.
    */
   schedule?:
@@ -776,6 +780,7 @@ export interface CampsSelect<T extends boolean = true> {
   location?: T;
   description?: T;
   leaders?: T;
+  albumClosesOn?: T;
   schedule?:
     | T
     | {
