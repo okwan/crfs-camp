@@ -76,6 +76,8 @@ export interface Config {
     photos: Photo;
     performers: Performer;
     videos: Video;
+    stars: Star;
+    contests: Contest;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -94,6 +96,8 @@ export interface Config {
     photos: PhotosSelect<false> | PhotosSelect<true>;
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
+    stars: StarsSelect<false> | StarsSelect<true>;
+    contests: ContestsSelect<false> | ContestsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -458,6 +462,73 @@ export interface Video {
   createdAt: string;
 }
 /**
+ * Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stars".
+ */
+export interface Star {
+  id: number;
+  status: 'draft' | 'submitted' | 'approved' | 'rejected';
+  contest: number | Contest;
+  starName: string;
+  creatorName: string;
+  bioEn?: string | null;
+  bioZh?: string | null;
+  catchphrase?: string | null;
+  /**
+   * What the child picked. The portrait is drawn from these.
+   */
+  choices:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  generations?: number | null;
+  writtenBy?: ('ai' | 'builtin') | null;
+  /**
+   * When the parent agreed to enter the star in the contest.
+   */
+  parentConsentAt?: string | null;
+  guardian: number | User;
+  votes?: number | null;
+  /**
+   * Private. Not shown to the family.
+   */
+  moderatorNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The newest contest whose entry dates have started is the one kids play.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contests".
+ */
+export interface Contest {
+  id: number;
+  name: string;
+  year: number;
+  /**
+   * Optional, like “Stars of the ocean”. Shown to kids and given to the story writer.
+   */
+  theme?: string | null;
+  entriesOpen: string;
+  entriesClose: string;
+  votingOpens?: string | null;
+  votingCloses?: string | null;
+  /**
+   * How many star stories one family account can create. Keeps the AI bill small.
+   */
+  generationsPerAccount?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -516,6 +587,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'videos';
         value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'stars';
+        value: number | Star;
+      } | null)
+    | ({
+        relationTo: 'contests';
+        value: number | Contest;
       } | null)
     | ({
         relationTo: 'media';
@@ -763,6 +842,44 @@ export interface VideosSelect<T extends boolean = true> {
   order?: T;
   featured?: T;
   description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stars_select".
+ */
+export interface StarsSelect<T extends boolean = true> {
+  status?: T;
+  contest?: T;
+  starName?: T;
+  creatorName?: T;
+  bioEn?: T;
+  bioZh?: T;
+  catchphrase?: T;
+  choices?: T;
+  generations?: T;
+  writtenBy?: T;
+  parentConsentAt?: T;
+  guardian?: T;
+  votes?: T;
+  moderatorNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contests_select".
+ */
+export interface ContestsSelect<T extends boolean = true> {
+  name?: T;
+  year?: T;
+  theme?: T;
+  entriesOpen?: T;
+  entriesClose?: T;
+  votingOpens?: T;
+  votingCloses?: T;
+  generationsPerAccount?: T;
   updatedAt?: T;
   createdAt?: T;
 }

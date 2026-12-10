@@ -6,12 +6,14 @@ import type { Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPromoDictionary } from '@/i18n/promo'
 import { getScheduleDictionary } from '@/i18n/schedule'
+import { getStarDictionary } from '@/i18n/star'
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
   const p = getPromoDictionary(locale)
   const links = [
     ['/schedule', getScheduleDictionary(locale).nav],
+    ['/star', getStarDictionary(locale).nav],
     ['/watch', p.watch],
     ['/photos', p.photos],
     ['/donate', p.donate],
