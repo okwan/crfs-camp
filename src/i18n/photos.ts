@@ -27,6 +27,12 @@ const en = {
   hide: 'Hide from families',
   hidden: 'Hidden',
   staffOnly: 'Only staff see hidden photos.',
+  day: 'Day {n}',
+  beforeCamp: 'Before camp',
+  afterCamp: 'After camp',
+  closesOn: 'Families can see this album until {date}.',
+  closedFamily: 'This album closed on {date}. We hope you saved your favourites!',
+  closedStaff: 'Families can no longer see this album (closed {date}). You can delete these photos under Photos in the CMS.',
 }
 
 const zh: typeof en = {
@@ -55,7 +61,12 @@ const zh: typeof en = {
   needConsent: '请先勾选同意框。',
   hide: '对家庭隐藏',
   hidden: '已隐藏',
-  staffOnly: '只有工作人员能看到已隐藏的照片。',
+  staffOnly: '只有工作人员能看到已隐藏的照片。',  day: '第 {n} 天',
+  beforeCamp: '营会开始前',
+  afterCamp: '营会结束后',
+  closesOn: '家庭可以查看此相册至 {date}。',
+  closedFamily: '此相册已于 {date} 关闭。希望你已保存喜欢的照片！',
+  closedStaff: '家庭已无法查看此相册（{date} 关闭）。你可以在 CMS 的“照片”中删除这些照片。',
 }
 
 export type PhotosDictionary = typeof en

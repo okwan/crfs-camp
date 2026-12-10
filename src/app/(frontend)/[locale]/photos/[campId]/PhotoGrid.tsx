@@ -17,6 +17,19 @@ export type GridPhoto = {
   height: number
   hidden: boolean
   filename: string
+  /** The camp day it was added, like "Day 2 · Tuesday". Photos are shown under these headings. */
+  group: string
+}
+
+/** Photos in their order, split under day headings, each keeping its place in the whole album. */
+function groupsOf(photos: GridPhoto[]) {
+  const groups: { label: string; items: { p: GridPhoto; i: number }[] }[] = []
+  photos.forEach((p, i) => {
+    const last = groups[groups.length - 1]
+    if (last && last.label === p.group) last.items.push({ p, i })
+    else groups.push({ label: p.group, items: [{ p, i }] })
+  })
+  return groups
 }
 
 export function PhotoGrid({ photos, canHide, t }: { photos: GridPhoto[]; canHide: boolean; t: PhotosDictionary }) {
@@ -65,16 +78,21 @@ export function PhotoGrid({ photos, canHide, t }: { photos: GridPhoto[]; canHide
 
   return (
     <>
-      <ul className="photo-grid">
-        {photos.map((p, i) => (
-          <li key={p.id} className={p.hidden ? 'is-hidden' : undefined}>
-            <button type="button" onClick={() => show(i)} aria-label={p.caption || fill(t.photoOf, { i: i + 1, n: photos.length })}>
-              <img src={p.thumb} alt="" loading="lazy" width={300} height={300} />
-            </button>
-            {p.hidden && <span className="photo-hidden-tag">{t.hidden}</span>}
-          </li>
-        ))}
-      </ul>
+      {groupsOf(photos).map((g) => (
+        <section key={g.label} className="photo-day" aria-label={g.label}>
+          {g.label && <h2 className="photo-day-heading">{g.label}</h2>}
+          <ul className="photo-grid">
+            {g.items.map(({ p, i }) => (
+              <li key={p.id} className={p.hidden ? 'is-hidden' : undefined}>
+                <button type="button" onClick={() => show(i)} aria-label={p.caption || fill(t.photoOf, { i: i + 1, n: photos.length })}>
+                  <img src={p.thumb} alt="" loading="lazy" width={300} height={300} />
+                </button>
+                {p.hidden && <span className="photo-hidden-tag">{t.hidden}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <dialog
         ref={dialog}

@@ -2889,3 +2889,21 @@ html[data-intro='skip'] .intro-screen {
 .rollcall-download a {
   color: var(--teal-ink);
 }
+
+.photo-day + .photo-day {
+  margin-top: 2rem;
+}
+
+.photo-day-heading {
+  margin: 1.5rem 0 0.75rem;
+  font-size: var(--step-1);
+}
+
+.album-closed {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #fff4dc;
+  border-left: 6px solid var(--sun);
+  font-weight: 600;
+}

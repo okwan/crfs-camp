@@ -62,6 +62,16 @@ export const Camps: CollectionConfig = {
       filterOptions: { role: { equals: 'leader' } },
     },
     {
+      name: 'albumClosesOn',
+      type: 'date',
+      label: 'Photo album closes on',
+      admin: {
+        position: 'sidebar',
+        description:
+          'After this date families can no longer see or download this camp’s photos. Staff still can, and can delete them under Photos. Leave empty to keep the album open.',
+      },
+    },
+    {
       name: 'schedule',
       type: 'array',
       labels: { singular: 'Day', plural: 'Days' },

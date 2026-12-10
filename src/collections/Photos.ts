@@ -21,16 +21,34 @@ export async function familyCampIds(
   return [...new Set(regs.docs.map((r) => idOf(r.camp)))]
 }
 
+/** True once a camp's album has closed to families (staff can still see and delete its photos). */
+export const albumClosed = (camp: { albumClosesOn?: string | null }, now = Date.now()) =>
+  Boolean(camp.albumClosesOn && new Date(camp.albumClosesOn).getTime() <= now)
+
+/** Of these camps, the ones whose album is still open to families. */
+async function openAlbums(payload: Payload, campIds: number[]): Promise<number[]> {
+  if (!campIds.length) return []
+  const camps = await payload.find({
+    collection: 'camps',
+    where: { id: { in: campIds } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    select: { albumClosesOn: true },
+  })
+  return camps.docs.filter((c) => !albumClosed(c)).map((c) => c.id)
+}
+
 /**
  * Organizers see every photo. Leaders see photos of camps they lead.
  * Families see the visible photos of camps their child is signed up for. Nobody else sees anything,
- * and this also guards the image files themselves.
+ * and this also guards the image files themselves. Once a camp's album closes, families lose access.
  */
 const canRead: Access = async ({ req }) => {
   const { user } = req
   if (!user) return false
   if (hasRole(user, 'organizer')) return true
-  const familyCamps = await familyCampIds(req.payload, user.id)
+  const familyCamps = await openAlbums(req.payload, await familyCampIds(req.payload, user.id))
   const family: Where = { and: [{ camp: { in: familyCamps.length ? familyCamps : [0] } }, { hidden: { not_equals: true } }] }
   if (hasRole(user, 'leader')) return { or: [{ 'camp.leaders': { contains: user.id } }, family] } as Where
   return family
