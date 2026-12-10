@@ -50,7 +50,9 @@ export async function GET(request: Request) {
   }
 
   const response = NextResponse.redirect(new URL(`/${locale}/account`, request.url))
-  response.headers.append('Set-Cookie', await createSessionCookie(payload, user))
+  // Clear the temporary Google cookies first: response.cookies rewrites every Set-Cookie
+  // header, so the session cookie must be appended after it.
   for (const name of Object.values(GOOGLE_COOKIES)) response.cookies.delete(name)
+  response.headers.append('Set-Cookie', await createSessionCookie(payload, user))
   return response
 }
