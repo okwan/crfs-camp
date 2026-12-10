@@ -13,12 +13,20 @@ import { Seasons } from './collections/Seasons'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 
+// Local testing only: with DEV_AUTO_LOGIN=true in .env, `pnpm dev` signs you into
+// the CMS as the seeded organizer (see src/scripts/seed.ts). Never active in production.
+const devAutoLogin =
+  process.env.NODE_ENV === 'development' && process.env.DEV_AUTO_LOGIN === 'true'
+    ? { email: process.env.DEV_AUTO_LOGIN_EMAIL || 'organizer@crfs.test' }
+    : false
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
     user: Users.slug,
+    autoLogin: devAutoLogin,
     importMap: {
       baseDir: path.resolve(dirname),
     },

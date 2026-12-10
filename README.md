@@ -19,8 +19,22 @@ Needs Node 22+ and pnpm.
 cp .env.example .env          # then set PAYLOAD_SECRET to a long random string
 docker compose up -d          # starts Postgres on port 5432
 pnpm install
+pnpm seed                     # test accounts and sample camps (safe to re-run)
 pnpm dev
 ```
+
+### Test accounts (local only, from `pnpm seed`)
+
+All use the password `camp2027!`:
+
+| Email | Role |
+| --- | --- |
+| organizer@crfs.test | Organizer: full CMS access |
+| leader@crfs.test | Leader: assigned to the sample camps |
+| parent@crfs.test | Parent: cannot open the CMS |
+
+With `DEV_AUTO_LOGIN=true` in `.env`, `pnpm dev` signs you into `/admin` as the organizer automatically
+(set `DEV_AUTO_LOGIN_EMAIL` to test as someone else). This only works in `pnpm dev`, never in a production build.
 
 - App: http://localhost:3000 (redirects to `/en` or `/zh` by browser language)
 - CMS: http://localhost:3000/admin. The first account you create becomes an organizer.
@@ -43,6 +57,7 @@ CMS content fields marked as localized can be written in both languages; Chinese
 ## Scripts
 
 - `pnpm dev`, `pnpm build`, `pnpm start`
+- `pnpm seed` loads test accounts and sample data (refuses to run in production)
 - `pnpm lint`
 - `pnpm generate:types` after changing collections
 - `pnpm test:int` (needs Postgres), `pnpm test:e2e`
