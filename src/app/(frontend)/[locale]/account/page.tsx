@@ -9,6 +9,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { getDictionary } from '@/i18n/dictionaries'
+import { getPhotosDictionary } from '@/i18n/photos'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import { formatDate, formatRange } from '@/signup/dates'
@@ -86,10 +87,15 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
           )}
         </section>
 
-        {isStaff && (
-          <p>
-            <Link className="btn btn-primary btn-inline" href={`/${locale}/attendance`}>
-              {getAttendanceDictionary(locale).takeAttendance}
+        {(isStaff || regs.docs.some((r) => r.status !== 'cancelled')) && (
+          <p className="account-actions">
+            {isStaff && (
+              <Link className="btn btn-primary btn-inline" href={`/${locale}/attendance`}>
+                {getAttendanceDictionary(locale).takeAttendance}
+              </Link>
+            )}
+            <Link className="btn btn-quiet btn-inline" href={`/${locale}/photos`}>
+              {getPhotosDictionary(locale).title}
             </Link>
           </p>
         )}
