@@ -14,6 +14,7 @@ import { Media } from './collections/Media'
 import { Registrations } from './collections/Registrations'
 import { Updates } from './collections/Updates'
 import { Attendance } from './collections/Attendance'
+import { Photos } from './collections/Photos'
 import { Seasons } from './collections/Seasons'
 import { Users } from './collections/Users'
 import { SignupSettings } from './globals/SignupSettings'
@@ -40,7 +41,7 @@ export default buildConfig({
       titleSuffix: ' · CRFS Camp',
     },
   },
-  collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Media, Users],
+  collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Media, Users],
   globals: [SignupSettings, SiteSettings],
   // Content is written in English and Simplified Chinese.
   localization: {

@@ -7,6 +7,7 @@
  */
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import sharp from 'sharp'
 
 export const DEV_PASSWORD = 'camp2027!'
 
@@ -193,6 +194,7 @@ async function seed() {
 
   // Camps: replace this season's camps with the samples
   await payload.delete({ collection: 'attendance', where: { 'camp.season': { equals: season.id } } })
+  await payload.delete({ collection: 'photos', where: { 'camp.season': { equals: season.id } } })
   await payload.delete({ collection: 'registrations', where: { 'camp.season': { equals: season.id } } })
   await payload.delete({ collection: 'updates', where: { season: { equals: season.id } } })
   await payload.delete({ collection: 'camps', where: { season: { equals: season.id } } })
@@ -388,6 +390,32 @@ async function seed() {
     await payload.update({ collection: 'updates', id: doc.id, locale: 'zh', data: u.zh })
   }
   log('sample updates')
+
+  // Placeholder album photos (drawn here, no real children)
+  const palette = [
+    ['#0f3946', '#fec96b'],
+    ['#3fa9cc', '#ffffff'],
+    ['#cc969f', '#292929'],
+    ['#65bc7b', '#0f3946'],
+    ['#fec96b', '#0f3946'],
+    ['#292929', '#cc969f'],
+  ]
+  const captions = ['Warm-up games', 'Learning the group dance', 'Costume day', 'Scenes and lines', 'Dress rehearsal', 'Showcase bows']
+  for (const [i, [bg, fg]] of palette.entries()) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200">
+      <rect width="1600" height="1200" fill="${bg}"/>
+      <polygon fill="${fg}" opacity="0.9" transform="translate(800 520) scale(${6 + i})"
+        points="0,-30 9,-9 31,-9 13,5 20,27 0,13 -20,27 -13,5 -31,-9 -9,-9"/>
+      <text x="800" y="1080" fill="${fg}" font-family="sans-serif" font-size="72" font-weight="700" text-anchor="middle">SAMPLE PHOTO ${i + 1}</text>
+    </svg>`
+    const data = await sharp(Buffer.from(svg)).jpeg({ quality: 80 }).toBuffer()
+    await payload.create({
+      collection: 'photos',
+      data: { camp: firstCamp.id, caption: captions[i], consentConfirmed: true },
+      file: { data, mimetype: 'image/jpeg', name: `sample-${i + 1}.jpg`, size: data.length },
+    })
+  }
+  log(`${palette.length} sample photos in ${firstCamp.name}`)
 
   log(`done. Log in at /admin with any test account and password ${DEV_PASSWORD}`)
 }

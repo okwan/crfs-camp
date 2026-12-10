@@ -73,6 +73,7 @@ export interface Config {
     seasons: Season;
     camps: Camp;
     updates: Update;
+    photos: Photo;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -88,6 +89,7 @@ export interface Config {
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     camps: CampsSelect<false> | CampsSelect<true>;
     updates: UpdatesSelect<false> | UpdatesSelect<true>;
+    photos: PhotosSelect<false> | PhotosSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -373,6 +375,44 @@ export interface Update {
   createdAt: string;
 }
 /**
+ * Private camp albums. Only families with a child in that camp, and staff, can see them. Before you upload, check that everyone in the photo has photo consent (shown on the roll call).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos".
+ */
+export interface Photo {
+  id: number;
+  camp: number | Camp;
+  caption?: string | null;
+  consentConfirmed: boolean;
+  /**
+   * For a photo that shouldn’t be shared after all.
+   */
+  hidden?: boolean | null;
+  uploadedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -419,6 +459,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'updates';
         value: number | Update;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
       } | null)
     | ({
         relationTo: 'media';
@@ -603,6 +647,42 @@ export interface UpdatesSelect<T extends boolean = true> {
   notifiedCount?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos_select".
+ */
+export interface PhotosSelect<T extends boolean = true> {
+  camp?: T;
+  caption?: T;
+  consentConfirmed?: T;
+  hidden?: T;
+  uploadedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
