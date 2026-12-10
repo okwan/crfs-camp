@@ -74,6 +74,11 @@ export default async function RollCallPage(props: {
         </div>
         <div className="wrap rollcall-body">
           <RollCall key={date} locale={locale} campId={camp.id} date={date} roster={roster} t={t} />
+          <p className="rollcall-download">
+            <a href={`/${locale}/attendance/${camp.id}/export`} download>
+              {t.download}
+            </a>
+          </p>
         </div>
       </main>
     </>

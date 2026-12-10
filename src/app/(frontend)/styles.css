@@ -2880,3 +2880,12 @@ html[data-intro='skip'] .intro-screen {
     order: 3;
   }
 }
+
+.rollcall-download {
+  margin: 2rem 0 0;
+  font-weight: 700;
+}
+
+.rollcall-download a {
+  color: var(--teal-ink);
+}
