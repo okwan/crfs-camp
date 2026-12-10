@@ -1,51 +1,417 @@
-/* CRFS brand colours (from the logo and crfsrichmond.ca). */
+@import '@fontsource-variable/bricolage-grotesque';
+
+/*
+  CRFS Summer Camps — "showtime" design.
+  One bold moment: the hero stage with an admission ticket and countdown.
+  Everything below it stays quiet, like a printed theatre programme.
+  Colours come from the CRFS logo (teal, rose, charcoal) and crfsrichmond.ca (sun, leaf).
+*/
 :root {
   --teal: #3fa9cc;
-  --teal-dark: #1f6f8b; /* teal dark enough for text and links on white (AA) */
+  --teal-ink: #1d6b86; /* AA on white for links */
+  --stage: #0f3946; /* deep teal for the stage */
+  --stage-deep: #0a2a34;
   --rose: #cc969f;
+  --rose-soft: #f6e9eb;
   --charcoal: #292929;
   --sun: #fec96b;
   --leaf: #65bc7b;
-  --paper: #ffffff;
-  --mist: #f4f8fa;
-  --radius: 16px;
-  --font: 'Raleway', 'Lato', system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
-    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --paper: #fbfcfc;
+  --line: #d9e4e8;
+
+  --font: 'Bricolage Grotesque Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.625rem;
+  --step-3: clamp(2.5rem, 7vw, 4.75rem);
+  --measure: 38rem;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 1.125rem;
+  font-size: var(--step-0);
   line-height: 1.6;
   color: var(--charcoal);
   background: var(--paper);
 }
 
+:lang(zh-Hans) body,
+:lang(zh-Hans) {
+  line-height: 1.75;
+}
+
 a {
-  color: var(--teal-dark);
+  color: var(--teal-ink);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--teal-dark);
-  outline-offset: 2px;
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1rem 1.25rem 4rem;
+.wrap {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
 }
 
-.header {
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- Top bar (sits on the stage) ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem max(1.25rem, calc((100% - 68rem) / 2));
+  background: var(--stage-deep);
+}
+
+.brand img {
+  display: block;
+  width: clamp(150px, 30vw, 200px);
+  height: auto;
+}
+
+.lang {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lang a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  color: #e6f2f5;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.lang a:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.lang a[aria-current='page'] {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- Stage (hero) ---------- */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  color: #f3f8f9;
+  background:
+    radial-gradient(ellipse 45% 70% at 78% 0%, rgb(254 201 107 / 0.28), transparent 70%),
+    linear-gradient(var(--stage-deep), var(--stage) 55%);
+  padding-block: clamp(3rem, 8vw, 6rem) clamp(3.5rem, 9vw, 7rem);
+}
+
+/* the stage floor */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--rose) 0 48px, #b9818a 48px 96px);
+}
+
+.stage-inner {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.stage h1 {
+  margin: 0 0 1.25rem;
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 85;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #fff;
+}
+
+:lang(zh-Hans) .stage h1 {
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+
+.intro {
+  max-width: 32rem;
+  margin: 0 0 2rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: #cfe3e9;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--charcoal);
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+.cta[aria-disabled='true'] {
+  background: transparent;
+  color: var(--sun);
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+
+/* ---------- The ticket: the one memorable thing ---------- */
+
+.ticket {
+  --notch: 18px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  color: var(--charcoal);
+  background: var(--sun);
+  border-radius: 14px;
+  transform: rotate(-4deg);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55);
+  /* punched notches either side of the tear line */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - 7.5rem) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  animation: ticket-in 900ms cubic-bezier(0.2, 0.9, 0.25, 1.15) 150ms both;
+}
+
+.ticket-main {
+  padding: 1.75rem 1.5rem 1.75rem 1.75rem;
+}
+
+.ticket-admit {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #6b4c12;
+}
+
+.ticket-title {
+  margin: 0;
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.05;
+  font-variation-settings: 'wdth' 80;
+}
+
+.ticket-year {
+  display: block;
+  font-size: clamp(3rem, 7vw, 4.25rem);
+  letter-spacing: -0.03em;
+}
+
+.ticket-meta {
+  margin: 0.75rem 0 0;
+  font-size: 0.95rem;
+}
+
+.ticket-stub {
+  width: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem 0.75rem;
+  border-left: 2px dashed rgb(41 41 41 / 0.35);
+}
+
+.ticket-count {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-count-label {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+
+/* ---------- Programme (camps) ---------- */
+
+.lineup {
+  padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4rem);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--step-2);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  max-width: var(--measure);
+  margin: 0 0 2rem;
+  color: #4a4a4a;
+}
+
+.programme {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--charcoal);
+}
+
+.act {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: start;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.act-date {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.act-month {
+  font-size: 0.95rem;
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+.act-days {
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.act-body h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.act-body p {
+  margin: 0;
+  max-width: var(--measure);
+  color: #4a4a4a;
+}
+
+.act-facts {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.act-facts div {
+  min-width: 3.5rem;
+}
+
+.act-facts dt {
+  font-size: 0.85rem;
+  color: #5c5c5c;
+}
+
+.act-facts dd {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Donate and contact ---------- */
+
+.info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding-block: 1rem clamp(3.5rem, 8vw, 5rem);
+}
+
+.info-block {
+  padding-top: 1.25rem;
+  border-top: 4px solid var(--rose);
+}
+
+.info-block:last-child {
+  border-top-color: var(--leaf);
+}
+
+.info-block p {
+  margin: 0 0 0.75rem;
+  max-width: var(--measure);
+}
+
+.info-block ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.info-block li {
+  padding: 0.35rem 0;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding-block: 2rem 2.5rem;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+.footer .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -53,102 +419,66 @@ a {
   flex-wrap: wrap;
 }
 
-.header img {
+.footer img {
   height: auto;
-  max-width: 60vw;
 }
 
-.lang {
-  display: flex;
-  gap: 0.75rem;
+.footer p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5c5c5c;
 }
 
-.lang a {
-  padding: 0.5rem 0.25rem;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .stage-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket {
+    max-width: 24rem;
+    transform: rotate(-2.5deg);
+  }
+
+  .act {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+  }
+
+  .act-days {
+    font-size: 1.4rem;
+  }
+
+  .act-facts {
+    grid-column: 2;
+    margin-top: 0.5rem;
+  }
+
+  .info {
+    grid-template-columns: 1fr;
+  }
 }
 
-.lang a[aria-current='true'] {
-  font-weight: 700;
-  text-decoration: none;
+@keyframes ticket-in-sm {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-2.5deg);
+  }
 }
 
-.hero {
-  margin: 2rem 0;
-  padding: 2.5rem 1.5rem;
-  border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--mist), #fff5e0);
-  border-top: 6px solid var(--teal);
-  text-align: center;
-}
-
-.hero h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(2rem, 6vw, 3rem);
-  line-height: 1.2;
-}
-
-.tagline {
-  margin: 0 0 1.5rem;
-}
-
-.button {
-  display: inline-block;
-  min-height: 44px;
-  padding: 0.6rem 1.5rem;
-  border-radius: 999px;
-  background: var(--sun);
-  color: var(--charcoal);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.button[aria-disabled='true'] {
-  opacity: 0.8;
-}
-
-h2 {
-  margin-top: 2.5rem;
-  border-left: 6px solid var(--rose);
-  padding-left: 0.75rem;
-}
-
-.cards {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.card {
-  padding: 1.25rem;
-  border-radius: var(--radius);
-  background: var(--mist);
-  border-top: 4px solid var(--leaf);
-}
-
-.card h3 {
-  margin: 0 0 0.25rem;
-}
-
-.card p {
-  margin: 0.25rem 0;
-}
-
-.dates {
-  font-weight: 600;
-}
-
-.plain {
-  padding-left: 1.25rem;
+@media (max-width: 760px) {
+  .ticket {
+    animation-name: ticket-in-sm;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+  .ticket {
+    animation: none;
   }
 }
