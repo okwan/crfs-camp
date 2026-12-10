@@ -27,3 +27,17 @@ export const ageOn = (dateOfBirth: string, onIso: string) => {
   if (m < 0 || (m === 0 && on.getUTCDate() < dob.getUTCDate())) age--
   return age
 }
+
+/** '09:30' → '9:30 a.m.' / '上午9:30'. Schedule times are plain local clock times. */
+export const formatTime = (hhmm: string, locale: Locale) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(intl(locale), {
+    timeZone: 'UTC',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
+/** The calendar date of camp day n (1 = the start date), as an ISO string. */
+export const campDay = (startIso: string, n: number) =>
+  new Date(new Date(startIso).getTime() + (n - 1) * 24 * 60 * 60 * 1000).toISOString()

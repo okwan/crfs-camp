@@ -6,9 +6,11 @@ import React from 'react'
 import { getCurrentUser } from '@/auth/currentUser'
 import { hasRole } from '@/access/roles'
 import { CopyButton } from '@/components/CopyButton'
+import { UpdatesList } from '@/components/UpdatesList'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
+import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import { daysUntil, formatDate, formatRange } from '@/signup/dates'
@@ -51,6 +53,20 @@ export default async function TicketPage(props: {
   const statusLabel =
     status === 'paid' ? t.statusPaid : status === 'cancelled' ? t.statusCancelled : t.statusAwaiting
   const canCancel = status !== 'cancelled' && days > 0
+
+  const st = getScheduleDictionary(locale)
+  const seasonId = typeof camp.season === 'object' ? camp.season.id : camp.season
+  const seasonUpdates = await payload.find({
+    collection: 'updates',
+    where: { season: { equals: seasonId } },
+    sort: '-createdAt',
+    limit: 20,
+    depth: 0,
+    locale,
+  })
+  const campUpdates = seasonUpdates.docs
+    .filter((u) => !u.camps?.length || u.camps.some((c) => (typeof c === 'object' ? c.id : c) === camp.id))
+    .slice(0, 3)
 
   return (
     <>
@@ -120,6 +136,22 @@ export default async function TicketPage(props: {
           )}
           {status === 'paid' && <p className="paid-note">{t.paidNote}</p>}
           {status === 'cancelled' && <p className="hint">{t.cancelledNote}</p>}
+
+          {status !== 'cancelled' && (
+            <section className="ticket-updates" aria-labelledby="ticket-updates-heading">
+              <h2 id="ticket-updates-heading">{st.campUpdates}</h2>
+              {campUpdates.length > 0 ? (
+                <UpdatesList updates={campUpdates} locale={locale} />
+              ) : (
+                <p className="hint">{st.noUpdates}</p>
+              )}
+              <p>
+                <Link className="btn btn-quiet" href={`/${locale}/schedule#camp-${camp.id}`}>
+                  {st.seeSchedule}
+                </Link>
+              </p>
+            </section>
+          )}
 
           {canCancel && (
             <details className="cancel">
