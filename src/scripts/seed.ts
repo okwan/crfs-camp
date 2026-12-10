@@ -107,7 +107,8 @@ async function seed() {
     name: 'Summer 2027',
     year: 2027,
     status: 'published' as const,
-    signupOpens: '2027-03-01T16:00:00.000Z',
+    // Already open, so sign-up can be tried locally.
+    signupOpens: '2026-12-01T16:00:00.000Z',
     signupCloses: '2027-06-15T16:00:00.000Z',
   }
   const season = seasonFound.docs[0]
@@ -127,6 +128,7 @@ async function seed() {
   log('season Summer 2027 (published)')
 
   // Camps: replace this season's camps with the samples
+  await payload.delete({ collection: 'registrations', where: { 'camp.season': { equals: season.id } } })
   await payload.delete({ collection: 'camps', where: { season: { equals: season.id } } })
   for (const c of camps) {
     const { en, zh, ...rest } = c
@@ -156,6 +158,76 @@ async function seed() {
     data: { donate: { cashChequeNote: '交给夏令营领袖，或邮寄给 CRFS。' } },
   })
   log('contact and donation settings')
+
+  // Sign-up settings (sample wording only: CRFS must supply the real waiver)
+  await payload.updateGlobal({
+    slug: 'signup-settings',
+    locale: 'en',
+    data: {
+      waiverVersion: 'sample-1',
+      paymentEmail: 'payments@example.test',
+      paymentNote: 'Please send payment within 7 days of signing up.',
+      waiverText: [
+        'SAMPLE WAIVER FOR TESTING ONLY. CRFS will replace this with its approved wording.',
+        'I give permission for my child to take part in CRFS Summer Camp activities, including dance, singing, drama, games and outings.',
+        'I understand that physical activity carries some risk of injury. I agree that CRFS, its staff and volunteers are not responsible for injuries except where caused by their negligence.',
+        'In an emergency, I authorize camp leaders to seek medical treatment for my child if I cannot be reached.',
+      ].join('\n\n'),
+    },
+  })
+  await payload.updateGlobal({
+    slug: 'signup-settings',
+    locale: 'zh',
+    data: {
+      paymentNote: '请在报名后 7 天内付款。',
+      waiverText: [
+        '仅供测试的免责声明样本。CRFS 将替换为正式批准的文本。',
+        '我同意我的孩子参加 CRFS 夏令营活动，包括舞蹈、歌唱、戏剧、游戏和外出活动。',
+        '我明白体育活动有一定受伤风险。除因其疏忽造成的情况外，CRFS 及其员工和义工不对受伤负责。',
+        '如遇紧急情况且无法联系到我，我授权营地领袖为我的孩子寻求医疗救治。',
+      ].join('\n\n'),
+    },
+  })
+  log('sign-up settings (sample waiver)')
+
+  // A sample family with one sign-up, so organizers can see what arrives
+  const parentId = userIds.parent
+  await payload.update({
+    collection: 'users',
+    id: parentId,
+    data: { name: 'Pat Parent', phone: '604-555-0100' },
+  })
+  await payload.delete({ collection: 'registrations', where: { guardian: { equals: parentId } } })
+  await payload.delete({ collection: 'campers', where: { guardian: { equals: parentId } } })
+  const camper = await payload.create({
+    collection: 'campers',
+    data: {
+      guardian: parentId,
+      firstName: 'Sam',
+      lastName: 'Parent',
+      dateOfBirth: '2018-05-14T00:00:00.000Z',
+      allergies: 'Peanuts',
+      emergencyContact: { name: 'Alex Parent', relationship: 'Aunt', phone: '604-555-0199' },
+    },
+  })
+  const firstCamp = (
+    await payload.find({ collection: 'camps', where: { season: { equals: season.id } }, sort: 'startDate', limit: 1 })
+  ).docs[0]
+  await payload.create({
+    collection: 'registrations',
+    data: {
+      ticketCode: 'CRFS-SAMPLE',
+      status: 'awaiting_payment',
+      camper: camper.id,
+      camp: firstCamp.id,
+      guardian: parentId,
+      fee: firstCamp.price,
+      language: 'en',
+      consent: { photos: true, video: false },
+      waiver: { signedName: 'Pat Parent', signedAt: new Date().toISOString(), version: 'sample-1' },
+    },
+  })
+  log('sample family: Pat Parent with Sam, ticket CRFS-SAMPLE')
 
   log(`done. Log in at /admin with any test account and password ${DEV_PASSWORD}`)
 }

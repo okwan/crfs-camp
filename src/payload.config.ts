@@ -8,10 +8,13 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { Campers } from './collections/Campers'
 import { Camps } from './collections/Camps'
 import { Media } from './collections/Media'
+import { Registrations } from './collections/Registrations'
 import { Seasons } from './collections/Seasons'
 import { Users } from './collections/Users'
+import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
 
 // Local testing only: with DEV_AUTO_LOGIN=true in .env, `pnpm dev` signs you into
@@ -35,8 +38,8 @@ export default buildConfig({
       titleSuffix: ' · CRFS Camp',
     },
   },
-  collections: [Seasons, Camps, Media, Users],
-  globals: [SiteSettings],
+  collections: [Registrations, Campers, Seasons, Camps, Media, Users],
+  globals: [SignupSettings, SiteSettings],
   // Content is written in English and Simplified Chinese.
   localization: {
     locales: [

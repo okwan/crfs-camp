@@ -33,6 +33,7 @@ export const Users: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text' },
+    { name: 'phone', type: 'text' },
     {
       name: 'role',
       type: 'select',
