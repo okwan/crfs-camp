@@ -1,0 +1,114 @@
+import type { CollectionConfig, Where } from 'payload'
+
+import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
+
+/**
+ * A child's Build-A-Star entry, made under a parent's account. Public only once an organizer
+ * approves it, and then only the star's name, story, portrait and the child's first name or nickname.
+ */
+export const Stars: CollectionConfig = {
+  slug: 'stars',
+  labels: { singular: 'Star', plural: 'Stars' },
+  admin: {
+    useAsTitle: 'starName',
+    defaultColumns: ['starName', 'creatorName', 'status', 'contest', 'updatedAt'],
+    group: 'Build-A-Star',
+    description:
+      'Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.',
+    listSearchableFields: ['starName', 'creatorName'],
+  },
+  access: {
+    read: ({ req: { user } }) => {
+      if (hasRole(user, 'organizer')) return true
+      const approved: Where = { status: { equals: 'approved' } }
+      if (!user) return approved
+      return { or: [approved, { guardian: { equals: user.id } }] } as Where
+    },
+    // Families create and change stars only through the game (server side).
+    create: isOrganizer,
+    update: isOrganizer,
+    delete: ({ req: { user } }) => {
+      if (hasRole(user, 'organizer')) return true
+      return user ? ({ guardian: { equals: user.id } } as Where) : false
+    },
+  },
+  defaultSort: '-updatedAt',
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'status',
+          type: 'select',
+          required: true,
+          defaultValue: 'draft',
+          options: [
+            { label: 'Draft (still playing)', value: 'draft' },
+            { label: 'Waiting for approval', value: 'submitted' },
+            { label: 'Approved (public)', value: 'approved' },
+            { label: 'Not approved', value: 'rejected' },
+          ],
+        },
+        { name: 'contest', type: 'relationship', relationTo: 'contests', required: true, index: true },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'starName', type: 'text', required: true },
+        { name: 'creatorName', type: 'text', required: true, label: 'Made by (first name or nickname)' },
+      ],
+    },
+    { name: 'bioEn', type: 'textarea', label: 'Story (English)' },
+    { name: 'bioZh', type: 'textarea', label: 'Story (Chinese)' },
+    { name: 'catchphrase', type: 'text' },
+    {
+      name: 'choices',
+      type: 'json',
+      required: true,
+      admin: { description: 'What the child picked. The portrait is drawn from these.' },
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'generations', type: 'number', defaultValue: 0, admin: { readOnly: true } },
+        {
+          name: 'writtenBy',
+          type: 'select',
+          options: [
+            { label: 'Claude (AI)', value: 'ai' },
+            { label: 'Built-in story maker', value: 'builtin' },
+          ],
+          admin: { readOnly: true },
+        },
+      ],
+    },
+    {
+      name: 'parentConsentAt',
+      type: 'date',
+      access: { read: isOrganizerField },
+      admin: { readOnly: true, description: 'When the parent agreed to enter the star in the contest.' },
+    },
+    {
+      name: 'guardian',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      index: true,
+      admin: { readOnly: true },
+      // Never shown publicly: only organizers and the family itself.
+      access: {
+        read: ({ req: { user }, doc }) =>
+          hasRole(user, 'organizer') ||
+          Boolean(user && doc && (typeof doc.guardian === 'object' ? doc.guardian?.id : doc.guardian) === user.id),
+      },
+    },
+    { name: 'votes', type: 'number', defaultValue: 0, index: true, admin: { readOnly: true } },
+    {
+      name: 'moderatorNote',
+      type: 'text',
+      access: { read: isOrganizerField },
+      admin: { description: 'Private. Not shown to the family.' },
+    },
+  ],
+}

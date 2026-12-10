@@ -241,6 +241,54 @@ async function seed() {
   }
   log('sample performance team')
 
+  // Build-A-Star: a 2027 contest open now, with a few sample approved stars
+  const contestData = {
+    name: 'Build-A-Star 2027',
+    year: 2027,
+    theme: 'Stars of the summer stage',
+    entriesOpen: '2026-12-01T16:00:00.000Z',
+    entriesClose: '2027-05-31T06:59:00.000Z',
+    votingOpens: '2027-06-01T16:00:00.000Z',
+    votingCloses: '2027-06-20T06:59:00.000Z',
+    generationsPerAccount: 10,
+  }
+  const contestFound = await payload.find({ collection: 'contests', where: { year: { equals: 2027 } }, limit: 1 })
+  const contest = contestFound.docs[0]
+    ? await payload.update({ collection: 'contests', id: contestFound.docs[0].id, locale: 'en', data: contestData })
+    : await payload.create({ collection: 'contests', locale: 'en', data: contestData })
+  await payload.update({
+    collection: 'contests',
+    id: contest.id,
+    locale: 'zh',
+    data: { name: '2027 创造明星大赛', theme: '夏日舞台之星' },
+  })
+  await payload.delete({ collection: 'stars', where: { contest: { equals: contest.id } } })
+  const sampleStars = [
+    ['Sparkle Twirlington', 'Ava', 'Let’s light up the stage!', { performerType: 'dancer', skin: 1, hairStyle: 'curly', hairColour: 1, outfit: 1, accent: 4, accessory: 'none', move: 'spin', funFact: 'pancakes' }],
+    ['Melody Highnote', 'Leo', 'Shine on, friends!', { performerType: 'singer', skin: 3, hairStyle: 'long', hairColour: 0, outfit: 2, accent: 0, accessory: 'mic', move: 'highnote', funFact: 'shower' }],
+    ['Ziggy Encore', 'Mia', 'Big smiles, big stage!', { performerType: 'actor', skin: 0, hairStyle: 'spiky', hairColour: 3, outfit: 5, accent: 4, accessory: 'tophat', move: 'dramatic', funFact: 'dragon' }],
+    ['Luna Quickstep', 'Kai', 'Ready, set, sparkle!', { performerType: 'dancer', skin: 4, hairStyle: 'pigtails', hairColour: 7, outfit: 3, accent: 8, accessory: 'bow', move: 'cartwheel', funFact: 'rain' }],
+  ] as const
+  for (const [starName, creatorName, catchphrase, look] of sampleStars) {
+    await payload.create({
+      collection: 'stars',
+      data: {
+        contest: contest.id,
+        guardian: userIds.parent,
+        status: 'approved',
+        starName,
+        creatorName,
+        catchphrase,
+        bioEn: `SAMPLE: ${starName} is a star who makes every audience cheer.`,
+        bioZh: `SAMPLE：${starName}是一位让每位观众都欢呼的明星。`,
+        choices: { creatorName, ...look, detail: '' },
+        writtenBy: 'builtin',
+        generations: 0,
+      },
+    })
+  }
+  log('Build-A-Star 2027 contest with sample stars')
+
   // Contact and donations
   await payload.updateGlobal({
     slug: 'site-settings',
