@@ -73,6 +73,70 @@ const camps = [
   },
 ]
 
+// A sample week: [start, end, activity en, activity zh, place en, place zh]
+type Slot = [string, string, string, string, string, string]
+const sampleWeek: { theme: [string, string]; items: Slot[] }[] = [
+  {
+    theme: ['Welcome day', '欢迎日'],
+    items: [
+      ['09:00', '09:30', 'Drop-off and name tags', '签到、领取名牌', 'Front hall', '前厅'],
+      ['09:30', '10:30', 'Warm-up games', '热身游戏', 'Main hall', '大厅'],
+      ['10:30', '10:45', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['10:45', '12:00', 'Meet the performance team', '认识表演团队', 'Stage', '舞台'],
+      ['12:00', '12:45', 'Lunch (bring your own)', '午餐（请自备）', 'Fellowship room', '团契室'],
+      ['12:45', '14:30', 'Singing', '歌唱', 'Music room', '音乐室'],
+      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+    ],
+  },
+  {
+    theme: ['Dance day', '舞蹈日'],
+    items: [
+      ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
+      ['09:30', '12:00', 'Learn the group dance', '学习集体舞', 'Main hall', '大厅'],
+      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
+      ['12:45', '14:30', 'Costumes and props', '服装和道具', 'Craft room', '手工室'],
+      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+    ],
+  },
+  {
+    theme: ['Acting day', '戏剧日'],
+    items: [
+      ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
+      ['09:30', '12:00', 'Scenes and lines', '排练场景和台词', 'Stage', '舞台'],
+      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
+      ['12:45', '14:30', 'Park games', '公园游戏', 'Park next door', '隔壁公园'],
+      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+    ],
+  },
+  {
+    theme: ['Dress rehearsal', '彩排日'],
+    items: [
+      ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
+      ['09:30', '12:00', 'Full run-through', '完整彩排', 'Stage', '舞台'],
+      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
+      ['12:45', '14:30', 'Build-A-Star time', '创造明星时间', 'Music room', '音乐室'],
+      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+    ],
+  },
+  {
+    theme: ['Showcase', '汇报演出'],
+    items: [
+      ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
+      ['09:30', '12:00', 'Final rehearsal', '最后排练', 'Stage', '舞台'],
+      ['12:00', '13:00', 'Lunch', '午餐', 'Fellowship room', '团契室'],
+      ['13:30', '14:30', 'Showcase for families', '家庭汇报演出', 'Stage', '舞台'],
+      ['14:30', '15:00', 'Pick-up and goodbyes', '接孩子、道别', 'Front hall', '前厅'],
+    ],
+  },
+]
+
+const sampleSchedule = (lang: 0 | 1) =>
+  sampleWeek.map((d, i) => ({
+    day: i + 1,
+    theme: d.theme[lang],
+    items: d.items.map((it) => ({ start: it[0], end: it[1], activity: it[2 + lang], place: it[4 + lang] })),
+  }))
+
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to seed test data in production.')
@@ -129,15 +193,30 @@ async function seed() {
 
   // Camps: replace this season's camps with the samples
   await payload.delete({ collection: 'registrations', where: { 'camp.season': { equals: season.id } } })
+  await payload.delete({ collection: 'updates', where: { season: { equals: season.id } } })
   await payload.delete({ collection: 'camps', where: { season: { equals: season.id } } })
   for (const c of camps) {
     const { en, zh, ...rest } = c
     const doc = await payload.create({
       collection: 'camps',
       locale: 'en',
-      data: { ...rest, ...en, season: season.id, leaders: [userIds.leader] },
+      data: { ...rest, ...en, season: season.id, leaders: [userIds.leader], schedule: sampleSchedule(0) },
     })
-    await payload.update({ collection: 'camps', id: doc.id, locale: 'zh', data: zh })
+    // Same days and rows, with the Chinese text: keep the row ids so only the language changes.
+    const zhSchedule = sampleSchedule(1)
+    await payload.update({
+      collection: 'camps',
+      id: doc.id,
+      locale: 'zh',
+      data: {
+        ...zh,
+        schedule: (doc.schedule ?? []).map((d, i) => ({
+          ...d,
+          theme: zhSchedule[i].theme,
+          items: (d.items ?? []).map((it, j) => ({ ...it, ...zhSchedule[i].items[j] })),
+        })),
+      },
+    })
     log(`camp ${en.name}`)
   }
 
@@ -228,6 +307,43 @@ async function seed() {
     },
   })
   log('sample family: Pat Parent with Sam, ticket CRFS-SAMPLE')
+
+  // Sample updates (not emailed: emailFamilies is off)
+  const samples = [
+    {
+      urgent: false,
+      camps: [] as number[],
+      en: {
+        title: 'What to bring each day',
+        body: 'A labelled water bottle, a nut-free lunch and snack, and shoes your child can dance in.\n\nPlease leave toys and electronics at home.',
+      },
+      zh: {
+        title: '每天需要带的物品',
+        body: '贴好名字的水瓶、不含坚果的午餐和零食，以及适合跳舞的鞋子。\n\n请不要带玩具和电子产品。',
+      },
+    },
+    {
+      urgent: true,
+      camps: [firstCamp.id],
+      en: {
+        title: 'Day 3: park games move indoors if it rains',
+        body: 'If it rains on Wednesday we’ll play in the main hall instead. Pick-up stays at 2:30 p.m.',
+      },
+      zh: {
+        title: '第 3 天：如遇下雨，公园游戏改在室内',
+        body: '如果周三下雨，我们会改在大厅活动。接孩子时间仍是下午 2:30。',
+      },
+    },
+  ]
+  for (const u of samples) {
+    const doc = await payload.create({
+      collection: 'updates',
+      locale: 'en',
+      data: { ...u.en, urgent: u.urgent, camps: u.camps, season: season.id, emailFamilies: false },
+    })
+    await payload.update({ collection: 'updates', id: doc.id, locale: 'zh', data: u.zh })
+  }
+  log('sample updates')
 
   log(`done. Log in at /admin with any test account and password ${DEV_PASSWORD}`)
 }

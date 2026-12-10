@@ -71,6 +71,7 @@ export interface Config {
     campers: Camper;
     seasons: Season;
     camps: Camp;
+    updates: Update;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -84,6 +85,7 @@ export interface Config {
     campers: CampersSelect<false> | CampersSelect<true>;
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     camps: CampsSelect<false> | CampsSelect<true>;
+    updates: UpdatesSelect<false> | UpdatesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -260,6 +262,28 @@ export interface Camp {
     [k: string]: unknown;
   } | null;
   leaders?: (number | User)[] | null;
+  /**
+   * Day 1 is the first day of camp, so the schedule still works if you copy this camp to next year. Times use the 24-hour clock, like 09:00 or 15:30.
+   */
+  schedule?:
+    | {
+        day: number;
+        /**
+         * Optional, like “Welcome day” or “Showcase”.
+         */
+        theme?: string | null;
+        items?:
+          | {
+              start: string;
+              end?: string | null;
+              activity: string;
+              place?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -296,6 +320,34 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "updates".
+ */
+export interface Update {
+  id: number;
+  title: string;
+  /**
+   * Leave a blank line between paragraphs.
+   */
+  body: string;
+  season: number | Season;
+  /**
+   * Leave empty for every camp in the season.
+   */
+  camps?: (number | Camp)[] | null;
+  urgent?: boolean | null;
+  /**
+   * Sends when you save. Editing later won’t send it again.
+   */
+  emailFamilies?: boolean | null;
+  notifiedAt?: string | null;
+  notifiedCount?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -336,6 +388,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'camps';
         value: number | Camp;
+      } | null)
+    | ({
+        relationTo: 'updates';
+        value: number | Update;
       } | null)
     | ({
         relationTo: 'media';
@@ -471,6 +527,38 @@ export interface CampsSelect<T extends boolean = true> {
   location?: T;
   description?: T;
   leaders?: T;
+  schedule?:
+    | T
+    | {
+        day?: T;
+        theme?: T;
+        items?:
+          | T
+          | {
+              start?: T;
+              end?: T;
+              activity?: T;
+              place?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "updates_select".
+ */
+export interface UpdatesSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  season?: T;
+  camps?: T;
+  urgent?: T;
+  emailFamilies?: T;
+  notifiedAt?: T;
+  notifiedCount?: T;
   updatedAt?: T;
   createdAt?: T;
 }

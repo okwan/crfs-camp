@@ -2,6 +2,12 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 
+const TIME = /^([01]?\d|2[0-3]):[0-5]\d$/
+const timeField = (value: unknown, required: boolean) => {
+  if (value == null || value === '') return required ? 'Enter a time like 09:00.' : true
+  return TIME.test(String(value)) || 'Use the 24-hour clock, like 09:00 or 15:30.'
+}
+
 export const Camps: CollectionConfig = {
   slug: 'camps',
   admin: {
@@ -54,6 +60,58 @@ export const Camps: CollectionConfig = {
       relationTo: 'users',
       hasMany: true,
       filterOptions: { role: { equals: 'leader' } },
+    },
+    {
+      name: 'schedule',
+      type: 'array',
+      labels: { singular: 'Day', plural: 'Days' },
+      admin: {
+        description:
+          'Day 1 is the first day of camp, so the schedule still works if you copy this camp to next year. ' +
+          'Times use the 24-hour clock, like 09:00 or 15:30.',
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'day', type: 'number', min: 1, required: true, admin: { width: '20%' } },
+            {
+              name: 'theme',
+              type: 'text',
+              localized: true,
+              admin: { width: '80%', description: 'Optional, like “Welcome day” or “Showcase”.' },
+            },
+          ],
+        },
+        {
+          name: 'items',
+          type: 'array',
+          labels: { singular: 'Activity', plural: 'Activities' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'start',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '15%', placeholder: '09:00' },
+                  validate: (v: unknown) => timeField(v, true),
+                },
+                {
+                  name: 'end',
+                  type: 'text',
+                  admin: { width: '15%', placeholder: '10:30' },
+                  validate: (v: unknown) => timeField(v, false),
+                },
+                { name: 'activity', type: 'text', localized: true, required: true, admin: { width: '40%' } },
+                { name: 'place', type: 'text', localized: true, admin: { width: '30%' } },
+              ],
+            },
+          ],
+        },
+      ],
     },
   ],
 }
