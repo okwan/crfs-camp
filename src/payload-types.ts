@@ -74,6 +74,8 @@ export interface Config {
     camps: Camp;
     updates: Update;
     photos: Photo;
+    performers: Performer;
+    videos: Video;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -90,6 +92,8 @@ export interface Config {
     camps: CampsSelect<false> | CampsSelect<true>;
     updates: UpdatesSelect<false> | UpdatesSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
+    performers: PerformersSelect<false> | PerformersSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -413,6 +417,47 @@ export interface Photo {
   };
 }
 /**
+ * The performance team on the home and Watch pages. Untick “Show on the site” to keep someone for later years.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "performers".
+ */
+export interface Performer {
+  id: number;
+  name: string;
+  role: 'dancer' | 'singer' | 'actor' | 'musician' | 'director';
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Paste a YouTube link. Turn on captions on YouTube so everyone can follow along.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  title: string;
+  url: string;
+  youtubeId?: string | null;
+  kind: 'trailer' | 'music' | 'bts';
+  order?: number | null;
+  /**
+   * The first featured video shows on the home page.
+   */
+  featured?: boolean | null;
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -463,6 +508,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'photos';
         value: number | Photo;
+      } | null)
+    | ({
+        relationTo: 'performers';
+        value: number | Performer;
+      } | null)
+    | ({
+        relationTo: 'videos';
+        value: number | Video;
       } | null)
     | ({
         relationTo: 'media';
@@ -683,6 +736,35 @@ export interface PhotosSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "performers_select".
+ */
+export interface PerformersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  bio?: T;
+  photo?: T;
+  order?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  url?: T;
+  youtubeId?: T;
+  kind?: T;
+  order?: T;
+  featured?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

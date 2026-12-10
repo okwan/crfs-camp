@@ -5,7 +5,11 @@ import React from 'react'
 
 import config from '@/payload.config'
 import { SiteFooter } from '@/components/SiteFooter'
+import { PerformerCard } from '@/components/PerformerCard'
 import { SiteHeader } from '@/components/SiteHeader'
+import { StartupScreen } from '@/components/StartupScreen'
+import { VideoEmbed } from '@/components/VideoEmbed'
+import { getPromoDictionary } from '@/i18n/promo'
 import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { fill, getSignupDictionary } from '@/i18n/signup'
@@ -53,7 +57,14 @@ export default async function HomePage(props: { params: Promise<{ locale: string
     : []
 
   const settings = await payload.findGlobal({ slug: 'site-settings', locale })
-  const { contact, donate } = settings
+  const { contact } = settings
+  const p = getPromoDictionary(locale)
+  const [featuredRes, teamRes] = await Promise.all([
+    payload.find({ collection: 'videos', where: { featured: { equals: true } }, sort: 'order', limit: 1, locale, depth: 0 }),
+    payload.find({ collection: 'performers', where: { active: { equals: true } }, sort: 'order', limit: 4, locale, depth: 1 }),
+  ])
+  const featured = featuredRes.docs[0]
+  const team = teamRes.docs
 
   const year = season?.year ?? new Date().getFullYear() + 1
   const signup = signupWindow(season ?? null)
@@ -62,6 +73,13 @@ export default async function HomePage(props: { params: Promise<{ locale: string
 
   return (
     <>
+      <StartupScreen
+        year={year}
+        poster={typeof season?.poster === 'object' && season.poster?.url ? season.poster.url : null}
+        skipLabel={p.skipIntro}
+        tagline={p.posterTag}
+        headline={t.headline.replace('{year}', String(year))}
+      />
       <SiteHeader locale={locale} />
 
       <main>
@@ -169,27 +187,42 @@ export default async function HomePage(props: { params: Promise<{ locale: string
           </div>
         </section>
 
+        {(featured || team.length > 0) && (
+          <section className="home-promo" aria-labelledby="promo-heading">
+            <div className="wrap">
+              <h2 id="promo-heading">{p.team}</h2>
+              <p className="lead">{p.teamIntro}</p>
+              {featured?.youtubeId && (
+                <div className="home-video">
+                  <VideoEmbed
+                    id={featured.youtubeId}
+                    title={featured.title}
+                    playLabel={fill(p.play, { title: featured.title })}
+                    lang={locale}
+                  />
+                </div>
+              )}
+              {team.length > 0 && (
+                <ul className="performers">
+                  {team.map((m) => (
+                    <PerformerCard key={m.id} p={m} t={p} />
+                  ))}
+                </ul>
+              )}
+              <p>
+                <Link href={`/${locale}/watch`}>{p.seeAll} →</Link>
+              </p>
+            </div>
+          </section>
+        )}
+
         <section className="info wrap" aria-label={`${t.donate}, ${t.contact}`}>
           <div className="info-block">
             <h2>{t.donateTitle}</h2>
             <p>{t.donateIntro}</p>
-            <ul>
-              {donate?.zeffyUrl && (
-                <li>
-                  <a href={donate.zeffyUrl}>{t.zeffy}</a>
-                </li>
-              )}
-              {donate?.eTransferEmail && (
-                <li>
-                  {t.eTransfer}: <span className="nowrap">{donate.eTransferEmail}</span>
-                </li>
-              )}
-              {donate?.cashChequeNote && (
-                <li>
-                  {t.cashCheque}: {donate.cashChequeNote}
-                </li>
-              )}
-            </ul>
+            <Link className="btn btn-primary btn-inline" href={`/${locale}/donate`}>
+              {p.donate}
+            </Link>
           </div>
 
           <div className="info-block">

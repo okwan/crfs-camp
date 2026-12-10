@@ -24,7 +24,15 @@ export default async function LocaleLayout(props: {
   if (!isLocale(locale)) notFound()
 
   return (
-    <html lang={htmlLang[locale]}>
+    <html lang={htmlLang[locale]} suppressHydrationWarning>
+      <head>
+        {/* Before first paint: skip the start-up screen for repeat visits and reduced motion. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('crfs-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='skip'}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{props.children}</body>
     </html>
   )

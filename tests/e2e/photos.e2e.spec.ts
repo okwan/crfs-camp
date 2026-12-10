@@ -14,12 +14,13 @@ async function signIn(page: Page, email: string) {
 
 test.describe('Photo album', () => {
   test('a family sees their camp’s album and opens a photo', async ({ page }) => {
-    await signIn(page, 'parent@crfs.test')
+    await signIn(page, 'grace.lee@crfs.test') // each spec uses its own family: sign-in links replace each other
     await page.getByRole('link', { name: 'Camp photos' }).click()
     await expect(page).toHaveURL(/\/en\/photos$/)
     await page.getByRole('link', { name: /Junior Stars/ }).click()
     await expect(page).toHaveURL(/\/en\/photos\/\d+$/)
     await expect(page.locator('.uploader')).toHaveCount(0) // families can't upload
+    await expect(page.locator('.photo-grid li').first()).toBeVisible()
     const count = await page.locator('.photo-grid li').count()
     expect(count).toBeGreaterThanOrEqual(5)
     await page.waitForLoadState('networkidle') // the viewer needs the page's scripts

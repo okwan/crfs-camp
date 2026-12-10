@@ -38,7 +38,7 @@ test.describe('Attendance', () => {
   })
 
   test('parents cannot open the roll call', async ({ page }) => {
-    await signIn(page, 'parent@crfs.test')
+    await signIn(page, 'wei.zhang@crfs.test') // each spec uses its own family: sign-in links replace each other
     await expect(page.getByRole('link', { name: 'Take attendance' })).toHaveCount(0)
     await page.goto('http://localhost:3000/en/attendance')
     await expect(page.getByText('Only this camp’s leaders and organizers')).toBeVisible()

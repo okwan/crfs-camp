@@ -1968,3 +1968,416 @@ a.cta {
   padding: 0 1rem;
   font-size: 0.95rem;
 }
+
+/* ---------- Start-up screen: logo, then poster, then the stage ---------- */
+
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--stage-deep);
+  cursor: pointer;
+  animation: intro-out 0.6s ease 4s forwards;
+}
+
+html[data-intro='skip'] .intro-screen {
+  display: none;
+}
+
+.intro-logo,
+.intro-poster {
+  grid-area: 1 / 1;
+}
+
+.intro-logo {
+  animation: intro-logo 1.9s ease forwards;
+}
+
+.intro-logo img {
+  width: min(70vw, 320px);
+  height: auto;
+}
+
+.intro-poster {
+  opacity: 0;
+  width: min(88vw, 30rem);
+  animation: intro-poster 0.7s ease 1.6s forwards;
+}
+
+.intro-poster img {
+  width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.intro-poster-art {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  aspect-ratio: 3 / 4;
+  align-content: center;
+  padding: 2rem;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 30%, rgb(254 201 107 / 0.35), transparent 70%),
+    linear-gradient(var(--stage), var(--stage-deep));
+  box-shadow: inset 0 -14px 0 var(--rose), 0 30px 80px rgb(0 0 0 / 0.4);
+  text-align: center;
+  color: #fff;
+}
+
+.intro-tag {
+  color: var(--sun);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.intro-star {
+  color: var(--sun);
+  font-size: clamp(5rem, 22vw, 8rem);
+  line-height: 1;
+  text-shadow: 0 0 40px rgb(254 201 107 / 0.6);
+}
+
+.intro-headline {
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 85;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.intro-skip {
+  position: absolute;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes intro-logo {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-poster {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ---------- Watch, team, donate, contact ---------- */
+
+.promo-body {
+  max-width: 60rem;
+  padding-block: 2.5rem 4rem;
+}
+
+.video-list {
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--stage-deep);
+}
+
+.video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-poster {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: var(--stage-deep);
+  cursor: pointer;
+}
+
+.video-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  transition: transform 0.2s ease;
+}
+
+.video-play::after {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 21px;
+  border-style: solid;
+  border-width: 13px 0 13px 21px;
+  border-color: transparent transparent transparent var(--charcoal);
+}
+
+.video-poster:hover .video-play,
+.video-poster:focus-visible .video-play {
+  transform: scale(1.08);
+}
+
+.video-kind {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal-ink);
+}
+
+.video-title {
+  margin: 0.15rem 0 0.25rem;
+  font-size: var(--step-1);
+}
+
+.video-desc {
+  margin: 0;
+  color: #45545a;
+}
+
+.team h2,
+.home-promo h2 {
+  margin: 0 0 0.25rem;
+  font-size: var(--step-2);
+}
+
+.performers {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 13rem), 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.performer h3 {
+  margin: 0.1rem 0 0.25rem;
+  font-size: var(--step-1);
+}
+
+.performer-photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--stage);
+  margin-bottom: 0.6rem;
+}
+
+.role-singer .performer-photo {
+  background: var(--teal-ink);
+}
+
+.role-actor .performer-photo {
+  background: #8f5a63;
+}
+
+.role-musician .performer-photo,
+.role-director .performer-photo {
+  background: #3d6f4a;
+}
+
+.performer-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.performer-initials {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--sun);
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  font-weight: 800;
+}
+
+.performer-role {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--teal-ink);
+}
+
+.performer-bio {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #45545a;
+}
+
+.home-promo {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  background: #fff;
+  border-block: 1px solid var(--line);
+}
+
+.home-video {
+  max-width: 44rem;
+  margin-top: 1.5rem;
+}
+
+.give-ways {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.give {
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+
+.give h2 {
+  margin: 0 0 0.35rem;
+  font-size: var(--step-1);
+}
+
+.give p {
+  margin: 0 0 0.75rem;
+}
+
+.give-main {
+  border: 0;
+  background: var(--stage);
+  color: #e6f2f5;
+}
+
+.give-main h2 {
+  color: #fff;
+}
+
+.give-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  max-width: 36rem;
+}
+
+.contact-row {
+  display: grid;
+  gap: 0.1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.contact-label {
+  font-size: 0.9rem;
+  color: #5b6a70;
+}
+
+.contact-value {
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--teal-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.contact-row:hover .contact-value {
+  text-decoration-thickness: 2px;
+}
+
+.footer .wrap.footer-inner {
+  display: grid;
+  gap: 1.25rem;
+  justify-content: stretch;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+
+.footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
