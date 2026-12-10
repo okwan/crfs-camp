@@ -18,14 +18,14 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
   const user = await getCurrentUser()
   if (!user) redirect(`/${locale}/sign-in`)
 
-  const firstName = user.name?.split(' ')[0] || t.accountFallbackName
+  const firstName = user.name?.trim().split(' ')[0]
   const isStaff = user.role === 'organizer' || user.role === 'leader'
 
   return (
     <>
       <SiteHeader locale={locale} path="/account" />
       <main className="account wrap">
-        <h1>{t.accountTitle.replace('{name}', firstName)}</h1>
+        <h1>{firstName ? t.accountTitle.replace('{name}', firstName) : t.accountWelcome}</h1>
         <p className="auth-lead">{t.accountIntro.replace('{email}', user.email)}</p>
 
         <section className="campers" aria-labelledby="campers-heading">
