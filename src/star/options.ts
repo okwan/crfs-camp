@@ -23,6 +23,9 @@ export const HAIR_STYLES = [
   o('bun', 'Bun', '发髻'),
   o('pigtails', 'Pigtails', '双马尾'),
   o('spiky', 'Spiky', '刺猬头'),
+  o('afro', 'Big & fluffy', '蓬蓬头'),
+  o('ponytail', 'Ponytail', '马尾'),
+  o('bob', 'Bob', '波波头'),
 ] as const
 
 export const HAIR_COLOURS = ['#1f1a17', '#5a3825', '#a0632d', '#e3b55a', '#c8503d', '#7b5bd6', '#3fa9cc', '#ef7fb0'] as const
@@ -37,7 +40,67 @@ export const ACCESSORIES = [
   o('headphones', 'Headphones', '耳机'),
   o('bow', 'Hair bow', '蝴蝶结'),
   o('glasses', 'Star glasses', '星星眼镜'),
+  o('cap', 'Cool cap', '帅气帽子'),
+  o('flower', 'Flower', '小花'),
+  o('mask', 'Party mask', '派对面具'),
 ] as const
+
+export const EYES = [
+  o('round', 'Bright', '明亮'),
+  o('sparkle', 'Sparkly', '闪闪'),
+  o('happy', 'Happy', '开心'),
+  o('starry', 'Star eyes', '星星眼'),
+  o('wink', 'Wink', '眨眼'),
+  o('sleepy', 'Dreamy', '迷糊'),
+] as const
+
+export const MOUTHS = [
+  o('smile', 'Smile', '微笑'),
+  o('grin', 'Big grin', '大笑'),
+  o('sing', 'Singing', '唱歌'),
+  o('tongue', 'Silly', '调皮'),
+  o('smirk', 'Cool', '酷'),
+] as const
+
+export const OUTFIT_STYLES = [
+  o('tee', 'Star tee', '星星T恤'),
+  o('jacket', 'Stage jacket', '舞台外套'),
+  o('hoodie', 'Hoodie', '连帽衫'),
+  o('dress', 'Twirl top', '旋转上衣'),
+  o('tux', 'Tuxedo', '燕尾服'),
+  o('sequin', 'Sequins', '亮片装'),
+] as const
+
+export const PATTERNS = [
+  o('plain', 'Plain', '纯色'),
+  o('stars', 'Stars', '星星'),
+  o('stripes', 'Stripes', '条纹'),
+  o('dots', 'Dots', '圆点'),
+] as const
+
+/** Backdrops. "auto" picks one to suit the kind of performer. */
+export const STAGES = [
+  o('auto', 'Classic', '经典'),
+  o('sunset', 'Sunset', '夕阳'),
+  o('ocean', 'Ocean', '海洋'),
+  o('candy', 'Candy', '糖果'),
+  o('galaxy', 'Galaxy', '星河'),
+  o('forest', 'Forest', '森林'),
+  o('gold', 'Gold', '金色'),
+] as const
+
+/** Floating things around the star. "auto" suits the kind of performer. */
+export const EFFECTS = [
+  o('auto', 'Classic', '经典'),
+  o('notes', 'Music notes', '音符'),
+  o('hearts', 'Hearts', '爱心'),
+  o('confetti', 'Confetti', '彩纸'),
+  o('bubbles', 'Bubbles', '泡泡'),
+  o('lights', 'Spotlights', '聚光灯'),
+] as const
+
+/** The three sliders: 0 to SLIDER_MAX. */
+export const SLIDER_MAX = 4
 
 export const MOVES = [
   o('spin', 'Super spin', '超级旋转'),
@@ -73,6 +136,15 @@ export type StarChoices = {
   move: string
   funFact: string
   detail: string
+  eyes: string
+  mouth: string
+  outfitStyle: string
+  pattern: string
+  stage: string
+  effect: string
+  eyeSize: number
+  blush: number
+  glow: number
 }
 
 export const DEFAULT_CHOICES: StarChoices = {
@@ -87,6 +159,15 @@ export const DEFAULT_CHOICES: StarChoices = {
   move: 'spin',
   funFact: 'pancakes',
   detail: '',
+  eyes: 'round',
+  mouth: 'smile',
+  outfitStyle: 'tee',
+  pattern: 'plain',
+  stage: 'auto',
+  effect: 'auto',
+  eyeSize: 2,
+  blush: 2,
+  glow: 2,
 }
 
 const ids = (list: readonly Option[]) => list.map((x) => x.id)
@@ -126,7 +207,23 @@ export function validChoices(c: Partial<StarChoices>): StarChoices | null {
   if (!ids(FUN_FACTS).includes(String(c.funFact))) return null
   if (!inRange(c.skin, SKIN_TONES.length) || !inRange(c.hairColour, HAIR_COLOURS.length)) return null
   if (!inRange(c.outfit, OUTFIT_COLOURS.length) || !inRange(c.accent, OUTFIT_COLOURS.length)) return null
+  // Newer picks: missing means the default (older stars), anything else must be on the list.
+  const pick = (list: readonly Option[], v: unknown, d: string) => (v == null ? d : ids(list).includes(String(v)) ? String(v) : null)
+  const slider = (v: unknown, d: number) => (v == null ? d : inRange(v, SLIDER_MAX + 1) ? (v as number) : null)
+  const extra = {
+    eyes: pick(EYES, c.eyes, DEFAULT_CHOICES.eyes),
+    mouth: pick(MOUTHS, c.mouth, DEFAULT_CHOICES.mouth),
+    outfitStyle: pick(OUTFIT_STYLES, c.outfitStyle, DEFAULT_CHOICES.outfitStyle),
+    pattern: pick(PATTERNS, c.pattern, DEFAULT_CHOICES.pattern),
+    stage: pick(STAGES, c.stage, DEFAULT_CHOICES.stage),
+    effect: pick(EFFECTS, c.effect, DEFAULT_CHOICES.effect),
+    eyeSize: slider(c.eyeSize, DEFAULT_CHOICES.eyeSize),
+    blush: slider(c.blush, DEFAULT_CHOICES.blush),
+    glow: slider(c.glow, DEFAULT_CHOICES.glow),
+  }
+  if (Object.values(extra).some((v) => v === null)) return null
   return {
+    ...(extra as Pick<StarChoices, keyof typeof extra>),
     creatorName,
     performerType: String(c.performerType),
     skin: c.skin as number,
@@ -143,3 +240,28 @@ export function validChoices(c: Partial<StarChoices>): StarChoices | null {
 
 export const labelOf = (list: readonly Option[], id: string, lang: 'en' | 'zh') =>
   list.find((x) => x.id === id)?.label[lang] ?? id
+
+/** A random look, for the dice button. Keeps the name, move and fun fact. */
+export function randomLook(c: StarChoices, rnd: () => number = Math.random): StarChoices {
+  const any = <T,>(list: readonly T[]) => list[Math.floor(rnd() * list.length)]
+  const idx = (n: number) => Math.floor(rnd() * n)
+  return {
+    ...c,
+    performerType: any(PERFORMER_TYPES).id,
+    skin: idx(SKIN_TONES.length),
+    hairStyle: any(HAIR_STYLES).id,
+    hairColour: idx(HAIR_COLOURS.length),
+    outfit: idx(OUTFIT_COLOURS.length),
+    accent: idx(OUTFIT_COLOURS.length),
+    accessory: any(ACCESSORIES).id,
+    eyes: any(EYES).id,
+    mouth: any(MOUTHS).id,
+    outfitStyle: any(OUTFIT_STYLES).id,
+    pattern: any(PATTERNS).id,
+    stage: any(STAGES).id,
+    effect: any(EFFECTS).id,
+    eyeSize: idx(SLIDER_MAX + 1),
+    blush: idx(SLIDER_MAX + 1),
+    glow: idx(SLIDER_MAX + 1),
+  }
+}
