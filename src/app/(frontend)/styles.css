@@ -1,0 +1,154 @@
+/* CRFS brand colours (from the logo and crfsrichmond.ca). */
+:root {
+  --teal: #3fa9cc;
+  --teal-dark: #1f6f8b; /* teal dark enough for text and links on white (AA) */
+  --rose: #cc969f;
+  --charcoal: #292929;
+  --sun: #fec96b;
+  --leaf: #65bc7b;
+  --paper: #ffffff;
+  --mist: #f4f8fa;
+  --radius: 16px;
+  --font: 'Raleway', 'Lato', system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--charcoal);
+  background: var(--paper);
+}
+
+a {
+  color: var(--teal-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 2px;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header img {
+  height: auto;
+  max-width: 60vw;
+}
+
+.lang {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.lang a {
+  padding: 0.5rem 0.25rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang a[aria-current='true'] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero {
+  margin: 2rem 0;
+  padding: 2.5rem 1.5rem;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--mist), #fff5e0);
+  border-top: 6px solid var(--teal);
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.2;
+}
+
+.tagline {
+  margin: 0 0 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--charcoal);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.8;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  border-left: 6px solid var(--rose);
+  padding-left: 0.75rem;
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.card {
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--mist);
+  border-top: 4px solid var(--leaf);
+}
+
+.card h3 {
+  margin: 0 0 0.25rem;
+}
+
+.card p {
+  margin: 0.25rem 0;
+}
+
+.dates {
+  font-weight: 600;
+}
+
+.plain {
+  padding-left: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
