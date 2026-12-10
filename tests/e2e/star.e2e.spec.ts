@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-import { cleanCreatorName, cleanDetail } from '../../src/star/options'
+import { DEFAULT_CHOICES, cleanCreatorName, cleanDetail, randomLook, validChoices } from '../../src/star/options'
 import { dailyShuffle, rankStars } from '../../src/star/ranking'
 
 // Needs the sample data from `pnpm seed` (Build-A-Star 2027 open for entries, four approved sample stars).
@@ -14,8 +14,6 @@ async function signIn(page: Page, email: string) {
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/en\/account$/)
 }
-
-const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click()
 
 test.describe('Build-A-Star', () => {
   // The voting test moves the contest dates, so these run one at a time.
@@ -31,14 +29,20 @@ test.describe('Build-A-Star', () => {
     await signIn(page, 'jiwoo.park@crfs.test') // each spec uses its own family
     await page.goto('http://localhost:3000/en/star/build')
     await page.waitForLoadState('networkidle')
+    // The studio: pick from tabs in any order, then write the story.
+    await page.getByRole('button', { name: 'Actor', exact: true }).click()
+    await page.getByRole('tab', { name: 'Hair' }).click()
+    await page.getByRole('button', { name: 'Ponytail', exact: true }).click()
+    await page.getByRole('tab', { name: 'Face' }).click()
+    await page.getByRole('button', { name: 'Star eyes', exact: true }).click()
+    await page.getByLabel('Eye size').fill('4')
+    await page.getByRole('tab', { name: 'Outfit' }).click()
+    await page.getByRole('button', { name: 'Tuxedo', exact: true }).click()
+    // Making a star without a name sends you to the Story tab.
+    await page.getByRole('button', { name: 'Make my star!' }).click()
+    await expect(page.getByText('Add your first name or nickname first.')).toBeVisible()
     await page.getByLabel('First name or nickname').fill('Hana')
-    await next(page)
-    await page.getByRole('button', { name: 'Actor' }).click()
-    await next(page)
-    await next(page)
-    await next(page)
     await page.getByRole('button', { name: 'Jazz hands' }).click()
-    await next(page)
     await page.getByRole('button', { name: 'Make my star!' }).click()
     await expect(page.locator('.star-name')).not.toBeEmpty()
     await expect(page.getByText('Made by Hana')).toBeVisible()
@@ -58,6 +62,15 @@ test.describe('Build-A-Star', () => {
     expect(cleanDetail('I hate broccoli')).toBe('')
     expect(cleanDetail('says hello to everyone')).toBe('says hello to everyone')
     expect(cleanCreatorName('Hana Park')).toBe('Hana')
+  })
+
+  test('new look picks are checked, and older stars without them still load', () => {
+    const base = { creatorName: 'Hana', performerType: 'actor', skin: 1, hairStyle: 'bob', hairColour: 1, outfit: 1, accent: 2, accessory: 'mask', move: 'spin', funFact: 'pancakes', detail: '' }
+    expect(validChoices(base)?.eyes).toBe('round')
+    expect(validChoices({ ...base, eyes: 'starry', glow: 4 })?.glow).toBe(4)
+    expect(validChoices({ ...base, eyes: 'laser' })).toBeNull()
+    expect(validChoices({ ...base, blush: 9 })).toBeNull()
+    expect(validChoices(randomLook({ ...DEFAULT_CHOICES, creatorName: 'Kai' }))).not.toBeNull()
   })
 
   test('ranking shares places on a tie and the daily shuffle is stable', () => {

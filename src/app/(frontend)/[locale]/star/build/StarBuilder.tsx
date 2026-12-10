@@ -1,31 +1,58 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useState, useTransition } from 'react'
+import React, { useRef, useState, useTransition } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
 import type { StarDictionary } from '@/i18n/star'
-import { StarPortrait } from '@/star/StarPortrait'
+import { StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
   DEFAULT_CHOICES,
+  EFFECTS,
+  EYES,
   FUN_FACTS,
   HAIR_COLOURS,
   HAIR_STYLES,
+  MOUTHS,
   MOVES,
   OUTFIT_COLOURS,
+  OUTFIT_STYLES,
+  PATTERNS,
   PERFORMER_TYPES,
   SKIN_TONES,
+  SLIDER_MAX,
+  STAGES,
   cleanCreatorName,
+  randomLook,
   type StarChoices,
 } from '@/star/options'
 
 import { generateStar, submitStar, type GenerateResult } from '../actions'
 
 type Story = Extract<GenerateResult, { ok: true }>
+type Opt = { id: string; label: { en: string; zh: string } }
+type PickKey = { [K in keyof StarChoices]: StarChoices[K] extends string ? K : never }[keyof StarChoices]
+type NumKey = 'skin' | 'hairColour' | 'outfit' | 'accent' | 'eyeSize' | 'blush' | 'glow'
 
-const STEPS = ['who', 'type', 'look', 'outfit', 'move', 'fact'] as const
+const TABS = ['stage', 'face', 'hair', 'outfit', 'extras', 'story'] as const
+type Tab = (typeof TABS)[number]
+
+/** Small line icons for the tabs, drawn here so they match the stage. */
+const TAB_ICONS: Record<Tab, React.ReactNode> = {
+  stage: <path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" />,
+  face: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.5 14.5c1.9 2 5.1 2 7 0M9 9.5h.01M15 9.5h.01" />
+    </>
+  ),
+  hair: <path d="M4 14c0-6 3.6-10 8-10s8 4 8 10M7 14c1-3 3-5 5-5s4 2 5 5M4 14v5M20 14v5" />,
+  outfit: <path d="M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z" />,
+  extras: <path d="M3 18h18M5 18l1-9 4 4 2-7 2 7 4-4 1 9" />,
+  story: <path d="M5 4h11l3 3v13H5zM9 10h7M9 14h7M9 18h4" />,
+}
 
 export function StarBuilder({
   locale,
@@ -42,8 +69,9 @@ export function StarBuilder({
   remaining: number
   theme: string | null
 }) {
-  const [c, setC] = useState<StarChoices>(initial ?? DEFAULT_CHOICES)
-  const [step, setStep] = useState(0)
+  const [c, setC] = useState<StarChoices>({ ...DEFAULT_CHOICES, ...(initial ?? {}) })
+  const [tab, setTab] = useState<Tab>('stage')
+  const [pop, setPop] = useState(0)
   const [story, setStory] = useState<Story | null>(null)
   const [starId, setStarId] = useState<number | null>(initialStarId)
   const [remaining, setRemaining] = useState(initialRemaining)
@@ -51,14 +79,26 @@ export function StarBuilder({
   const [consent, setConsent] = useState(false)
   const [entered, setEntered] = useState(false)
   const [busy, startTransition] = useTransition()
+  const nameInput = useRef<HTMLInputElement>(null)
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
-  const set = <K extends keyof StarChoices>(k: K, v: StarChoices[K]) => setC((prev) => ({ ...prev, [k]: v }))
-  const nameOk = cleanCreatorName(c.creatorName).length > 0
+  const set = <K extends keyof StarChoices>(k: K, v: StarChoices[K]) => {
+    setC((prev) => ({ ...prev, [k]: v }))
+    setPop((n) => n + 1)
+  }
+  const name = cleanCreatorName(c.creatorName)
+  const L = (o: Opt) => o.label[locale]
 
   const errorText = (e: string) =>
     ({ closed: t.errClosed, limit: t.errLimit, invalid: t.errInvalid, auth: t.errAuth })[e] ?? t.errGeneric
 
-  const make = () =>
+  const make = () => {
+    if (!name) {
+      setTab('story')
+      setError(t.nameFirst)
+      nameInput.current?.focus()
+      return
+    }
     startTransition(async () => {
       setError('')
       try {
@@ -73,10 +113,12 @@ export function StarBuilder({
         setRemaining(res.remaining)
         setEntered(false)
         setConsent(false)
+        setPop((n) => n + 1)
       } catch {
         setError(t.errGeneric)
       }
     })
+  }
 
   const enter = () =>
     startTransition(async () => {
@@ -86,49 +128,154 @@ export function StarBuilder({
       else setError(t.errGeneric)
     })
 
-  const card = <T extends { id: string; label: { en: string; zh: string } }>(
-    list: readonly T[],
-    key: 'performerType' | 'hairStyle' | 'accessory' | 'move' | 'funFact',
-    big = false,
-  ) => (
-    <div className={`cards${big ? ' cards-big' : ''}`} role="group">
-      {list.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          className="pick-card"
-          aria-pressed={c[key] === o.id}
-          onClick={() => set(key, o.id)}
-        >
-          {o.label[locale]}
-        </button>
-      ))}
-    </div>
+  // ---------- controls ----------
+
+  /** Option tiles that each show a small preview of the star wearing that option. */
+  const tiles = (list: readonly Opt[], key: PickKey, crop: Crop, label: string) => (
+    <fieldset className="studio-group">
+      <legend>{label}</legend>
+      <div className={`tiles tiles-${crop}`}>
+        {list.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            className="tile"
+            aria-pressed={c[key] === o.id}
+            onClick={() => set(key, o.id)}
+          >
+            <StarPortrait look={{ ...c, [key]: o.id }} crop={crop} className="tile-preview" />
+            <span className="tile-label">{L(o)}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
   )
 
-  const swatches = (colours: readonly string[], key: 'skin' | 'hairColour' | 'outfit' | 'accent', label: string) => (
-    <div className="swatches" role="group" aria-label={label}>
-      {colours.map((col, i) => (
-        <button
-          key={col}
-          type="button"
-          className="swatch"
-          style={{ background: col }}
-          aria-pressed={c[key] === i}
-          aria-label={`${label} ${i + 1}`}
-          onClick={() => set(key, i)}
-        />
-      ))}
-    </div>
+  /** Word cards, for picks that aren't drawn (moves and fun facts). */
+  const cards = (list: readonly Opt[], key: 'move' | 'funFact', label: string) => (
+    <fieldset className="studio-group">
+      <legend>{label}</legend>
+      <div className="chips">
+        {list.map((o) => (
+          <button key={o.id} type="button" className="chip" aria-pressed={c[key] === o.id} onClick={() => set(key, o.id)}>
+            {L(o)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   )
 
-  const portrait = (
-    <div className="builder-stage">
-      <StarPortrait look={c} className="builder-portrait" title={story?.starName} />
+  const swatches = (colours: readonly string[], key: NumKey, label: string) => (
+    <fieldset className="studio-group">
+      <legend>{label}</legend>
+      <div className="studio-swatches">
+        {colours.map((col, i) => (
+          <button
+            key={col}
+            type="button"
+            className="studio-swatch"
+            style={{ '--sw': col } as React.CSSProperties}
+            aria-pressed={c[key] === i}
+            aria-label={`${label} ${i + 1}`}
+            onClick={() => set(key, i)}
+          />
+        ))}
+      </div>
+    </fieldset>
+  )
+
+  const slider = (key: 'eyeSize' | 'blush' | 'glow', label: string, low: string, high: string) => (
+    <label className="studio-slider">
+      <span className="studio-slider-head">
+        <span>{label}</span>
+        <span className="studio-slider-pips" aria-hidden="true">
+          {Array.from({ length: SLIDER_MAX + 1 }, (_, i) => (
+            <span key={i} className={i <= c[key] ? 'on' : undefined} />
+          ))}
+        </span>
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={SLIDER_MAX}
+        step={1}
+        value={c[key]}
+        onChange={(e) => set(key, Number(e.target.value))}
+        style={{ '--fill': `${(c[key] / SLIDER_MAX) * 100}%` } as React.CSSProperties}
+      />
+      <span className="studio-slider-ends" aria-hidden="true">
+        <span>{low}</span>
+        <span>{high}</span>
+      </span>
+    </label>
+  )
+
+  const tabLabel: Record<Tab, string> = {
+    stage: t.tabStage,
+    face: t.tabFace,
+    hair: t.tabHair,
+    outfit: t.tabOutfit,
+    extras: t.tabExtras,
+    story: t.tabStory,
+  }
+  const tabIndex = TABS.indexOf(tab)
+  const nextTab = TABS[tabIndex + 1]
+
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const next = TABS[(tabIndex + d + TABS.length) % TABS.length]
+    setTab(next)
+    tabRefs.current[next]?.focus()
+  }
+
+  // ---------- the stage (left, or top on phones) ----------
+  const stage = (
+    <div className="studio-stage">
+      <div className="studio-plate">
+        <span className="studio-plate-kicker">{story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}</span>
+        <span className="studio-plate-name">{story?.starName ?? '★ ★ ★'}</span>
+      </div>
+      <div className="studio-preview" key={pop}>
+        <StarPortrait look={c} animated className="studio-portrait" title={story?.starName ?? t.yourStar} />
+      </div>
+      <div className="studio-floor" aria-hidden="true" />
       {story && (
-        <p className="builder-catch" aria-hidden="true">
+        <p className="studio-catch" aria-hidden="true">
           “{story.catchphrase}”
         </p>
+      )}
+      {!story && (
+        <div className="studio-tools">
+          <button type="button" className="studio-tool" onClick={() => {
+              setC(randomLook(c))
+              setPop((n) => n + 1)
+            }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8" cy="8" r="1.4" />
+              <circle cx="16" cy="16" r="1.4" />
+              <circle cx="12" cy="12" r="1.4" />
+              <circle cx="16" cy="8" r="1.4" />
+              <circle cx="8" cy="16" r="1.4" />
+            </svg>
+            {t.random}
+          </button>
+          <button
+            type="button"
+            className="studio-tool"
+            onClick={() => {
+              setC({ ...DEFAULT_CHOICES, creatorName: c.creatorName, move: c.move, funFact: c.funFact, detail: c.detail })
+              setPop((n) => n + 1)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
+            </svg>
+            {t.reset}
+          </button>
+        </div>
       )}
     </div>
   )
@@ -137,150 +284,163 @@ export function StarBuilder({
   if (story) {
     const bio = locale === 'zh' ? story.bioZh : story.bioEn
     return (
-      <div className="builder">
-        {portrait}
-        <div className="builder-panel">
-          <p className="builder-made">{fill(t.madeBy, { name: cleanCreatorName(c.creatorName) })}</p>
-          <h2 className="star-name">{story.starName}</h2>
-          <p className="star-bio">{bio}</p>
+      <div className="studio studio-done">
+        {stage}
+        <div className="studio-panel">
+          <div className="studio-panel-body">
+            <h2 className="star-name">{story.starName}</h2>
+            <p className="star-bio">{bio}</p>
 
-          {!entered ? (
-            <>
-              <div className="builder-actions">
-                <button type="button" className="btn btn-quiet" onClick={make} disabled={busy || remaining <= 0}>
-                  {busy ? t.generating : t.again}
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={() => setStory(null)} disabled={busy}>
-                  {t.change}
-                </button>
-              </div>
-              <p className="hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>
+            {!entered ? (
+              <>
+                <div className="builder-actions">
+                  <button type="button" className="btn btn-quiet" onClick={make} disabled={busy || remaining <= 0}>
+                    {busy ? t.generating : t.again}
+                  </button>
+                  <button type="button" className="btn btn-quiet" onClick={() => setStory(null)} disabled={busy}>
+                    {t.change}
+                  </button>
+                </div>
+                <p className="hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>
 
-              <section className="enter-box" aria-labelledby="enter-h">
-                <h3 id="enter-h">{t.enterTitle}</h3>
-                <label className="check">
-                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                  <span>{t.consent}</span>
-                </label>
-                <button type="button" className="cta" onClick={enter} disabled={!consent || busy}>
-                  {t.enter}
-                </button>
-              </section>
-            </>
-          ) : (
-            <p className="entered" role="status">
-              {t.entered} <Link href={`/${locale}/star`}>{t.title} →</Link>
-            </p>
-          )}
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+                <section className="enter-box" aria-labelledby="enter-h">
+                  <h3 id="enter-h">{t.enterTitle}</h3>
+                  <label className="check">
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <span>{t.consent}</span>
+                  </label>
+                  <button type="button" className="cta" onClick={enter} disabled={!consent || busy}>
+                    {t.enter}
+                  </button>
+                </section>
+              </>
+            ) : (
+              <p className="entered" role="status">
+                {t.entered} <Link href={`/${locale}/star`}>{t.title} →</Link>
+              </p>
+            )}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     )
   }
 
-  // ---------- Building, one step at a time ----------
-  const current = STEPS[step]
-  const titles = {
-    who: t.stepWho,
-    type: t.stepType,
-    look: t.stepLook,
-    outfit: t.stepOutfit,
-    move: t.stepMove,
-    fact: t.stepFact,
-  }
-  const last = step === STEPS.length - 1
-
+  // ---------- The studio ----------
   return (
-    <div className="builder">
-      {portrait}
-      <div className="builder-panel">
-        <p className="builder-step">{fill(t.stepOf, { i: step + 1, n: STEPS.length })}</p>
-        <div className="builder-dots" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <span key={s} className={i <= step ? 'is-on' : undefined} />
+    <div className="studio">
+      {stage}
+      <div className="studio-panel">
+        <div className="studio-tabs" role="tablist" aria-label={t.title} onKeyDown={onTabKey}>
+          {TABS.map((id) => (
+            <button
+              key={id}
+              ref={(el) => {
+                tabRefs.current[id] = el
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`panel-${id}`}
+              tabIndex={tab === id ? 0 : -1}
+              className="studio-tab"
+              onClick={() => setTab(id)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {TAB_ICONS[id]}
+              </svg>
+              <span>{tabLabel[id]}</span>
+            </button>
           ))}
         </div>
-        <h2 className="builder-title">{titles[current]}</h2>
-        {theme && current === 'who' && <p className="hint">{fill(t.theme, { theme })}</p>}
 
-        {current === 'who' && (
-          <label className="field">
-            <span className="field-label">{t.whoLabel}</span>
-            <input
-              type="text"
-              value={c.creatorName}
-              maxLength={16}
-              autoComplete="off"
-              onChange={(e) => set('creatorName', e.target.value)}
-            />
-            <span className="hint">{t.whoHint}</span>
-          </label>
-        )}
-        {current === 'type' && card(PERFORMER_TYPES, 'performerType', true)}
-        {current === 'look' && (
-          <>
-            <h3 className="pick-label">{t.skin}</h3>
-            {swatches(SKIN_TONES, 'skin', t.skin)}
-            <h3 className="pick-label">{t.hairStyle}</h3>
-            {card(HAIR_STYLES, 'hairStyle')}
-            <h3 className="pick-label">{t.hairColour}</h3>
-            {swatches(HAIR_COLOURS, 'hairColour', t.hairColour)}
-          </>
-        )}
-        {current === 'outfit' && (
-          <>
-            <h3 className="pick-label">{t.outfit}</h3>
-            {swatches(OUTFIT_COLOURS, 'outfit', t.outfit)}
-            <h3 className="pick-label">{t.accent}</h3>
-            {swatches(OUTFIT_COLOURS, 'accent', t.accent)}
-            <h3 className="pick-label">{t.accessory}</h3>
-            {card(ACCESSORIES, 'accessory')}
-          </>
-        )}
-        {current === 'move' && card(MOVES, 'move', true)}
-        {current === 'fact' && (
-          <>
-            {card(FUN_FACTS, 'funFact', true)}
-            <label className="field builder-detail">
-              <span className="field-label">{t.detail}</span>
-              <input
-                type="text"
-                value={c.detail}
-                maxLength={60}
-                autoComplete="off"
-                onChange={(e) => set('detail', e.target.value)}
-              />
-              <span className="hint">{t.detailHint}</span>
-            </label>
-          </>
-        )}
-
-        <div className="builder-nav">
-          {step > 0 && (
-            <button type="button" className="btn btn-quiet" onClick={() => setStep(step - 1)} disabled={busy}>
-              {t.back}
-            </button>
+        <div className="studio-panel-body" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+          {tab === 'stage' && (
+            <>
+              {theme && <p className="studio-theme">{fill(t.theme, { theme })}</p>}
+              {tiles(PERFORMER_TYPES, 'performerType', 'full', t.stepType)}
+              {tiles(STAGES, 'stage', 'full', t.backdrop)}
+              {tiles(EFFECTS, 'effect', 'full', t.effects)}
+              {slider('glow', t.glow, t.low, t.high)}
+            </>
           )}
-          {!last ? (
-            <button
-              type="button"
-              className="btn btn-primary btn-inline"
-              onClick={() => setStep(step + 1)}
-              disabled={current === 'who' && !nameOk}
-            >
-              {t.next}
-            </button>
+          {tab === 'face' && (
+            <>
+              {swatches(SKIN_TONES, 'skin', t.skin)}
+              {tiles(EYES, 'eyes', 'face', t.eyes)}
+              {slider('eyeSize', t.eyeSize, t.small, t.big)}
+              {tiles(MOUTHS, 'mouth', 'face', t.mouth)}
+              {slider('blush', t.blush, t.low, t.high)}
+            </>
+          )}
+          {tab === 'hair' && (
+            <>
+              {tiles(HAIR_STYLES, 'hairStyle', 'head', t.hairStyle)}
+              {swatches(HAIR_COLOURS, 'hairColour', t.hairColour)}
+            </>
+          )}
+          {tab === 'outfit' && (
+            <>
+              {tiles(OUTFIT_STYLES, 'outfitStyle', 'body', t.outfitStyle)}
+              {swatches(OUTFIT_COLOURS, 'outfit', t.outfit)}
+              {swatches(OUTFIT_COLOURS, 'accent', t.accent)}
+              {tiles(PATTERNS, 'pattern', 'body', t.pattern)}
+            </>
+          )}
+          {tab === 'extras' && tiles(ACCESSORIES, 'accessory', 'head', t.accessory)}
+          {tab === 'story' && (
+            <>
+              <label className="field">
+                <span className="field-label">{t.whoLabel}</span>
+                <input
+                  ref={nameInput}
+                  type="text"
+                  value={c.creatorName}
+                  maxLength={16}
+                  autoComplete="off"
+                  onChange={(e) => set('creatorName', e.target.value)}
+                />
+                <span className="hint">{t.whoHint}</span>
+              </label>
+              {cards(MOVES, 'move', t.stepMove)}
+              {cards(FUN_FACTS, 'funFact', t.stepFact)}
+              <label className="field builder-detail">
+                <span className="field-label">{t.detail}</span>
+                <input
+                  type="text"
+                  value={c.detail}
+                  maxLength={60}
+                  autoComplete="off"
+                  onChange={(e) => set('detail', e.target.value)}
+                />
+                <span className="hint">{t.detailHint}</span>
+              </label>
+            </>
+          )}
+        </div>
+
+        <div className="studio-footer">
+          {nextTab ? (
+            <>
+              <button type="button" className="studio-next" onClick={() => setTab(nextTab)}>
+                {fill(t.nextTab, { tab: tabLabel[nextTab] })} →
+              </button>
+              <button type="button" className="studio-skip" onClick={make} disabled={busy || remaining <= 0}>
+                {t.generate}
+              </button>
+            </>
           ) : (
-            <button type="button" className="cta" onClick={make} disabled={busy || remaining <= 0}>
+            <button type="button" className="cta studio-make" onClick={make} disabled={busy || remaining <= 0}>
               {busy ? t.generating : t.generate}
             </button>
           )}
         </div>
-        {last && <p className="hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>}
+        <p className="studio-left hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>
         {error && (
           <p className="form-error" role="alert">
             {error}
