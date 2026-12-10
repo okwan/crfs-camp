@@ -7,7 +7,7 @@ import { getCurrentUser } from '@/auth/currentUser'
 import config from '@/payload.config'
 import { writeStory } from '@/star/generate'
 import { validChoices, type StarChoices } from '@/star/options'
-import { contestPhase, generationsUsed, getCurrentContest } from '@/star/server'
+import { contestPhase, generationsUsed, getCurrentContest, myVotes } from '@/star/server'
 
 export type GenerateResult =
   | {
@@ -94,4 +94,51 @@ export async function submitStar(input: { starId: number; consent: boolean }): P
   })
   revalidatePath('/[locale]/star', 'page')
   return { ok: true }
+}
+
+export type VoteResult =
+  | { ok: true; voted: boolean; left: number }
+  | { ok: false; error: 'auth' | 'closed' | 'limit' | 'own' | 'invalid' }
+
+/** Casts or takes back this account's vote for a star. One vote per star, a few per contest. */
+export async function toggleVote(input: { starId: number }): Promise<VoteResult> {
+  const user = await getCurrentUser()
+  if (!user) return { ok: false, error: 'auth' }
+  const payload = await getPayload({ config: await config })
+  const contest = await getCurrentContest(payload, 'en')
+  if (!contest || contestPhase(contest) !== 'voting') return { ok: false, error: 'closed' }
+
+  const star = await payload
+    .findByID({ collection: 'stars', id: Number(input.starId), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const starContest = star && (typeof star.contest === 'object' ? star.contest.id : star.contest)
+  if (!star || star.status !== 'approved' || starContest !== contest.id) return { ok: false, error: 'invalid' }
+  const owner = typeof star.guardian === 'object' ? star.guardian.id : star.guardian
+  if (owner === user.id) return { ok: false, error: 'own' }
+
+  const limit = contest.votesPerAccount ?? 3
+  const mine = await myVotes(payload, user.id, contest.id)
+
+  if (mine.includes(star.id)) {
+    await payload.delete({
+      collection: 'votes',
+      where: { and: [{ voter: { equals: user.id } }, { star: { equals: star.id } }] },
+      overrideAccess: true,
+    })
+    revalidatePath('/[locale]/star', 'page')
+    return { ok: true, voted: false, left: limit - mine.length + 1 }
+  }
+
+  if (mine.length >= limit) return { ok: false, error: 'limit' }
+  try {
+    await payload.create({
+      collection: 'votes',
+      data: { contest: contest.id, star: star.id, voter: user.id },
+      overrideAccess: true,
+    })
+  } catch {
+    // The unique index caught a double tap: the vote is already in.
+  }
+  revalidatePath('/[locale]/star', 'page')
+  return { ok: true, voted: true, left: Math.max(0, limit - mine.length - 1) }
 }

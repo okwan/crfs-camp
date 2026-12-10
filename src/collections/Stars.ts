@@ -11,7 +11,7 @@ export const Stars: CollectionConfig = {
   labels: { singular: 'Star', plural: 'Stars' },
   admin: {
     useAsTitle: 'starName',
-    defaultColumns: ['starName', 'creatorName', 'status', 'contest', 'updatedAt'],
+    defaultColumns: ['starName', 'creatorName', 'status', 'votes', 'contest', 'updatedAt'],
     group: 'Build-A-Star',
     description:
       'Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.',
@@ -31,6 +31,14 @@ export const Stars: CollectionConfig = {
       if (hasRole(user, 'organizer')) return true
       return user ? ({ guardian: { equals: user.id } } as Where) : false
     },
+  },
+  hooks: {
+    // A star's votes go with it.
+    beforeDelete: [
+      async ({ id, req }) => {
+        await req.payload.delete({ collection: 'votes', where: { star: { equals: id } }, overrideAccess: true, req })
+      },
+    ],
   },
   defaultSort: '-updatedAt',
   fields: [
@@ -103,7 +111,15 @@ export const Stars: CollectionConfig = {
           Boolean(user && doc && (typeof doc.guardian === 'object' ? doc.guardian?.id : doc.guardian) === user.id),
       },
     },
-    { name: 'votes', type: 'number', defaultValue: 0, index: true, admin: { readOnly: true } },
+    {
+      name: 'votes',
+      type: 'number',
+      defaultValue: 0,
+      index: true,
+      // Hidden from the public API so nobody can follow the count while voting is open.
+      access: { read: isOrganizerField },
+      admin: { readOnly: true, description: 'Counted from the Votes list.' },
+    },
     {
       name: 'moderatorNote',
       type: 'text',

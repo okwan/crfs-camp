@@ -50,5 +50,28 @@ export const Contests: CollectionConfig = {
       max: 50,
       admin: { description: 'How many star stories one family account can create. Keeps the AI bill small.' },
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'votesPerAccount',
+          type: 'number',
+          defaultValue: 3,
+          min: 1,
+          max: 10,
+          admin: { description: 'Votes each signed-in account gets while voting is open (at most one per star).' },
+        },
+        {
+          name: 'resultsPublished',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Show the winners',
+          admin: {
+            description:
+              'Tick after voting closes and you have checked the votes. Until then the site says the winners are coming soon.',
+          },
+        },
+      ],
+    },
   ],
 }
