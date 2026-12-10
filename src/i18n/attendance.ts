@@ -37,6 +37,20 @@ const en = {
   backToCamps: 'All camps',
   download: 'Download the whole camp (spreadsheet)',
   autoRefresh: 'Updates from other leaders appear every 15 seconds.',
+  checkInTitle: 'Check-in',
+  checkInError: 'Couldn’t save the check-in. Try again.',
+  checkIn: 'Check in: here',
+  checkInLate: 'Here, but late',
+  checkedIn: 'Checked in: {status}',
+  undo: 'Undo',
+  noCampToday: 'There’s no camp today. {camp} runs {dates}.',
+  cancelledReg: 'This sign-up was cancelled. Don’t check this camper in; talk to an organizer.',
+  unpaid: 'Payment hasn’t been marked as received yet.',
+  showLeader: 'Show this code to a camp leader at drop-off.',
+  leaderSignIn: 'Camp leaders: sign in, then scan the code again.',
+  signIn: 'Sign in',
+  openRollCall: 'Open the roll call',
+  wrongLeader: 'You aren’t a leader for this camp. Ask an organizer to add you, or use the roll call.',
 }
 
 const zh: typeof en = {
@@ -76,6 +90,20 @@ const zh: typeof en = {
   backToCamps: '所有营会',
   download: '下载整个营会的出勤表（电子表格）',
   autoRefresh: '其他领袖的点名每 15 秒更新一次。',
+  checkInTitle: '签到',
+  checkInError: '签到未能保存，请再试一次。',
+  checkIn: '签到：已到',
+  checkInLate: '已到，但迟到',
+  checkedIn: '已签到：{status}',
+  undo: '撤销',
+  noCampToday: '今天没有营会。{camp} 的日期是 {dates}。',
+  cancelledReg: '此报名已取消。请不要为这位营员签到，并联系组织者。',
+  unpaid: '尚未确认收到付款。',
+  showLeader: '送孩子时请向营会领袖出示此二维码。',
+  leaderSignIn: '营会领袖：请先登录，然后再次扫描二维码。',
+  signIn: '登录',
+  openRollCall: '打开点名表',
+  wrongLeader: '你不是这个营会的领袖。请联系组织者添加你，或使用点名表。',
 }
 
 export type AttendanceDictionary = typeof en
