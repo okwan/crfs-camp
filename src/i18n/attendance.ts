@@ -35,6 +35,7 @@ const en = {
   emailUnmarked: '{n} camper(s) not marked yet.',
   emailButton: 'Open the roll call',
   backToCamps: 'All camps',
+  download: 'Download the whole camp (spreadsheet)',
   autoRefresh: 'Updates from other leaders appear every 15 seconds.',
 }
 
@@ -73,6 +74,7 @@ const zh: typeof en = {
   emailUnmarked: '还有 {n} 名营员未点名。',
   emailButton: '打开点名页面',
   backToCamps: '所有营会',
+  download: '下载整个营会的出勤表（电子表格）',
   autoRefresh: '其他领袖的点名每 15 秒更新一次。',
 }
 

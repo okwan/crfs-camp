@@ -134,3 +134,65 @@ export async function getRoster(
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }
+
+/** Every camper's mark for every day of a camp, ready for a spreadsheet. */
+export async function attendanceSheet(payload: Payload, camp: Camp) {
+  const dates = campDates(camp)
+  const [regs, marks] = await Promise.all([
+    payload.find({
+      collection: 'registrations',
+      where: { and: [{ camp: { equals: camp.id } }, { status: { not_equals: 'cancelled' } }] },
+      depth: 1,
+      pagination: false,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'attendance',
+      where: { camp: { equals: camp.id } },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+    }),
+  ])
+  const mark = new Map(marks.docs.map((m) => [`${idOf(m.registration)}|${m.date}`, m]))
+  const label = { present: 'Present', late: 'Late', absent: 'Absent' } as const
+
+  const header = [
+    'Camper',
+    'Age',
+    'Parent or guardian',
+    'Phone',
+    ...dates.map((d) => `Day ${d.day} (${d.date})`),
+    'Present',
+    'Late',
+    'Absent',
+    'Not marked',
+    'Notes',
+  ]
+  const rows = regs.docs
+    .filter((r) => typeof r.camper === 'object')
+    .map((r) => {
+      const camper = r.camper as Camper
+      const guardian = typeof r.guardian === 'object' ? r.guardian : null
+      const days = dates.map((d) => mark.get(`${r.id}|${d.date}`))
+      const count = (s: string) => days.filter((m) => m?.status === s).length
+      const notes = days
+        .map((m, i) => (m?.note ? `Day ${dates[i].day}: ${m.note}` : ''))
+        .filter(Boolean)
+        .join('; ')
+      return [
+        `${camper.firstName} ${camper.lastName}`.trim(),
+        ageOn(camper.dateOfBirth, camp.startDate),
+        guardian?.name ?? '',
+        guardian?.phone ?? '',
+        ...days.map((m) => (m ? label[m.status] : '')),
+        count('present'),
+        count('late'),
+        count('absent'),
+        days.filter((m) => !m).length,
+        notes,
+      ]
+    })
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+  return [header, ...rows]
+}
