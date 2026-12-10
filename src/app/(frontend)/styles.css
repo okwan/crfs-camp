@@ -1473,3 +1473,255 @@ a.cta {
     justify-self: end;
   }
 }
+
+/* ---------- Attendance roll call (phone first, used one-handed at the door) ---------- */
+
+.rollcall-head {
+  background: var(--stage);
+  color: #fff;
+  padding-block: 1rem 0;
+}
+
+.rollcall-head h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.rollcall-back {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.rollcall-back a {
+  color: #cfe3e9;
+}
+
+.day-tabs {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -0.25rem;
+  padding: 0 0.25rem;
+}
+
+.day-tabs a {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  min-width: 4.5rem;
+  padding: 0.5rem 0.75rem 0.6rem;
+  border-radius: 12px 12px 0 0;
+  color: #cfe3e9;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.day-tabs a[aria-current='page'] {
+  background: var(--paper);
+  color: var(--charcoal);
+}
+
+.day-tab-num {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.day-tab-date {
+  font-size: 0.8rem;
+}
+
+.rollcall-body {
+  max-width: 44rem;
+  padding-block: 0 3rem;
+}
+
+.rollcall-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.rollcall-bar p {
+  margin: 0;
+}
+
+.rollcall-counts {
+  font-weight: 700;
+}
+
+.rollcall-sync {
+  color: #4b7f58;
+}
+
+.rollcall-sync.is-offline {
+  color: #9a5b00;
+  font-weight: 700;
+}
+
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.camper-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 0 0.85rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  border-left: 5px solid transparent;
+}
+
+.camper-row.is-present {
+  border-left-color: var(--leaf);
+}
+
+.camper-row.is-late {
+  border-left-color: var(--sun);
+}
+
+.camper-row.is-absent {
+  border-left-color: #c8505f;
+  background: #fdf3f4;
+}
+
+.camper-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.camper-age {
+  font-weight: 500;
+  color: #5b6a70;
+  font-size: 0.95rem;
+}
+
+.camper-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.25rem 0 0;
+}
+
+.camper-flags:empty {
+  display: none;
+}
+
+.flag {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #eef3f5;
+  color: #45545a;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.flag-alert {
+  background: #fde3c3;
+  color: #6b3d00;
+}
+
+.mark-buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.mark {
+  min-width: 3.6rem;
+  min-height: 48px;
+  padding: 0 0.7rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--charcoal);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.mark:hover {
+  border-color: #9fb3ba;
+}
+
+.mark-present[aria-pressed='true'] {
+  background: var(--leaf);
+  border-color: var(--leaf);
+  color: #0d2b14;
+}
+
+.mark-late[aria-pressed='true'] {
+  background: var(--sun);
+  border-color: var(--sun);
+}
+
+.mark-absent[aria-pressed='true'] {
+  background: #c8505f;
+  border-color: #c8505f;
+  color: #fff;
+}
+
+.camper-details {
+  grid-column: 1 / -1;
+  font-size: 0.95rem;
+}
+
+.camper-details summary {
+  width: fit-content;
+  color: var(--teal-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.camper-details dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.camper-details dl div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.camper-details dt {
+  color: #5b6a70;
+}
+
+.camper-details dd {
+  margin: 0;
+}
+
+.rollcall-summary {
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 560px) {
+  .camper-row {
+    grid-template-columns: 1fr;
+    padding-right: 0;
+  }
+
+  .mark-buttons .mark {
+    flex: 1;
+  }
+
+  .camper-details dl div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

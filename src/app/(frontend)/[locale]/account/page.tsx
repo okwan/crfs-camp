@@ -7,6 +7,7 @@ import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
+import { getAttendanceDictionary } from '@/i18n/attendance'
 import { getDictionary } from '@/i18n/dictionaries'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
@@ -84,6 +85,14 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
             <p className="hint">{fill(s.opensOn, { date: formatDate(window.opens, locale, { year: 'numeric' }) })}</p>
           )}
         </section>
+
+        {isStaff && (
+          <p>
+            <Link className="btn btn-primary btn-inline" href={`/${locale}/attendance`}>
+              {getAttendanceDictionary(locale).takeAttendance}
+            </Link>
+          </p>
+        )}
 
         {isStaff && (
           <p className="staff-note">
