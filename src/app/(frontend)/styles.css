@@ -2725,3 +2725,158 @@ html[data-intro='skip'] .intro-screen {
 .builder-actions .btn {
   min-height: 52px;
 }
+
+/* ---------- Build-A-Star voting and winners ---------- */
+
+.vote-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.25rem;
+  font-size: var(--step-1);
+}
+
+.vote-stars {
+  color: #c98a12;
+  letter-spacing: 0.1em;
+}
+
+.vote-message {
+  min-height: 1.5em;
+  margin: 0 0 0.75rem;
+  color: #a33a47;
+  font-weight: 700;
+}
+
+.vote-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.6rem;
+  padding: 0 1rem;
+  border: 2px solid var(--stage);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--stage);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.vote-btn:hover:not(:disabled) {
+  background: #fff7e3;
+}
+
+.vote-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vote-btn.voted {
+  border-color: #c98a12;
+  background: var(--sun);
+  color: var(--stage-deep);
+}
+
+.vote-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vote-btn:focus-visible {
+  outline: 3px solid var(--teal-ink);
+  outline-offset: 3px;
+}
+
+.is-voted .star-card-portrait {
+  box-shadow:
+    0 0 0 4px var(--sun),
+    0 8px 24px rgb(15 57 70 / 0.18);
+}
+
+.vote-box {
+  margin-top: 1.25rem;
+}
+
+.vote-btn-big {
+  width: auto;
+  min-width: 12rem;
+  min-height: 56px;
+  font-size: var(--step-1);
+}
+
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 1.5rem 1rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgb(254 201 107 / 0.35), transparent 70%),
+    var(--stage);
+  color: #fff;
+}
+
+.podium-card {
+  display: grid;
+  gap: 0.2rem;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+}
+
+.podium-card .star-card-by {
+  color: #cfe3e9;
+  font-size: 0.8rem;
+}
+
+.podium-card .star-card-name {
+  font-size: clamp(0.95rem, 3.6vw, var(--step-1));
+}
+
+.podium-card .star-card-portrait {
+  box-shadow: none;
+}
+
+.podium-place {
+  justify-self: center;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--stage-deep);
+  font-weight: 800;
+}
+
+.builder-panel .podium-place {
+  display: inline-block;
+}
+
+.podium-votes {
+  color: var(--sun);
+  font-weight: 700;
+}
+
+@media (min-width: 520px) {
+  .podium-1 {
+    order: 2;
+    transform: translateY(-1rem);
+  }
+
+  .podium-2 {
+    order: 1;
+  }
+
+  .podium-3 {
+    order: 3;
+  }
+}

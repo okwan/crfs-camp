@@ -251,6 +251,8 @@ async function seed() {
     votingOpens: '2027-06-01T16:00:00.000Z',
     votingCloses: '2027-06-20T06:59:00.000Z',
     generationsPerAccount: 10,
+    votesPerAccount: 3,
+    resultsPublished: false,
   }
   const contestFound = await payload.find({ collection: 'contests', where: { year: { equals: 2027 } }, limit: 1 })
   const contest = contestFound.docs[0]

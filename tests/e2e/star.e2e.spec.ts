@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 import { cleanCreatorName, cleanDetail } from '../../src/star/options'
+import { dailyShuffle, rankStars } from '../../src/star/ranking'
 
 // Needs the sample data from `pnpm seed` (Build-A-Star 2027 open for entries, four approved sample stars).
 
@@ -17,6 +18,9 @@ async function signIn(page: Page, email: string) {
 const next = (page: Page) => page.getByRole('button', { name: 'Next', exact: true }).click()
 
 test.describe('Build-A-Star', () => {
+  // The voting test moves the contest dates, so these run one at a time.
+  test.describe.configure({ mode: 'serial' })
+
   test('the gallery shows approved stars to everyone', async ({ page }) => {
     await page.goto('http://localhost:3000/en/star')
     await expect(page.locator('.star-section .star-card').first()).toBeVisible()
@@ -54,5 +58,91 @@ test.describe('Build-A-Star', () => {
     expect(cleanDetail('I hate broccoli')).toBe('')
     expect(cleanDetail('says hello to everyone')).toBe('says hello to everyone')
     expect(cleanCreatorName('Hana Park')).toBe('Hana')
+  })
+
+  test('ranking shares places on a tie and the daily shuffle is stable', () => {
+    const stars = [
+      { id: 1, votes: 5 },
+      { id: 2, votes: 9 },
+      { id: 3, votes: 5 },
+      { id: 4, votes: 2 },
+      { id: 5, votes: 0 },
+    ]
+    expect(rankStars(stars).map((r) => [r.star.id, r.place])).toEqual([
+      [2, 1],
+      [1, 2],
+      [3, 2],
+    ])
+    expect(rankStars([{ id: 1, votes: 0 }])).toEqual([])
+    const a = dailyShuffle(stars, '2027-06-02').map((s) => s.id)
+    expect(dailyShuffle(stars, '2027-06-02').map((s) => s.id)).toEqual(a)
+    expect([...a].sort()).toEqual([1, 2, 3, 4, 5])
+  })
+
+  test('families vote while voting is open, and winners show once published', async ({ browser }) => {
+    const organizer = await browser.newPage()
+    await signIn(organizer, 'organizer@crfs.test')
+    const api = (path: string, method = 'GET', body?: object) =>
+      organizer.evaluate(
+        async ({ path, method, body }) => {
+          const res = await fetch(path, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: body ? JSON.stringify(body) : undefined,
+          })
+          return res.json()
+        },
+        { path: `http://localhost:3000/api${path}`, method, body },
+      )
+    const found = await api('/contests?where[year][equals]=2027&limit=1')
+    const contest = found.docs[0]
+    const original = {
+      entriesClose: contest.entriesClose,
+      votingOpens: contest.votingOpens,
+      votingCloses: contest.votingCloses,
+      resultsPublished: contest.resultsPublished ?? false,
+    }
+    const day = 86_400_000
+    const iso = (ms: number) => new Date(Date.now() + ms).toISOString()
+    try {
+      await api(`/contests/${contest.id}`, 'PATCH', { entriesClose: iso(-2 * day), votingOpens: iso(-day), votingCloses: iso(day) })
+
+      const page = await browser.newPage()
+      await signIn(page, 'maria.santos@crfs.test')
+      await page.goto('http://localhost:3000/en/star')
+      await page.waitForLoadState('networkidle')
+      await expect(page.getByText('3 of 3 votes left')).toBeVisible()
+      // Nobody can follow the count while voting is open.
+      expect(await page.content()).not.toContain('"votes"')
+
+      await page.getByRole('button', { name: 'Vote for Melody Highnote' }).click()
+      await expect(page.getByText('2 of 3 votes left')).toBeVisible()
+      await page.getByRole('button', { name: 'Vote for Ziggy Encore' }).click()
+      await page.getByRole('button', { name: 'Vote for Luna Quickstep' }).click()
+      await expect(page.getByText('0 of 3 votes left')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Vote for Sparkle Twirlington' })).toBeDisabled()
+      // Changing your mind gives the vote back.
+      await page.getByRole('button', { name: 'Take back your vote for Luna Quickstep' }).click()
+      await expect(page.getByText('1 of 3 votes left')).toBeVisible()
+      await page.reload()
+      await expect(page.getByText('1 of 3 votes left')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Take back your vote for Melody Highnote' })).toHaveAttribute('aria-pressed', 'true')
+
+      // After voting closes, organizers publish the results.
+      await api(`/contests/${contest.id}`, 'PATCH', { votingCloses: iso(-60_000) })
+      await page.reload()
+      await expect(page.getByText('The winners will be announced soon')).toBeVisible()
+      await api(`/contests/${contest.id}`, 'PATCH', { resultsPublished: true })
+      await page.reload()
+      const podium = page.locator('.podium')
+      await expect(podium).toContainText('Melody Highnote')
+      await expect(podium).toContainText('Ziggy Encore')
+      await expect(podium).toContainText('1st place')
+    } finally {
+      await api(`/contests/${contest.id}`, 'PATCH', original)
+      // Clear the test votes so the sample data stays as seeded.
+      const votes = await api('/votes?limit=100&depth=0')
+      for (const v of votes.docs ?? []) await api(`/votes/${v.id}`, 'DELETE')
+    }
   })
 })

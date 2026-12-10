@@ -77,6 +77,7 @@ export interface Config {
     performers: Performer;
     videos: Video;
     stars: Star;
+    votes: Vote;
     contests: Contest;
     media: Media;
     users: User;
@@ -97,6 +98,7 @@ export interface Config {
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     stars: StarsSelect<false> | StarsSelect<true>;
+    votes: VotesSelect<false> | VotesSelect<true>;
     contests: ContestsSelect<false> | ContestsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -495,6 +497,9 @@ export interface Star {
    */
   parentConsentAt?: string | null;
   guardian: number | User;
+  /**
+   * Counted from the Votes list.
+   */
   votes?: number | null;
   /**
    * Private. Not shown to the family.
@@ -525,6 +530,28 @@ export interface Contest {
    * How many star stories one family account can create. Keeps the AI bill small.
    */
   generationsPerAccount?: number | null;
+  /**
+   * Votes each signed-in account gets while voting is open (at most one per star).
+   */
+  votesPerAccount?: number | null;
+  /**
+   * Tick after voting closes and you have checked the votes. Until then the site says the winners are coming soon.
+   */
+  resultsPublished?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Votes from the community. Delete a vote here if it breaks the rules; the star’s total updates by itself.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "votes".
+ */
+export interface Vote {
+  id: number;
+  contest: number | Contest;
+  star: number | Star;
+  voter: number | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -591,6 +618,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'stars';
         value: number | Star;
+      } | null)
+    | ({
+        relationTo: 'votes';
+        value: number | Vote;
       } | null)
     | ({
         relationTo: 'contests';
@@ -869,6 +900,17 @@ export interface StarsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "votes_select".
+ */
+export interface VotesSelect<T extends boolean = true> {
+  contest?: T;
+  star?: T;
+  voter?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contests_select".
  */
 export interface ContestsSelect<T extends boolean = true> {
@@ -880,6 +922,8 @@ export interface ContestsSelect<T extends boolean = true> {
   votingOpens?: T;
   votingCloses?: T;
   generationsPerAccount?: T;
+  votesPerAccount?: T;
+  resultsPublished?: T;
   updatedAt?: T;
   createdAt?: T;
 }

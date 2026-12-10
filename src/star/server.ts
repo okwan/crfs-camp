@@ -50,3 +50,16 @@ export async function generationsUsed(payload: Payload, userId: number, contestI
   })
   return stars.docs.reduce((n, s) => n + (s.generations ?? 0), 0)
 }
+
+/** The star ids this account has voted for in this contest. */
+export async function myVotes(payload: Payload, userId: number, contestId: number): Promise<number[]> {
+  const votes = await payload.find({
+    collection: 'votes',
+    where: { and: [{ voter: { equals: userId } }, { contest: { equals: contestId } }] },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    select: { star: true },
+  })
+  return votes.docs.map((v) => (typeof v.star === 'object' ? v.star.id : v.star))
+}

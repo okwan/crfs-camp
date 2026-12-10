@@ -12,8 +12,17 @@ import { fill } from '@/i18n/signup'
 import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
 import { formatDate } from '@/signup/dates'
-import { StarCard } from '@/star/StarCard'
-import { contestPhase, getCurrentContest } from '@/star/server'
+import type { Star } from '@/payload-types'
+import { dailyShuffle, rankStars } from '@/star/ranking'
+import { choicesOf, StarCard } from '@/star/StarCard'
+import { StarPortrait } from '@/star/StarPortrait'
+import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
+
+import { VoteGallery } from './VoteGallery'
+
+/** Only what the public may see: no family account, consent time, notes or live vote counts. */
+const publicStar = (s: Star) =>
+  ({ id: s.id, starName: s.starName, creatorName: s.creatorName, choices: s.choices, status: s.status }) as Star
 
 export const dynamic = 'force-dynamic'
 
@@ -36,8 +45,8 @@ export default async function StarHome(props: { params: Promise<{ locale: string
       ? payload.find({
           collection: 'stars',
           where: { and: [{ contest: { equals: contest.id } }, { status: { equals: 'approved' } }] },
-          sort: '-updatedAt',
-          limit: 60,
+          sort: phase === 'results' && contest.resultsPublished ? '-votes' : '-updatedAt',
+          limit: 200,
           depth: 0,
           overrideAccess: true,
         })
@@ -53,6 +62,12 @@ export default async function StarHome(props: { params: Promise<{ locale: string
         })
       : null,
   ])
+
+  const voted = phase === 'voting' && contest && user ? await myVotes(payload, user.id, contest.id) : []
+  const showResults = phase === 'results' && Boolean(contest?.resultsPublished)
+  const winners = showResults && gallery ? rankStars(gallery.docs) : []
+  const votesLabel = (n: number) => (n === 1 ? t.oneVote : fill(t.votesCount, { n }))
+  const dateOf = (d: string) => formatDate(d, locale, { year: 'numeric' })
 
   const statusLabel = (s: string) =>
     ({ draft: t.statusDraft, submitted: t.statusSubmitted, approved: t.statusApproved, rejected: t.statusRejected })[s] ?? s
@@ -90,7 +105,18 @@ export default async function StarHome(props: { params: Promise<{ locale: string
             {phase === 'soon' && contest && (
               <p className="star-theme">{fill(t.soon, { date: formatDate(contest.entriesOpen, locale, { year: 'numeric' }) })}</p>
             )}
-            {(phase === 'judging' || phase === 'voting' || phase === 'results') && <p className="star-theme">{t.closed}</p>}
+            {phase === 'judging' && (
+              <p className="star-theme">
+                {contest?.votingOpens ? fill(t.judging, { date: dateOf(contest.votingOpens) }) : t.closed}
+              </p>
+            )}
+            {phase === 'voting' && contest?.votingCloses && (
+              <>
+                <p className="star-theme">{fill(t.votingOpen, { date: dateOf(contest.votingCloses) })}</p>
+                <p className="hint star-hint">{fill(t.voteHint, { total: contest.votesPerAccount ?? 3 })}</p>
+              </>
+            )}
+            {phase === 'results' && <p className="star-theme">{showResults ? t.resultsOut : t.resultsSoon}</p>}
             {phase === 'none' && <p className="star-theme">{t.none}</p>}
           </div>
         </section>
@@ -113,13 +139,43 @@ export default async function StarHome(props: { params: Promise<{ locale: string
             </section>
           )}
 
+          {winners.length > 0 && (
+            <section aria-labelledby="winners-heading" className="star-section star-winners">
+              <h2 id="winners-heading">{t.winners}</h2>
+              <ol className="podium">
+                {winners.map(({ star, place }) => (
+                  <li key={star.id} className={`podium-${place}`}>
+                    <Link href={`/${locale}/star/${star.id}`} className="podium-card">
+                      <span className="podium-place">{fill(t.place, { n: t.places[place - 1] })}</span>
+                      <StarPortrait look={choicesOf(star)} className="star-card-portrait" />
+                      <span className="star-card-name">{star.starName}</span>
+                      <span className="star-card-by">{fill(t.madeBy, { name: star.creatorName })}</span>
+                      <span className="podium-votes">{votesLabel(star.votes ?? 0)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           <section aria-labelledby="gallery-heading" className="star-section">
             <h2 id="gallery-heading">{t.gallery}</h2>
-            {gallery && gallery.docs.length > 0 ? (
+            {phase === 'voting' && contest && gallery && gallery.docs.length > 0 ? (
+              <VoteGallery
+                stars={dailyShuffle(gallery.docs).map(publicStar)}
+                t={t}
+                locale={locale}
+                initialVoted={voted}
+                ownIds={mine ? mine.docs.map((s) => s.id) : []}
+                total={contest.votesPerAccount ?? 3}
+                signedIn={Boolean(user)}
+              />
+            ) : gallery && gallery.docs.length > 0 ? (
               <ul className="star-grid">
                 {gallery.docs.map((s) => (
                   <li key={s.id}>
                     <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} />
+                    {showResults && <p className="star-status">{votesLabel(s.votes ?? 0)}</p>}
                   </li>
                 ))}
               </ul>
