@@ -3,7 +3,8 @@ import type { Locale } from './config'
 const en = {
   nav: 'Build-A-Star',
   title: 'Build-A-Star',
-  intro: 'Create your own star performer, then enter them in the contest. The community votes for the top 3!',
+  intro:
+    'Create your own star performer, then enter them in the contest. The community votes for the top 3!',
   theme: 'This year’s theme: {theme}',
   play: 'Build your star',
   signInToPlay: 'Ask a parent to sign in, then build your star.',
@@ -28,6 +29,7 @@ const en = {
   stepLook: 'Choose a look',
   skin: 'Skin',
   hairStyle: 'Hair style',
+  body: 'Girl or boy',
   hairColour: 'Hair colour',
   stepOutfit: 'Pick an outfit',
   outfit: 'Outfit colour',
@@ -88,7 +90,8 @@ const en = {
   // voting
   judging: 'Entries are closed. Voting opens {date}.',
   votingOpen: 'Voting is open until {date}. Pick your favourite stars!',
-  voteHint: 'Each account gets {total} votes, one per star. You can change your mind until voting closes.',
+  voteHint:
+    'Each account gets {total} votes, one per star. You can change your mind until voting closes.',
   votesLeft: '{n} of {total} votes left',
   vote: 'Vote',
   voted: 'Voted',
@@ -134,6 +137,7 @@ const zh: typeof en = {
   stepLook: '选择造型',
   skin: '肤色',
   hairStyle: '发型',
+  body: '女孩还是男孩',
   hairColour: '发色',
   stepOutfit: '挑选服装',
   outfit: '服装颜色',
@@ -152,7 +156,8 @@ const zh: typeof en = {
   noneLeft: '你已用完本次比赛的生成次数。',
   change: '修改我的选择',
   enterTitle: '参加比赛',
-  consent: '我是这个孩子的家长或监护人。组织者审核通过后，CRFS 可以在网站上展示这个明星、它的故事以及上面的名字或昵称。',
+  consent:
+    '我是这个孩子的家长或监护人。组织者审核通过后，CRFS 可以在网站上展示这个明星、它的故事以及上面的名字或昵称。',
   enter: '提交我的明星',
   entered: '已提交！组织者审核后，你的明星就会出现在画廊里。',
   errClosed: '本次比赛已截止提交。',

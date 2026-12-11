@@ -10,6 +10,7 @@ import { Stage3D } from '@/components/three/Stage3D'
 import { StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
+  BODIES,
   DEFAULT_CHOICES,
   EFFECTS,
   EYES,
@@ -34,7 +35,9 @@ import { generateStar, submitStar, type GenerateResult } from '../actions'
 
 type Story = Extract<GenerateResult, { ok: true }>
 type Opt = { id: string; label: { en: string; zh: string } }
-type PickKey = { [K in keyof StarChoices]: StarChoices[K] extends string ? K : never }[keyof StarChoices]
+type PickKey = {
+  [K in keyof StarChoices]: StarChoices[K] extends string ? K : never
+}[keyof StarChoices]
 type NumKey = 'skin' | 'hairColour' | 'outfit' | 'accent' | 'eyeSize' | 'blush' | 'glow'
 
 const TABS = ['stage', 'face', 'hair', 'outfit', 'extras', 'story'] as const
@@ -111,7 +114,8 @@ export function StarBuilder({
   const L = (o: Opt) => o.label[locale]
 
   const errorText = (e: string) =>
-    ({ closed: t.errClosed, limit: t.errLimit, invalid: t.errInvalid, auth: t.errAuth })[e] ?? t.errGeneric
+    ({ closed: t.errClosed, limit: t.errLimit, invalid: t.errInvalid, auth: t.errAuth })[e] ??
+    t.errGeneric
 
   const make = () => {
     if (!name) {
@@ -175,12 +179,18 @@ export function StarBuilder({
   )
 
   /** Word cards, for picks that aren't drawn (moves and fun facts). */
-  const cards = (list: readonly Opt[], key: 'move' | 'funFact', label: string) => (
+  const cards = (list: readonly Opt[], key: 'move' | 'funFact' | 'body', label: string) => (
     <fieldset className="studio-group">
       <legend>{label}</legend>
       <div className="chips">
         {list.map((o) => (
-          <button key={o.id} type="button" className="chip" aria-pressed={c[key] === o.id} onClick={() => set(key, o.id)}>
+          <button
+            key={o.id}
+            type="button"
+            className="chip"
+            aria-pressed={c[key] === o.id}
+            onClick={() => set(key, o.id)}
+          >
             {L(o)}
           </button>
         ))}
@@ -266,12 +276,19 @@ export function StarBuilder({
         onReady={onReady}
       />
       <div className="studio-plate">
-        <span className="studio-plate-kicker">{story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}</span>
+        <span className="studio-plate-kicker">
+          {story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}
+        </span>
         <span className="studio-plate-name">{story?.starName ?? '★ ★ ★'}</span>
       </div>
       <div className="studio-figure" ref={figureAnchor}>
         <div className="studio-preview" key={pop}>
-          <StarPortrait look={c} animated className="studio-portrait" title={story?.starName ?? t.yourStar} />
+          <StarPortrait
+            look={c}
+            animated
+            className="studio-portrait"
+            title={story?.starName ?? t.yourStar}
+          />
         </div>
       </div>
       {is3d && <p className="studio-spin-hint">{t.spinHint}</p>}
@@ -283,11 +300,15 @@ export function StarBuilder({
       )}
       {!story && (
         <div className="studio-tools">
-          <button type="button" className="studio-tool" onClick={() => {
+          <button
+            type="button"
+            className="studio-tool"
+            onClick={() => {
               setC(randomLook(c))
               setCelebrate((n) => n + 1)
               play('spin')
-            }}>
+            }}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="4" />
               <circle cx="8" cy="8" r="1.4" />
@@ -302,7 +323,13 @@ export function StarBuilder({
             type="button"
             className="studio-tool"
             onClick={() => {
-              setC({ ...DEFAULT_CHOICES, creatorName: c.creatorName, move: c.move, funFact: c.funFact, detail: c.detail })
+              setC({
+                ...DEFAULT_CHOICES,
+                creatorName: c.creatorName,
+                move: c.move,
+                funFact: c.funFact,
+                detail: c.detail,
+              })
               setPop((n) => n + 1)
             }}
           >
@@ -340,19 +367,35 @@ export function StarBuilder({
             {!entered ? (
               <>
                 <div className="builder-actions">
-                  <button type="button" className="btn btn-quiet" onClick={make} disabled={busy || remaining <= 0}>
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    onClick={make}
+                    disabled={busy || remaining <= 0}
+                  >
                     {busy ? t.generating : t.again}
                   </button>
-                  <button type="button" className="btn btn-quiet" onClick={() => setStory(null)} disabled={busy}>
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    onClick={() => setStory(null)}
+                    disabled={busy}
+                  >
                     {t.change}
                   </button>
                 </div>
-                <p className="hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>
+                <p className="hint">
+                  {remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}
+                </p>
 
                 <section className="enter-box" aria-labelledby="enter-h">
                   <h3 id="enter-h">{t.enterTitle}</h3>
                   <label className="check">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                    />
                     <span>{t.consent}</span>
                   </label>
                   <button type="button" className="cta" onClick={enter} disabled={!consent || busy}>
@@ -405,7 +448,12 @@ export function StarBuilder({
           ))}
         </div>
 
-        <div className="studio-panel-body" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        <div
+          className="studio-panel-body"
+          role="tabpanel"
+          id={`panel-${tab}`}
+          aria-labelledby={`tab-${tab}`}
+        >
           {tab === 'stage' && (
             <>
               {theme && <p className="studio-theme">{fill(t.theme, { theme })}</p>}
@@ -417,6 +465,7 @@ export function StarBuilder({
           )}
           {tab === 'face' && (
             <>
+              {cards(BODIES, 'body', t.body)}
               {swatches(SKIN_TONES, 'skin', t.skin)}
               {tiles(EYES, 'eyes', 'face', t.eyes)}
               {slider('eyeSize', t.eyeSize, t.small, t.big)}
@@ -476,17 +525,29 @@ export function StarBuilder({
               <button type="button" className="studio-next" onClick={() => setTab(nextTab)}>
                 {fill(t.nextTab, { tab: tabLabel[nextTab] })} →
               </button>
-              <button type="button" className="studio-skip" onClick={make} disabled={busy || remaining <= 0}>
+              <button
+                type="button"
+                className="studio-skip"
+                onClick={make}
+                disabled={busy || remaining <= 0}
+              >
                 {t.generate}
               </button>
             </>
           ) : (
-            <button type="button" className="cta studio-make" onClick={make} disabled={busy || remaining <= 0}>
+            <button
+              type="button"
+              className="cta studio-make"
+              onClick={make}
+              disabled={busy || remaining <= 0}
+            >
               {busy ? t.generating : t.generate}
             </button>
           )}
         </div>
-        <p className="studio-left hint">{remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}</p>
+        <p className="studio-left hint">
+          {remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}
+        </p>
         {error && (
           <p className="form-error" role="alert">
             {error}
