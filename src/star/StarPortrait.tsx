@@ -93,7 +93,7 @@ export function StarPortrait({
   const eyeScale = 0.8 + (Math.min(SLIDER_MAX, Math.max(0, look.eyeSize)) / SLIDER_MAX) * 0.5
   const blush = (Math.min(SLIDER_MAX, Math.max(0, look.blush)) / SLIDER_MAX) * 0.75
   const uid = `s${hashOf(JSON.stringify(look) + crop)}`
-  const effect = look.effect === 'auto' ? { dancer: 'swish', singer: 'notes', actor: 'lights' }[look.performerType] ?? 'swish' : look.effect
+  const effect = look.effect === 'auto' ? { dancer: 'swish', singer: 'notes', actor: 'confetti' }[look.performerType] ?? 'swish' : look.effect
   const dark = stageKey === 'galaxy'
 
   // ---------- body ----------

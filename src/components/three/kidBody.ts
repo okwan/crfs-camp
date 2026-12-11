@@ -239,7 +239,8 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
   const accentC = new THREE.Color(OUTFIT_COLOURS[look.accent] ?? OUTFIT_COLOURS[4])
   const pantsC = new THREE.Color(style === 'tux' ? '#1b2430' : PANTS)
   const shoeC = new THREE.Color(style === 'tux' ? '#1b2430' : '#f4f4f2')
-  const soleC = style === 'tux' ? new THREE.Color('#0d1117') : accentC
+  // Plain soles, a shade darker than the shoe: no stripe of colour at the feet.
+  const soleC = style === 'tux' ? new THREE.Color('#0d1117') : shoeC.clone().multiplyScalar(0.8)
 
   const bodyKeys = keysOf(body)
   const bp = body.geometry.attributes.position
@@ -295,18 +296,21 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
       b.fromBufferAttribute(p, t * 3 + 1)
       c.fromBufferAttribute(p, t * 3 + 2)
       const cx = Math.abs(a.x + b.x + c.x) / 3
-      const cy = (a.y + b.y + c.y) / 3
-      const lowY = Math.max(a.y, b.y, c.y)
+      const topY = Math.max(a.y, b.y, c.y)
       let col: THREE.Color | null = null // null: outfit
-      if (cx > armX) {
+      // Legs first: a triangle wholly below the hip. One that crosses the hip (the shirt's
+      // hem) stays shirt, so the hem edge is straight rather than cut diagonally.
+      if (topY < hipY + 0.004 && cx < armEnd * 0.5) {
+        if (topY < floorY + 0.034) col = soleC
+        // The whole shoe, up to the ring above its pointed tongue (the pack's shoes end
+        // about 8.5 cm up), so no trouser colour pokes down into it as a zigzag.
+        else if (topY < floorY + 0.088) col = shoeC
+        else col = legsBare ? skinC : pantsC
+      } else if (cx > armX) {
         const f = (cx - armX) / span
         if (f > 0.64) col = skinC
         else if (f > sleeve) col = skinC
         else if (cuff && f > sleeve - 0.1) col = accentC
-      } else if (cy < hipY - 0.004) {
-        if (lowY < floorY + 0.034) col = soleC
-        else if (lowY < floorY + 0.061) col = shoeC
-        else col = legsBare ? skinC : pantsC
       }
       const verts = [t * 3, t * 3 + 1, t * 3 + 2]
       if (col) {

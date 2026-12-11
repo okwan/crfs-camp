@@ -217,9 +217,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         Math.sin(a) * f.r * 0.6,
       )
     })
-    c.parts.beams.forEach(
-      (b, i) => (b.rotation.z = (i ? -1 : 1) * (0.35 + Math.sin(t * 0.8 + i) * 0.12)),
-    )
     if (c.parts.sequin)
       (c.parts.outfitMat as THREE.MeshStandardMaterial).emissiveIntensity =
         0.12 + Math.max(0, Math.sin(t * 5)) * 0.25

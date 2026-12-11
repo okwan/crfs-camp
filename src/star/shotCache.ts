@@ -12,7 +12,7 @@ export type ShotCrop = 'full' | 'head' | 'face' | 'body'
 const cache = new Map<string, string>()
 
 /** Bump when the kid's look changes, so saved pictures from older code are not reused. */
-const VERSION = 'kid-4'
+const VERSION = 'kid-5'
 const STORE = 'star-pictures'
 
 /** Only the picks a picture can show, so changing (say) the eyes leaves outfit pictures alone. */
