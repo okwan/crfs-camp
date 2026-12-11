@@ -10,10 +10,13 @@ import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPhotosDictionary } from '@/i18n/photos'
+import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
+import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
 import { formatDate, formatRange } from '@/signup/dates'
 import { getPublishedSeason, signupWindow } from '@/signup/server'
+import { StarCard } from '@/star/StarCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +30,8 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
   if (!user) redirect(`/${locale}/sign-in`)
 
   const payload = await getPayload({ config: await config })
-  const [regs, season] = await Promise.all([
+  const st = getStarDictionary(locale)
+  const [regs, season, stars] = await Promise.all([
     payload.find({
       collection: 'registrations',
       where: { guardian: { equals: user.id } },
@@ -38,6 +42,14 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
       limit: 50,
     }),
     getPublishedSeason(payload, locale),
+    payload.find({
+      collection: 'stars',
+      where: { guardian: { equals: user.id } },
+      overrideAccess: true,
+      depth: 0,
+      sort: '-updatedAt',
+      limit: 6,
+    }),
   ])
   const window = signupWindow(season)
 
@@ -50,68 +62,100 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
   return (
     <>
       <SiteHeader locale={locale} path="/account" />
-      <main className="account wrap">
-        <h1>{firstName ? t.accountTitle.replace('{name}', firstName) : t.accountWelcome}</h1>
-        <p className="auth-lead">{t.accountIntro.replace('{email}', user.email)}</p>
-
-        <section className="campers" aria-labelledby="campers-heading">
-          <h2 id="campers-heading">{s.myTickets}</h2>
-          {regs.docs.length === 0 ? (
-            <p>{window.state === 'open' ? s.noTickets : t.campersEmpty}</p>
-          ) : (
-            <ul className="ticket-list">
-              {regs.docs.map((r) => {
-                const camp = typeof r.camp === 'object' ? r.camp : null
-                const camper = typeof r.camper === 'object' ? r.camper : null
-                return (
-                  <li key={r.id}>
-                    <Link href={`/${locale}/tickets/${r.ticketCode}`} className={`mini-ticket status-${r.status}`}>
-                      <span className="mini-name">{camper ? `${camper.firstName} ${camper.lastName}` : r.ticketCode}</span>
-                      <span className="mini-camp">
-                        {camp ? `${camp.name} · ${formatRange(camp.startDate, camp.endDate, locale)}` : ''}
-                      </span>
-                      <span className="mini-status">{statusLabel(r.status)}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-          {window.state === 'open' && (
-            <Link className="btn btn-primary btn-inline" href={`/${locale}/sign-up`}>
-              {s.signUpCta}
-            </Link>
-          )}
-          {window.state === 'not_yet' && (
-            <p className="hint">{fill(s.opensOn, { date: formatDate(window.opens, locale, { year: 'numeric' }) })}</p>
-          )}
+      <main className="account-page">
+        <section className="stage stage-compact" aria-labelledby="account-heading">
+          <div className="wrap">
+            <h1 id="account-heading">
+              {firstName ? t.accountTitle.replace('{name}', firstName) : t.accountWelcome}
+            </h1>
+            <p className="intro">{t.accountIntro.replace('{email}', user.email)}</p>
+            <nav className="account-shortcuts" aria-label={t.myAccount}>
+              {isStaff && (
+                <Link href={`/${locale}/attendance`}>
+                  {getAttendanceDictionary(locale).takeAttendance}
+                </Link>
+              )}
+              <Link href={`/${locale}/schedule`}>{getScheduleDictionary(locale).nav}</Link>
+              <Link href={`/${locale}/photos`}>{getPhotosDictionary(locale).title}</Link>
+              <Link href={`/${locale}/star/build`}>{st.play}</Link>
+              {isStaff && <Link href="/admin">{t.openCms}</Link>}
+            </nav>
+          </div>
         </section>
-
-        {(isStaff || regs.docs.some((r) => r.status !== 'cancelled')) && (
-          <p className="account-actions">
-            {isStaff && (
-              <Link className="btn btn-primary btn-inline" href={`/${locale}/attendance`}>
-                {getAttendanceDictionary(locale).takeAttendance}
+        <div className="account wrap">
+          <section className="campers" aria-labelledby="campers-heading">
+            <h2 id="campers-heading">{s.myTickets}</h2>
+            {regs.docs.length === 0 ? (
+              <p>{window.state === 'open' ? s.noTickets : t.campersEmpty}</p>
+            ) : (
+              <ul className="ticket-list">
+                {regs.docs.map((r) => {
+                  const camp = typeof r.camp === 'object' ? r.camp : null
+                  const camper = typeof r.camper === 'object' ? r.camper : null
+                  return (
+                    <li key={r.id}>
+                      <Link
+                        href={`/${locale}/tickets/${r.ticketCode}`}
+                        className={`mini-ticket status-${r.status}`}
+                      >
+                        <span className="mini-name">
+                          {camper ? `${camper.firstName} ${camper.lastName}` : r.ticketCode}
+                        </span>
+                        <span className="mini-camp">
+                          {camp
+                            ? `${camp.name} · ${formatRange(camp.startDate, camp.endDate, locale)}`
+                            : ''}
+                        </span>
+                        <span className="mini-status">{statusLabel(r.status)}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            {window.state === 'open' && (
+              <Link className="btn btn-primary btn-inline" href={`/${locale}/sign-up`}>
+                {s.signUpCta}
               </Link>
             )}
-            <Link className="btn btn-quiet btn-inline" href={`/${locale}/photos`}>
-              {getPhotosDictionary(locale).title}
-            </Link>
-          </p>
-        )}
+            {window.state === 'not_yet' && (
+              <p className="hint">
+                {fill(s.opensOn, { date: formatDate(window.opens, locale, { year: 'numeric' }) })}
+              </p>
+            )}
+          </section>
 
-        {isStaff && (
-          <p className="staff-note">
-            {t.staffNote} <Link href="/admin">{t.openCms}</Link>
-          </p>
-        )}
+          {stars.docs.length > 0 && (
+            <section className="account-stars" aria-labelledby="stars-heading">
+              <h2 id="stars-heading">{st.yourStars}</h2>
+              <ul className="star-grid">
+                {stars.docs.map((s) => (
+                  <li key={s.id}>
+                    <StarCard star={s} t={st} href={`/${locale}/star/${s.id}`} />
+                    <p className={`star-status status-${s.status}`}>
+                      {s.status === 'approved'
+                        ? st.statusApproved
+                        : s.status === 'submitted'
+                          ? st.statusSubmitted
+                          : s.status === 'rejected'
+                            ? st.statusRejected
+                            : st.statusDraft}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        <form action="/auth/sign-out" method="post">
-          <input type="hidden" name="locale" value={locale} />
-          <button type="submit" className="btn btn-quiet">
-            {t.signOut}
-          </button>
-        </form>
+          {isStaff && <p className="staff-note">{t.staffNote}</p>}
+
+          <form action="/auth/sign-out" method="post">
+            <input type="hidden" name="locale" value={locale} />
+            <button type="submit" className="btn btn-quiet">
+              {t.signOut}
+            </button>
+          </form>
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </>
