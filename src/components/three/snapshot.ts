@@ -71,7 +71,7 @@ const SLOTS: [number, number][] = [
 
 /** Close-ups leave the effects out; whole-star pictures show them big and in front. */
 function placeEffects(c: Character, crop: ShotCrop, box: THREE.Box3) {
-  const { floaters, beams } = c.parts
+  const { floaters } = c.parts
   const h = box.max.y - box.min.y
   const x0 = (box.min.x + box.max.x) / 2
   const z = box.max.z + 0.05
@@ -84,51 +84,6 @@ function placeEffects(c: Character, crop: ShotCrop, box: THREE.Box3) {
     // Confetti pieces are smaller by design; everything else is drawn big enough for a tile.
     fl.s.scale.setScalar(h * (fl.size < 0.14 ? 0.24 : 0.21 + (i % 3) * 0.03))
   })
-  // Spotlights: two warm beams from the top corners that cross on the star, and a pool of
-  // light at its feet.
-  beams.forEach((m, i) => {
-    m.visible = crop === 'full'
-    const side = i === 0 ? 1 : -1
-    const k = (h * 1.3) / 3.4
-    m.scale.set(k * 0.4, k, k * 0.4)
-    m.position.set(x0 + side * h * 0.14, box.min.y + h * 0.58, box.min.z - 0.05)
-    m.rotation.set(0, 0, -side * 0.46)
-    const mat = m.material as THREE.MeshBasicMaterial
-    mat.color.set(0xffe2a0)
-    mat.opacity = 0.42 + c.parts.glow * 0.1
-  })
-  if (beams.length && crop === 'full') {
-    const pool = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: poolTexture(),
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        opacity: 0.7,
-      }),
-    )
-    pool.scale.set(h * 0.95, h * 0.22, 1)
-    pool.position.set(x0, box.min.y + h * 0.02, z)
-    c.parts.beams[0].parent?.add(pool)
-  }
-}
-
-let pool: THREE.Texture | null = null
-/** A soft warm oval, for the light on the floor under a spotlit star. */
-function poolTexture() {
-  if (pool) return pool
-  const cv = document.createElement('canvas')
-  cv.width = cv.height = 128
-  const g = cv.getContext('2d')!
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  grad.addColorStop(0, 'rgba(255,236,190,0.9)')
-  grad.addColorStop(0.5, 'rgba(255,220,150,0.35)')
-  grad.addColorStop(1, 'rgba(255,220,150,0)')
-  g.fillStyle = grad
-  g.fillRect(0, 0, 128, 128)
-  pool = new THREE.CanvasTexture(cv)
-  pool.colorSpace = THREE.SRGBColorSpace
-  return pool
 }
 
 async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | null> {

@@ -371,7 +371,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
   const [bgTop, bgBottom] = BACKDROPS[stageKey] ?? BACKDROPS.dancer
   const effect =
     look.effect === 'auto'
-      ? (({ dancer: 'sparkle', singer: 'notes', actor: 'lights' } as Record<string, string>)[
+      ? (({ dancer: 'sparkle', singer: 'notes', actor: 'confetti' } as Record<string, string>)[
           look.performerType
         ] ?? 'sparkle')
       : look.effect
@@ -1329,26 +1329,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
 
   type Floater = { s: THREE.Sprite; a: number; r: number; y: number; speed: number; size: number }
   const floaters: Floater[] = []
-  const beams: THREE.Mesh[] = []
-  if (effect === 'lights') {
-    for (const s of [1, -1]) {
-      const beam = new THREE.Mesh(
-        new THREE.ConeGeometry(0.9, 3.4, 24, 1, true),
-        new THREE.MeshBasicMaterial({
-          color: 0xffe2a0,
-          transparent: true,
-          opacity: 0.16 + glow * 0.1,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          side: THREE.DoubleSide,
-        }),
-      )
-      beam.position.set(s * 0.9, 2.2, -0.4)
-      beam.rotation.z = s * 0.35
-      extras.add(beam)
-      beams.push(beam)
-    }
-  } else {
+  {
     const colours =
       effect === 'hearts'
         ? ['#ff8fab', '#ef7fb0', '#ffb3c6']
@@ -1408,7 +1389,6 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       sways,
       mic,
       floaters,
-      beams,
       aura,
       heart,
       outfitMat,
