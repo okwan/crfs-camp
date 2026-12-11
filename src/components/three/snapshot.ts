@@ -11,8 +11,10 @@ let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
 let camera: THREE.PerspectiveCamera | null = null
 let failed = false
+let previous: { dispose(): void } | null = null
 const cache = new Map<string, string>()
 const waiting = new Map<string, Promise<string | null>>()
+const wanted = new Map<string, Set<AbortSignal | undefined>>()
 let queue: Promise<unknown> = Promise.resolve()
 
 function setup() {
@@ -32,6 +34,7 @@ function setup() {
   }
   renderer.setPixelRatio(1)
   renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.05
   scene = new THREE.Scene()
@@ -54,7 +57,7 @@ const FRAMES: Record<ShotCrop, { lo: number; hi: number; aspect: number }> = {
   body: { lo: 0, hi: 0.5, aspect: 160 / 100 },
 }
 
-async function render(look: Look, crop: ShotCrop, px: number): Promise<string | null> {
+async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | null> {
   const assets = await loadKidAssets()
   const r = setup()
   if (!r || !scene || !camera) return null
@@ -103,16 +106,125 @@ async function render(look: Look, crop: ShotCrop, px: number): Promise<string | 
   c.root.rotation.y = crop === 'face' ? 0 : -0.32
   scene.add(c.root)
   r.render(scene, camera)
-  const url = r.domElement.toDataURL('image/png')
   scene.remove(c.root)
-  c.dispose()
-  return url
+  // Free the previous star only now, after this one has used the same shader programs.
+  previous?.dispose()
+  previous = c
+  // Encoding happens off the main thread with toBlob (toDataURL blocked taps for ~0.3 s).
+  return new Promise<Blob | null>((done) => r.domElement.toBlob(done, 'image/webp', 0.9))
+}
+
+/** Bump when the kid's look changes, so saved pictures from older code are not reused. */
+const VERSION = 'kid-1'
+const STORE = 'star-pictures'
+
+/** Only the picks a picture can show, so changing (say) the eyes leaves outfit pictures alone. */
+const SHOWS: Record<ShotCrop, (keyof Look)[]> = {
+  full: [
+    'body',
+    'skin',
+    'hairStyle',
+    'hairColour',
+    'eyes',
+    'mouth',
+    'eyeSize',
+    'blush',
+    'outfit',
+    'accent',
+    'outfitStyle',
+    'pattern',
+    'accessory',
+    'performerType',
+    'stage',
+    'effect',
+    'glow',
+  ],
+  head: [
+    'body',
+    'skin',
+    'hairStyle',
+    'hairColour',
+    'eyes',
+    'mouth',
+    'eyeSize',
+    'blush',
+    'accessory',
+    'performerType',
+    'stage',
+  ],
+  face: [
+    'body',
+    'skin',
+    'hairStyle',
+    'hairColour',
+    'eyes',
+    'mouth',
+    'eyeSize',
+    'blush',
+    'accessory',
+    'performerType',
+    'stage',
+  ],
+  body: [
+    'body',
+    'skin',
+    'hairStyle',
+    'hairColour',
+    'outfit',
+    'accent',
+    'outfitStyle',
+    'pattern',
+    'accessory',
+    'performerType',
+    'stage',
+  ],
+}
+
+/** The look as one picture sees it, with everything else left at the defaults. */
+export function shotLook(look: Look, crop: ShotCrop): Look {
+  const out: Record<string, unknown> = {}
+  for (const k of SHOWS[crop]) if (look[k] !== undefined) out[k] = look[k]
+  return out as Look
+}
+
+export function shotKey(look: Look, crop: ShotCrop, px: number) {
+  return `${VERSION}/${crop}/${px}/${JSON.stringify(shotLook(look, crop))}`
+}
+
+/** A picture made earlier, in this visit or a past one (kept in the browser's cache storage). */
+async function saved(key: string): Promise<string | null> {
+  const mem = cache.get(key)
+  if (mem) return mem
+  try {
+    if (typeof caches === 'undefined') return null
+    const hit = await (await caches.open(STORE)).match(`/__star/${encodeURIComponent(key)}`)
+    if (!hit) return null
+    const url = URL.createObjectURL(await hit.blob())
+    remember(key, url)
+    return url
+  } catch {
+    return null
+  }
+}
+
+function remember(key: string, url: string) {
+  cache.set(key, url)
+  if (cache.size > 600) {
+    const first = cache.keys().next().value!
+    URL.revokeObjectURL(cache.get(first)!)
+    cache.delete(first)
+  }
+}
+
+/** A saved picture, without making one. Instant on a return visit. */
+export function savedSnapshot(look: Look, crop: ShotCrop, px = 200) {
+  return saved(shotKey(look, crop, px))
 }
 
 /**
- * A small picture of the 3D star wearing this look, as a data URL. Pictures are made one at a
- * time on one shared offscreen renderer and remembered, so a grid of tiles stays light.
- * Resolves to null where WebGL isn't available.
+ * A small picture of the 3D star wearing this look, as an object URL. Pictures are made one at
+ * a time on one shared offscreen renderer in quiet moments, and kept (in memory and in the
+ * browser's cache storage), so a grid of tiles stays light. Resolves to null without WebGL.
  */
 export function snapshot(
   look: Look,
@@ -120,29 +232,43 @@ export function snapshot(
   px = 200,
   signal?: AbortSignal,
 ): Promise<string | null> {
-  const key = crop + px + JSON.stringify(look)
-  const hit = cache.get(key)
-  if (hit) return Promise.resolve(hit)
+  const key = shotKey(look, crop, px)
+  // A picture is skipped only if everyone who asked for it has stopped wanting it.
+  const askers = wanted.get(key) ?? new Set<AbortSignal | undefined>()
+  askers.add(signal)
+  wanted.set(key, askers)
   const pending = waiting.get(key)
   if (pending) return pending
-  const job = queue
-    .then(idle)
-    .then(() => (signal?.aborted ? null : render(look, crop, px)))
-    .then((url) => {
-      if (url) {
-        cache.set(key, url)
-        if (cache.size > 400) cache.delete(cache.keys().next().value!)
-      }
+  const job = saved(key).then((hit) => {
+    if (hit) return hit
+    const made = queue
+      .then(idle)
+      .then(() => {
+        const still = [...(wanted.get(key) ?? [])].some((a) => !a?.aborted)
+        return still ? render(shotLook(look, crop), crop, px) : null
+      })
+      .then((blob) => {
+        if (!blob) return null
+        const url = URL.createObjectURL(blob)
+        remember(key, url)
+        if (typeof caches !== 'undefined')
+          caches
+            .open(STORE)
+            .then((c) => c.put(`/__star/${encodeURIComponent(key)}`, new Response(blob)))
+            .catch(() => {})
+        return url
+      })
+    queue = made.catch(() => null)
+    return made
+  })
+  const tracked = job
+    .catch(() => null)
+    .finally(() => {
       waiting.delete(key)
-      return url
+      wanted.delete(key)
     })
-    .catch(() => {
-      waiting.delete(key)
-      return null
-    })
-  queue = job
-  waiting.set(key, job)
-  return job
+  waiting.set(key, tracked)
+  return tracked
 }
 
 /** Waits for a quiet moment, so pictures are made between taps, not during them. */

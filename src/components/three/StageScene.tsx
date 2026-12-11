@@ -132,6 +132,8 @@ export default function StageScene({
     const small = window.innerWidth < 700
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75))
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    // Checking shader logs makes the browser wait for each new shader; only worth it while developing.
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
     renderer.domElement.setAttribute('aria-hidden', 'true')
     el.appendChild(renderer.domElement)
 

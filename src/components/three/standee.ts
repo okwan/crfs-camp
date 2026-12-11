@@ -260,7 +260,9 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         // Keep the pose going so a change doesn't snap.
         for (const name of JOINTS) character.joints[name].rotation.copy(old.joints[name].rotation)
         card.remove(old.root)
-        old.dispose()
+        // Dispose after the new star has been drawn: disposing first would free the shared
+        // shader programs and make the browser compile them all again (a visible hitch).
+        setTimeout(() => old.dispose(), 400)
       }
       applyPose(0, clock, true)
     },
