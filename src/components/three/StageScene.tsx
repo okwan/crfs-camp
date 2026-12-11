@@ -263,7 +263,7 @@ export default function StageScene({
         onReadyRef.current?.(true)
       }
       // Calmer backdrop so the figure stands out.
-      beams.children.forEach((b) => ((b as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uStrength.value = 0.16))
+      beams.children.forEach((b) => ((b as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uStrength.value = 0.08))
     }
 
     // Confetti, reused for every burst.
@@ -388,7 +388,7 @@ export default function StageScene({
       // Move in on the star while it dances, then ease back out.
       if (standee) {
         push += ((standee.isDancing() ? 1 : 0) - push) * Math.min(1, dt * 2.2)
-        camera.position.z = baseZ * (1 - 0.12 * push)
+        camera.position.z = baseZ * (1 - 0.08 * push)
         const target = standee.root.position
         lookAt.set(target.x * push * 0.6, target.y * push * 0.6 + (1 - push) * 0, -2 * (1 - push))
         camera.lookAt(lookAt)

@@ -19,7 +19,14 @@ export type JointName = (typeof JOINTS)[number]
 const INK = '#1b2430'
 const PANTS = '#26323e'
 const HEAD_R = 0.52
-const CENTER_Y = 1.0
+/** Height of the body's centre (where cartwheels pivot) above the feet. */
+export const CENTER_Y = 1.38
+/** Body shape: a child's real proportions, about five and a half heads tall. */
+const HEAD_SCALE = 0.44
+const TORSO_SCALE: [number, number, number] = [0.64, 1, 0.62]
+const ARM: [number, number, number] = [0.66, 1.32, 0.66]
+const THIGH: [number, number, number] = [0.72, 1.55, 0.72]
+const SHIN: [number, number, number] = [0.7, 1.75, 0.7]
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 const slider = (n: number | undefined, d: number) => clamp01((n ?? d) / SLIDER_MAX)
@@ -333,22 +340,32 @@ export function buildCharacter(given: Look) {
   joint('center', root, 0, CENTER_Y)
   joint('hips', j.center, 0, -0.38)
   joint('spine', j.hips, 0, 0)
-  joint('lHip', j.hips, 0.14, -0.02)
-  joint('rHip', j.hips, -0.14, -0.02)
-  joint('lKn', j.lHip, 0, -0.3)
-  joint('rKn', j.rHip, 0, -0.3)
-  joint('lSh', j.spine, 0.31, 0.5)
-  joint('rSh', j.spine, -0.31, 0.5)
-  joint('lEl', j.lSh, 0, -0.27)
-  joint('rEl', j.rSh, 0, -0.27)
-  joint('lHand', j.lEl, 0, -0.25)
-  joint('rHand', j.rEl, 0, -0.25)
+  joint('lHip', j.hips, 0.095, -0.02)
+  joint('rHip', j.hips, -0.095, -0.02)
+  joint('lKn', j.lHip, 0, -0.3 * THIGH[1])
+  joint('rKn', j.rHip, 0, -0.3 * THIGH[1])
+  joint('lSh', j.spine, 0.19, 0.5)
+  joint('rSh', j.spine, -0.19, 0.5)
+  joint('lEl', j.lSh, 0, -0.27 * ARM[1])
+  joint('rEl', j.rSh, 0, -0.27 * ARM[1])
+  joint('lHand', j.lEl, 0, -0.25 * ARM[1])
+  joint('rHand', j.rEl, 0, -0.25 * ARM[1])
+  // Shape groups: they stretch the meshes, never the joints, so poses stay true.
+  const shaped = (parent: THREE.Object3D, k: [number, number, number]) => {
+    const g = new THREE.Group()
+    g.scale.set(...k)
+    parent.add(g)
+    return g
+  }
+  const torsoShape = shaped(j.spine, TORSO_SCALE)
+  const hipShape = shaped(j.hips, [0.66, 0.85, 0.66])
   const neck = new THREE.Group()
   neck.position.y = 0.6
   j.spine.add(neck)
-  joint('head', neck, 0, 0.08)
+  joint('head', neck, 0, 0.1)
   const skull = new THREE.Group() // the head's centre
-  skull.position.y = 0.44
+  skull.position.y = 0.2
+  skull.scale.setScalar(HEAD_SCALE)
   j.head.add(skull)
 
   // ---------- legs ----------
@@ -357,12 +374,14 @@ export function buildCharacter(given: Look) {
   for (const side of ['l', 'r'] as const) {
     const hip = j[`${side}Hip`]
     const knee = j[`${side}Kn`]
-    hip.add(new THREE.Mesh(limb(0.118, 0.095, 0.3), legMat))
-    knee.add(new THREE.Mesh(new THREE.SphereGeometry(0.097, 16, 12), legMat))
-    knee.add(new THREE.Mesh(limb(0.095, 0.078, 0.22), legMat))
+    shaped(hip, THIGH).add(new THREE.Mesh(limb(0.118, 0.095, 0.3), legMat))
+    const shin = shaped(knee, SHIN)
+    shin.add(new THREE.Mesh(new THREE.SphereGeometry(0.097, 16, 12), legMat))
+    shin.add(new THREE.Mesh(limb(0.095, 0.078, 0.22), legMat))
     // Sneaker: a rounded body, a thick sole, a toe cap and laces.
     const shoe = new THREE.Group()
-    shoe.position.set(0, -0.255, 0.045)
+    shoe.position.set(0, -0.255 * SHIN[1] + 0.02, 0.04)
+    shoe.scale.setScalar(0.78)
     knee.add(shoe)
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.13, 8, 16), shoeMat)
     upper.rotation.x = Math.PI / 2
@@ -383,7 +402,7 @@ export function buildCharacter(given: Look) {
   const pelvis = part(kit, new THREE.SphereGeometry(0.29, 32, 20), style === 'dress' ? outfitMat : pantsMat)
   pelvis.scale.set(1.05, 0.55, 0.85)
   pelvis.position.y = 0.03
-  j.hips.add(pelvis)
+  hipShape.add(pelvis)
 
   // ---------- body ----------
   const torsoGeo = new THREE.LatheGeometry(
@@ -392,14 +411,14 @@ export function buildCharacter(given: Look) {
   )
   torsoGeo.computeVertexNormals()
   const torso = part(kit, torsoGeo, outfitMat)
-  j.spine.add(torso)
+  torsoShape.add(torso)
   /** Puts a detail on the front of the chest at height y. */
   const onChest = (o: THREE.Object3D, y: number, x = 0, out = 0.012) => {
     const r = torsoRadius(y)
     const z = Math.sqrt(Math.max(0, r * r - x * x))
     o.position.set(x, y, z + out)
     o.rotation.y = Math.asin(Math.min(1, x / Math.max(r, 1e-3)))
-    j.spine.add(o)
+    torsoShape.add(o)
     return o
   }
   /**
@@ -436,7 +455,7 @@ export function buildCharacter(given: Look) {
     const mat = m.material as THREE.MeshPhysicalMaterial
     mat.transparent = true
     mat.alphaTest = 0.4
-    j.spine.add(m)
+    torsoShape.add(m)
     return m
   }
   const poly = (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number], pts: [number, number][], fill: string) => {
@@ -492,7 +511,7 @@ export function buildCharacter(given: Look) {
       const hood = part(kit, new THREE.TorusGeometry(0.2, 0.08, 10, 20), plainOutfit)
       hood.position.set(0, 0.6, -0.14)
       hood.rotation.x = -0.9
-      j.spine.add(hood)
+      torsoShape.add(hood)
       frontDecal((g, P) => {
         poly(g, P, [[-0.15, 0.22], [0.15, 0.22], [0.2, 0.02], [-0.2, 0.02]], accentC)
         g.strokeStyle = 'rgba(0,0,0,0.25)'
@@ -515,7 +534,7 @@ export function buildCharacter(given: Look) {
       const geo = new THREE.CylinderGeometry(0.31, 0.62, 0.46, 32, 1, true)
       skirt = part(kit, geo, kit.toon(cloth ? '#ffffff' : outfitC, { map: cloth, side: THREE.DoubleSide }))
       skirt.position.y = -0.1
-      j.hips.add(skirt)
+      hipShape.add(skirt)
       const trim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 8, 40), accentMat)
       trim.rotation.x = Math.PI / 2
       trim.position.y = -0.23
@@ -523,7 +542,7 @@ export function buildCharacter(given: Look) {
       const band = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.035, 8, 32), accentMat)
       band.rotation.x = Math.PI / 2
       band.position.y = 0.05
-      j.spine.add(band)
+      torsoShape.add(band)
       break
     }
     case 'tux': {
@@ -553,28 +572,30 @@ export function buildCharacter(given: Look) {
   for (const side of ['l', 'r'] as const) {
     const sh = j[`${side}Sh`]
     const el = j[`${side}El`]
-    sh.add(new THREE.Mesh(new THREE.SphereGeometry(0.092, 18, 14), upperMat))
-    sh.add(new THREE.Mesh(limb(0.086, 0.07, 0.25), upperMat))
+    const upperArm = shaped(sh, ARM)
+    sh.add(new THREE.Mesh(new THREE.SphereGeometry(0.092 * ARM[0], 18, 14), upperMat))
+    upperArm.add(new THREE.Mesh(limb(0.086, 0.07, 0.25), upperMat))
     if (style === 'tee') {
       const sleeve = new THREE.Mesh(limb(0.112, 0.102, 0.11), plainOutfit)
       sleeve.position.y = 0.01
-      sh.add(sleeve)
+      upperArm.add(sleeve)
     }
     if (style === 'dress') {
       const puff = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), accentMat)
-      puff.scale.set(1, 0.85, 1)
+      puff.scale.set(0.7, 0.6, 0.7)
       sh.add(puff)
     }
-    el.add(new THREE.Mesh(new THREE.SphereGeometry(0.071, 14, 10), lowerMat))
-    el.add(new THREE.Mesh(limb(0.07, 0.058, 0.2), lowerMat))
+    const foreArm = shaped(el, ARM)
+    el.add(new THREE.Mesh(new THREE.SphereGeometry(0.071 * ARM[0], 14, 10), lowerMat))
+    foreArm.add(new THREE.Mesh(limb(0.07, 0.058, 0.2), lowerMat))
     if (longSleeves) {
       const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.02, 8, 20), style === 'tux' ? whiteMat : accentMat)
       cuff.rotation.x = Math.PI / 2
       cuff.position.y = -0.2
-      el.add(cuff)
+      foreArm.add(cuff)
     }
     // A soft mitten hand with a thumb.
-    const handJ = j[`${side}Hand`]
+    const handJ = shaped(j[`${side}Hand`], [0.68, 0.68, 0.68])
     const palm = new THREE.Mesh(new THREE.SphereGeometry(0.08, 18, 14), skinMat)
     palm.scale.set(0.9, 1.08, 0.72)
     palm.position.y = -0.02
@@ -586,8 +607,8 @@ export function buildCharacter(given: Look) {
   }
 
   // ---------- head ----------
-  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.16, 20), skinMat)
-  neckMesh.position.y = 0.04
+  const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.2, 20), skinMat)
+  neckMesh.position.y = 0.07
   neck.add(neckMesh)
   // A rounder, softer head than a ball: full cheeks and a small chin.
   const headGeo = new THREE.SphereGeometry(HEAD_R, 48, 36)
@@ -613,7 +634,7 @@ export function buildCharacter(given: Look) {
     headGeo.computeVertexNormals()
   }
   const headMesh = new THREE.Mesh(headGeo, skinMat)
-  headMesh.scale.set(1.04, 0.97, 0.96)
+  headMesh.scale.set(0.98, 1.06, 1.0)
   skull.add(headMesh)
   for (const s of [1, -1]) {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), skinMat)
@@ -630,7 +651,7 @@ export function buildCharacter(given: Look) {
 
   const masked = look.accessory === 'mask'
   const eyeOut = masked ? 0.03 : -0.012
-  const eyeR = 0.092 * eyeScale
+  const eyeR = 0.074 * eyeScale
   const eyeLat = -0.03
   const eyeLon = 0.3
   const funHair = look.hairColour >= 4
@@ -1020,7 +1041,6 @@ export function buildCharacter(given: Look) {
   backdrop.scale.set(4.4, 4.4, 1)
   backdrop.position.set(0, 1.3, -1.6)
   backdrop.renderOrder = -2
-  extras.add(backdrop)
   const aura = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: kit.tex(radial(accentC, accentC)),
@@ -1034,7 +1054,6 @@ export function buildCharacter(given: Look) {
   aura.position.set(0, 1.2, -0.7)
   aura.renderOrder = -1
   aura.visible = glow > 0
-  extras.add(aura)
 
   type Floater = { s: THREE.Sprite; a: number; r: number; y: number; speed: number; size: number }
   const floaters: Floater[] = []
@@ -1063,7 +1082,7 @@ export function buildCharacter(given: Look) {
     for (let i = 0; i < count; i++) {
       const map = kit.tex(glyph(effect, colours[i % colours.length]))
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }))
-      const size = effect === 'confetti' ? 0.18 : 0.22 + (i % 3) * 0.06
+      const size = effect === 'confetti' ? 0.13 : 0.15 + (i % 3) * 0.04
       s.scale.set(size, size, 1)
       extras.add(s)
       floaters.push({ s, a: (i / count) * Math.PI * 2, r: 0.95 + (i % 3) * 0.18, y: 0.4 + ((i * 0.37) % 1.6), speed: 0.25 + (i % 4) * 0.08, size })

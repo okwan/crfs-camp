@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { buildCharacter, JOINTS, type Character, type Look } from './character'
+import { buildCharacter, CENTER_Y, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
 
 /** The figure's framing box in world units (the studio fits it to the page). */
@@ -67,10 +67,10 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   pedestal.add(rim)
   const top = new THREE.Mesh(
     new THREE.CylinderGeometry(1.0, 1.0, 0.04, 48),
-    new THREE.MeshStandardMaterial({ color: 0x3fa9cc, metalness: 0.2, roughness: 0.35, emissive: 0x1d6b86, emissiveIntensity: 0.35 }),
+    new THREE.MeshStandardMaterial({ color: 0x1c4652, metalness: 0.1, roughness: 0.7 }),
   )
-  turn.add(top) // the top turns with the star
-  top.position.y = baseY + 0.01
+  pedestal.add(top) // a plain, still floor
+  top.position.y = 0.01
 
   const plateCan = plateCanvas('★')
   const plateTex = new THREE.CanvasTexture(plateCan)
@@ -87,7 +87,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   )
   pool.rotation.x = -Math.PI / 2
   pool.position.y = 0.03
-  pedestal.add(pool)
 
   // A soft contact shadow under the star's feet.
   const shadowCan = document.createElement('canvas')
@@ -107,8 +106,8 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
   )
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = baseY + 0.04
-  turn.add(shadow)
+  shadow.position.y = 0.04
+  pedestal.add(shadow)
 
   const RING = 90
   const ringPos = new Float32Array(RING * 3)
@@ -130,7 +129,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     blending: THREE.AdditiveBlending,
   })
   const ring = new THREE.Points(ringGeo, ringMat)
-  pedestal.add(ring)
 
   // Motion state.
   let angle = 0 // where the turntable is
@@ -166,7 +164,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       r.z += (v[2] - r.z) * k
     }
     for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const) body[key] += ((target[key] ?? 0) - body[key]) * k
-    c.joints.center.position.y = 1.0 - body.drop
+    c.joints.center.position.y = CENTER_Y - body.drop
     c.root.position.set(body.side, body.lift, body.slide)
     shadow.position.x = body.side
     shadow.position.z = body.slide + 0.04
@@ -219,7 +217,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     setLook(look: Look) {
       const old = character
       character = buildCharacter(look)
-      character.root.scale.setScalar(1.02)
+      character.root.scale.setScalar(1.2)
       card.add(character.root)
       if (old) {
         // Keep the pose going so a change doesn't snap.
