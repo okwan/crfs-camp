@@ -1,13 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useRef, useState, useTransition } from 'react'
+import React, { useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
-import { TiltCard } from '@/components/TiltCard'
 import { StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
@@ -83,6 +82,15 @@ export function StarBuilder({
   const [entered, setEntered] = useState(false)
   const [busy, startTransition] = useTransition()
   const nameInput = useRef<HTMLInputElement>(null)
+  // The 3D figure is drawn from the same picture, read from a hidden copy.
+  const svgHost = useRef<HTMLDivElement>(null)
+  const figureAnchor = useRef<HTMLDivElement>(null)
+  const [svg, setSvg] = useState('')
+  const [is3d, setIs3d] = useState(false)
+  useEffect(() => {
+    const markup = svgHost.current?.innerHTML ?? ''
+    Promise.resolve().then(() => setSvg(markup))
+  }, [c])
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
   const set = <K extends keyof StarChoices>(k: K, v: StarChoices[K]) => {
@@ -236,17 +244,28 @@ export function StarBuilder({
 
   // ---------- the stage (left, or top on phones) ----------
   const stage = (
-    <div className="studio-stage">
-      <Stage3D variant="studio" burst={celebrate} />
+    <div className={`studio-stage${is3d ? ' is-3d' : ''}`}>
+      <Stage3D
+        variant="studio"
+        burst={celebrate}
+        hop={pop}
+        figure={svg ? { svg, name: story?.starName ?? name } : undefined}
+        anchor={figureAnchor}
+        onReady={setIs3d}
+      />
       <div className="studio-plate">
         <span className="studio-plate-kicker">{story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}</span>
         <span className="studio-plate-name">{story?.starName ?? '★ ★ ★'}</span>
       </div>
-      <TiltCard className="studio-tilt" max={12}>
+      <div className="studio-figure" ref={figureAnchor}>
         <div className="studio-preview" key={pop}>
           <StarPortrait look={c} animated className="studio-portrait" title={story?.starName ?? t.yourStar} />
         </div>
-      </TiltCard>
+      </div>
+      {is3d && <p className="studio-spin-hint">{t.spinHint}</p>}
+      <div ref={svgHost} hidden aria-hidden="true">
+        <StarPortrait look={c} />
+      </div>
       <div className="studio-floor" aria-hidden="true" />
       {story && (
         <p className="studio-catch" aria-hidden="true">
@@ -258,6 +277,7 @@ export function StarBuilder({
           <button type="button" className="studio-tool" onClick={() => {
               setC(randomLook(c))
               setPop((n) => n + 1)
+              setCelebrate((n) => n + 1)
             }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="4" />

@@ -3719,20 +3719,54 @@ html[data-intro='skip'] .intro-screen {
   opacity: 1;
 }
 
-.studio-tilt {
+.studio-figure {
   width: min(100%, 22rem);
   display: grid;
   justify-items: center;
+  touch-action: pan-y;
 }
 
-.studio-tilt .studio-preview {
+.studio-figure .studio-preview {
   width: 100%;
 }
 
+/* With the 3D figure showing, the flat picture keeps its place (and the drag) but hides. */
+.studio-stage.is-3d .studio-figure {
+  cursor: grab;
+  padding-bottom: 2.4rem;
+}
+
+.studio-stage.is-3d .studio-figure:active {
+  cursor: grabbing;
+}
+
+.studio-stage.is-3d .studio-preview {
+  opacity: 0;
+  animation: none;
+}
+
+.studio-stage.is-3d .studio-floor {
+  display: none;
+}
+
+.studio-spin-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #cfe3e9;
+}
+
 @media (max-width: 860px) {
-  .studio-tilt {
+  .studio-figure {
     grid-row: span 2;
     width: min(34vw, 9.5rem);
+  }
+
+  .studio-stage.is-3d .studio-figure {
+    padding-bottom: 1.6rem;
+  }
+
+  .studio-spin-hint {
+    display: none;
   }
 }
 

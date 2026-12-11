@@ -3,6 +3,8 @@
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
+import { createStandee, type Standee } from './standee'
+
 export type StageVariant = 'hero' | 'studio'
 
 const BRAND = { sun: 0xfec96b, teal: 0x3fa9cc, rose: 0xcc969f, leaf: 0x65bc7b, white: 0xffffff }
@@ -80,10 +82,36 @@ function beam(color: number, height: number, radius: number) {
  * Draws one still frame for people who prefer less motion, pauses off screen, and
  * quietly does nothing where WebGL isn't available (the CSS backdrop stays).
  */
-export default function StageScene({ variant, burst = 0 }: { variant: StageVariant; burst?: number }) {
+export type Figure = { svg: string; name: string }
+
+export default function StageScene({
+  variant,
+  burst = 0,
+  hop = 0,
+  figure,
+  anchor,
+  onReady,
+}: {
+  variant: StageVariant
+  burst?: number
+  /** Bump to make the figure hop (something changed). */
+  hop?: number
+  /** The child's star, shown as a 3D stand-up card in the studio. */
+  figure?: Figure
+  /** The element the figure should sit over (and that takes the drag to spin). */
+  anchor?: React.RefObject<HTMLElement | null>
+  onReady?: (ready: boolean) => void
+}) {
   const host = useRef<HTMLDivElement>(null)
   const burstRef = useRef<(() => void) | null>(null)
   const lastBurst = useRef(burst)
+  const lastHop = useRef(hop)
+  const standeeRef = useRef<Standee | null>(null)
+  const figureRef = useRef(figure)
+  const onReadyRef = useRef(onReady)
+  useEffect(() => {
+    onReadyRef.current = onReady
+  })
 
   useEffect(() => {
     const el = host.current
@@ -189,6 +217,20 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
     const sparkles = new THREE.Points(sparkGeo, sparkMat)
     scene.add(sparkles)
 
+    // The child's star on a turning stand (studio only).
+    let standee: Standee | null = null
+    if (variant === 'studio' && anchor) {
+      standee = createStandee(dot)
+      scene.add(standee.root)
+      standeeRef.current = standee
+      if (figureRef.current) {
+        standee.setPortrait(figureRef.current.svg).then(() => onReadyRef.current?.(true))
+        standee.setName(figureRef.current.name)
+      }
+      // Calmer backdrop so the figure stands out.
+      beams.children.forEach((b) => ((b as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uStrength.value = 0.16))
+    }
+
     // Confetti, reused for every burst.
     const N = small ? 110 : 180
     const confGeo = new THREE.PlaneGeometry(0.16, 0.28)
@@ -209,6 +251,7 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
     const dummy = new THREE.Object3D()
 
     burstRef.current = () => {
+      standee?.spin()
       if (still) return
       confettiLife = 4
       confetti.visible = true
@@ -231,7 +274,51 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
       // Narrow screens: pull back so the stars stay in frame.
       camera.position.z = w / h < 0.9 ? 19 : 14
       camera.updateProjectionMatrix()
+      fitStandee()
     }
+    // Place and size the figure so it sits exactly where the flat picture was.
+    function fitStandee() {
+      const a = anchor?.current
+      if (!standee || !a || !el) return
+      const box = el.getBoundingClientRect()
+      const r = a.getBoundingClientRect()
+      if (!box.height || !r.height) return
+      const dist = camera.position.z
+      const viewH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist
+      const perPx = viewH / box.height
+      const cardPx = r.height * 0.7
+      const scale = (cardPx * perPx) / 2.4
+      standee.root.scale.setScalar(scale)
+      const cx = r.left + r.width / 2 - (box.left + box.width / 2)
+      const cy = r.top + r.height * 0.4 - (box.top + box.height / 2)
+      standee.root.position.set(cx * perPx, -cy * perPx, 0)
+    }
+    const anchorRo = new ResizeObserver(() => fitStandee())
+    if (anchor?.current) anchorRo.observe(anchor.current)
+
+    // Drag (or swipe) the figure to spin it.
+    let dragX: number | null = null
+    const onDown = (e: PointerEvent) => {
+      if (!standee) return
+      dragX = e.clientX
+      standee.dragStart()
+      ;(e.target as Element).setPointerCapture?.(e.pointerId)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (dragX == null || !standee) return
+      standee.dragBy((e.clientX - dragX) * 0.012, clock.elapsedTime)
+      dragX = e.clientX
+      if (!running && still) renderer.render(scene, camera)
+    }
+    const onUp = () => {
+      dragX = null
+      standee?.dragEnd()
+    }
+    const anchorEl = anchor?.current
+    anchorEl?.addEventListener('pointerdown', onDown)
+    anchorEl?.addEventListener('pointermove', onMove)
+    anchorEl?.addEventListener('pointerup', onUp)
+    anchorEl?.addEventListener('pointercancel', onUp)
     const ro = new ResizeObserver(resize)
     ro.observe(el)
     resize()
@@ -250,15 +337,18 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
     })
     io.observe(el)
 
+    const cleanups: (() => void)[] = []
     const clock = new THREE.Clock()
     let raf = 0
     let running = false
     const frame = () => {
       const dt = Math.min(clock.getDelta(), 0.05)
       const t = clock.elapsedTime
-      camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.04
-      camera.position.y += (pointer.y * 0.8 - camera.position.y) * 0.04
+      const sway = standee ? 0.35 : 1
+      camera.position.x += (pointer.x * 1.2 * sway - camera.position.x) * 0.04
+      camera.position.y += (pointer.y * 0.8 * sway - camera.position.y) * 0.04
       camera.lookAt(0, 0, -2)
+      standee?.update(dt, t, still)
       glow.position.x += (pointer.x * 6 - glow.position.x) * 0.05
       glow.position.y += (pointer.y * 4 + 1 - glow.position.y) * 0.05
 
@@ -311,9 +401,24 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
     if (still) {
       clock.getDelta()
       renderer.render(scene, camera)
+      // Re-draw the still frame when the picture arrives or the figure is dragged.
+      const redraw = setInterval(() => {
+        standee?.update(0, 0, true)
+        renderer.render(scene, camera)
+      }, 250)
+      cleanups.push(() => clearInterval(redraw))
     } else start()
 
     return () => {
+      cleanups.forEach((f) => f())
+      anchorRo.disconnect()
+      anchorEl?.removeEventListener('pointerdown', onDown)
+      anchorEl?.removeEventListener('pointermove', onMove)
+      anchorEl?.removeEventListener('pointerup', onUp)
+      anchorEl?.removeEventListener('pointercancel', onUp)
+      standee?.dispose()
+      standeeRef.current = null
+      onReadyRef.current?.(false)
       cancelAnimationFrame(raf)
       burstRef.current = null
       ro.disconnect()
@@ -331,7 +436,24 @@ export default function StageScene({ variant, burst = 0 }: { variant: StageVaria
       renderer.dispose()
       renderer.domElement.remove()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once per stage; the figure updates below
   }, [variant])
+
+  // A new look: redraw the picture and hop.
+  useEffect(() => {
+    figureRef.current = figure
+    const st = standeeRef.current
+    if (!st || !figure) return
+    st.setPortrait(figure.svg).then(() => onReadyRef.current?.(true))
+    st.setName(figure.name)
+  }, [figure?.svg, figure?.name]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (hop !== lastHop.current) {
+      lastHop.current = hop
+      standeeRef.current?.hop()
+    }
+  }, [hop])
 
   useEffect(() => {
     if (burst !== lastBurst.current) {
