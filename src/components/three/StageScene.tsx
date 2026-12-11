@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
+import type { Look } from './character'
 import { createStandee, type Standee } from './standee'
 
 export type StageVariant = 'hero' | 'studio'
@@ -82,12 +83,13 @@ function beam(color: number, height: number, radius: number) {
  * Draws one still frame for people who prefer less motion, pauses off screen, and
  * quietly does nothing where WebGL isn't available (the CSS backdrop stays).
  */
-export type Figure = { svg: string; name: string }
+export type Figure = { look: Look; name: string }
 
 export default function StageScene({
   variant,
   burst = 0,
   hop = 0,
+  dance,
   figure,
   anchor,
   onReady,
@@ -96,7 +98,9 @@ export default function StageScene({
   burst?: number
   /** Bump to make the figure hop (something changed). */
   hop?: number
-  /** The child's star, shown as a 3D stand-up card in the studio. */
+  /** Bump n to play a move (by its id). */
+  dance?: { move: string; n: number }
+  /** The child's star, shown as a 3D character in the studio. */
   figure?: Figure
   /** The element the figure should sit over (and that takes the drag to spin). */
   anchor?: React.RefObject<HTMLElement | null>
@@ -106,6 +110,7 @@ export default function StageScene({
   const burstRef = useRef<(() => void) | null>(null)
   const lastBurst = useRef(burst)
   const lastHop = useRef(hop)
+  const lastDance = useRef(dance?.n ?? 0)
   const standeeRef = useRef<Standee | null>(null)
   const figureRef = useRef(figure)
   const onReadyRef = useRef(onReady)
@@ -224,8 +229,9 @@ export default function StageScene({
       scene.add(standee.root)
       standeeRef.current = standee
       if (figureRef.current) {
-        standee.setPortrait(figureRef.current.svg).then(() => onReadyRef.current?.(true))
+        standee.setLook(figureRef.current.look)
         standee.setName(figureRef.current.name)
+        onReadyRef.current?.(true)
       }
       // Calmer backdrop so the figure stands out.
       beams.children.forEach((b) => ((b as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uStrength.value = 0.16))
@@ -251,7 +257,6 @@ export default function StageScene({
     const dummy = new THREE.Object3D()
 
     burstRef.current = () => {
-      standee?.spin()
       if (still) return
       confettiLife = 4
       confetti.visible = true
@@ -439,14 +444,16 @@ export default function StageScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once per stage; the figure updates below
   }, [variant])
 
-  // A new look: redraw the picture and hop.
+  // A new look: rebuild the star.
+  const figureKey = figure ? JSON.stringify(figure) : ''
   useEffect(() => {
     figureRef.current = figure
     const st = standeeRef.current
     if (!st || !figure) return
-    st.setPortrait(figure.svg).then(() => onReadyRef.current?.(true))
+    st.setLook(figure.look)
     st.setName(figure.name)
-  }, [figure?.svg, figure?.name]) // eslint-disable-line react-hooks/exhaustive-deps
+    onReadyRef.current?.(true)
+  }, [figureKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (hop !== lastHop.current) {
@@ -454,6 +461,13 @@ export default function StageScene({
       standeeRef.current?.hop()
     }
   }, [hop])
+
+  useEffect(() => {
+    if (dance && dance.n !== lastDance.current) {
+      lastDance.current = dance.n
+      standeeRef.current?.dance(dance.move)
+    }
+  }, [dance])
 
   useEffect(() => {
     if (burst !== lastBurst.current) {

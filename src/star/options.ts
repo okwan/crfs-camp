@@ -111,6 +111,9 @@ export const MOVES = [
   o('cartwheel', 'Cartwheel', '侧手翻'),
   o('freeze', 'Freeze pose', '定格造型'),
   o('dramatic', 'Dramatic gasp', '夸张惊呼'),
+  o('pointstep', 'K-pop point & step', 'K-pop 指点踏步'),
+  o('bodywave', 'K-pop body wave', 'K-pop 身体波浪'),
+  o('fingerheart', 'K-pop finger heart', 'K-pop 比心'),
 ] as const
 
 export const FUN_FACTS = [
