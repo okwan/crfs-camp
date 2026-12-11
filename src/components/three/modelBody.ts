@@ -206,7 +206,7 @@ export function wearModel(c: Character, look: Required<Look>, assets: BodyAssets
   const pelvisY = at('pelvis').y
   const kneeY = at('calf_l').y
   const ankleY = at('foot_l').y
-  const hemY = pelvisY - 0.03
+  const hemY = pelvisY + 0.03
   const kindAt = (x: number, y: number): Kind => {
     const ax = Math.abs(x)
     if (ax > shoulderX + 0.02 && y > pelvisY) {
