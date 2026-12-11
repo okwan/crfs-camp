@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useEffect, useRef, useState, useTransition } from 'react'
+import React, { useRef, useState, useTransition } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
@@ -82,20 +82,17 @@ export function StarBuilder({
   const [entered, setEntered] = useState(false)
   const [busy, startTransition] = useTransition()
   const nameInput = useRef<HTMLInputElement>(null)
-  // The 3D figure is drawn from the same picture, read from a hidden copy.
-  const svgHost = useRef<HTMLDivElement>(null)
+  // Where the 3D star stands, and the move it's dancing.
   const figureAnchor = useRef<HTMLDivElement>(null)
-  const [svg, setSvg] = useState('')
   const [is3d, setIs3d] = useState(false)
-  useEffect(() => {
-    const markup = svgHost.current?.innerHTML ?? ''
-    Promise.resolve().then(() => setSvg(markup))
-  }, [c])
+  const [dance, setDance] = useState({ move: c.move, n: 0 })
+  const play = (move: string) => setDance((d) => ({ move, n: d.n + 1 }))
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
 
   const set = <K extends keyof StarChoices>(k: K, v: StarChoices[K]) => {
     setC((prev) => ({ ...prev, [k]: v }))
-    setPop((n) => n + 1)
+    if (k === 'move') play(String(v))
+    else setPop((n) => n + 1)
   }
   const name = cleanCreatorName(c.creatorName)
   const L = (o: Opt) => o.label[locale]
@@ -126,6 +123,7 @@ export function StarBuilder({
         setConsent(false)
         setPop((n) => n + 1)
         setCelebrate((n) => n + 1)
+        play(c.move)
       } catch {
         setError(t.errGeneric)
       }
@@ -249,7 +247,8 @@ export function StarBuilder({
         variant="studio"
         burst={celebrate}
         hop={pop}
-        figure={svg ? { svg, name: story?.starName ?? name } : undefined}
+        dance={dance}
+        figure={{ look: c, name: story?.starName ?? name }}
         anchor={figureAnchor}
         onReady={setIs3d}
       />
@@ -263,9 +262,6 @@ export function StarBuilder({
         </div>
       </div>
       {is3d && <p className="studio-spin-hint">{t.spinHint}</p>}
-      <div ref={svgHost} hidden aria-hidden="true">
-        <StarPortrait look={c} />
-      </div>
       <div className="studio-floor" aria-hidden="true" />
       {story && (
         <p className="studio-catch" aria-hidden="true">
@@ -276,8 +272,8 @@ export function StarBuilder({
         <div className="studio-tools">
           <button type="button" className="studio-tool" onClick={() => {
               setC(randomLook(c))
-              setPop((n) => n + 1)
               setCelebrate((n) => n + 1)
+              play('spin')
             }}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="4" />
@@ -302,6 +298,16 @@ export function StarBuilder({
             </svg>
             {t.reset}
           </button>
+          {is3d && (
+            <button type="button" className="studio-tool" onClick={() => play(c.move)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              {t.dance}
+            </button>
+          )}
         </div>
       )}
     </div>

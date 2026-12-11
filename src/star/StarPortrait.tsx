@@ -43,7 +43,7 @@ function starPoints(cx: number, cy: number, outer: number, inner: number) {
   return pts.join(' ')
 }
 
-const BACKDROPS: Record<string, [string, string]> = {
+export const BACKDROPS: Record<string, [string, string]> = {
   dancer: ['#e7b3bb', '#8f5a63'],
   singer: ['#6cc3df', '#0f3946'],
   actor: ['#ffd98f', '#d9822b'],

@@ -84,6 +84,7 @@ const en = {
   nextTab: 'Next: {tab}',
   nameFirst: 'Add your first name or nickname first.',
   spinHint: 'Drag your star to spin it around',
+  dance: 'Dance!',
   // voting
   judging: 'Entries are closed. Voting opens {date}.',
   votingOpen: 'Voting is open until {date}. Pick your favourite stars!',
@@ -187,6 +188,7 @@ const zh: typeof en = {
   nextTab: '下一步：{tab}',
   nameFirst: '请先填写你的名字或昵称。',
   spinHint: '拖动你的明星，让它转一圈',
+  dance: '跳舞！',
   judging: '作品提交已截止。投票将于 {date} 开始。',
   votingOpen: '投票进行中，截止 {date}。选出你最喜欢的明星吧！',
   voteHint: '每个账户有 {total} 票，每个明星只能投一票。投票截止前可以随时更改。',

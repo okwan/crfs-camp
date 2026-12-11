@@ -1,85 +1,15 @@
 import * as THREE from 'three'
 
-/** Card size in world units. The portrait is 200 x 240, so keep that shape. */
+import { buildCharacter, JOINTS, type Character, type Look } from './character'
+import { danceFor, idle, REST, type Pose } from './dances'
+
+/** The figure's framing box in world units (the studio fits it to the page). */
 export const CARD_W = 2
 export const CARD_H = 2.4
-const DEPTH = 0.14
-const RADIUS = 0.2
 
-function roundedRect(w: number, h: number, r: number) {
-  const s = new THREE.Shape()
-  const x = -w / 2
-  const y = -h / 2
-  s.moveTo(x + r, y)
-  s.lineTo(x + w - r, y)
-  s.quadraticCurveTo(x + w, y, x + w, y + r)
-  s.lineTo(x + w, y + h - r)
-  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
-  s.lineTo(x + r, y + h)
-  s.quadraticCurveTo(x, y + h, x, y + h - r)
-  s.lineTo(x, y + r)
-  s.quadraticCurveTo(x, y, x + r, y)
-  return s
-}
 
-/** A flat face of the card, with 0..1 UVs (ShapeGeometry gives raw coordinates). */
-function face(w: number, h: number, r: number) {
-  const g = new THREE.ShapeGeometry(roundedRect(w, h, r), 8)
-  const pos = g.attributes.position
-  const uv = new Float32Array(pos.count * 2)
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = pos.getX(i) / w + 0.5
-    uv[i * 2 + 1] = pos.getY(i) / h + 0.5
-  }
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-  return g
-}
 
-function starPath(g: CanvasRenderingContext2D, cx: number, cy: number, outer: number, inner: number) {
-  g.beginPath()
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outer : inner
-    const a = (Math.PI / 5) * i - Math.PI / 2
-    g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
-  }
-  g.closePath()
-}
 
-/** The back of the card: a CRFS "star card" with the child's name. */
-function backCanvas(name: string) {
-  const c = document.createElement('canvas')
-  c.width = 400
-  c.height = 480
-  const g = c.getContext('2d')!
-  const grd = g.createLinearGradient(0, 0, 0, 480)
-  grd.addColorStop(0, '#164b5c')
-  grd.addColorStop(1, '#0a2a34')
-  g.fillStyle = grd
-  g.fillRect(0, 0, 400, 480)
-  g.strokeStyle = 'rgba(254,201,107,0.5)'
-  g.lineWidth = 6
-  g.strokeRect(22, 22, 356, 436)
-  for (let i = 0; i < 26; i++) {
-    g.fillStyle = `rgba(255,255,255,${0.2 + ((i * 37) % 10) / 20})`
-    g.beginPath()
-    g.arc((i * 97) % 400, (i * 61) % 480, 1.5 + (i % 3), 0, Math.PI * 2)
-    g.fill()
-  }
-  starPath(g, 200, 210, 110, 48)
-  g.fillStyle = '#fec96b'
-  g.fill()
-  g.lineWidth = 8
-  g.strokeStyle = '#d9a63c'
-  g.stroke()
-  g.fillStyle = '#ffffff'
-  g.textAlign = 'center'
-  g.font = '800 34px system-ui, sans-serif'
-  g.fillText('BUILD-A-STAR', 200, 380)
-  g.font = '600 26px system-ui, sans-serif'
-  g.fillStyle = '#fec96b'
-  if (name) g.fillText(name, 200, 420)
-  return c
-}
 
 /** The pedestal's name plate. */
 function plateCanvas(text: string) {
@@ -97,35 +27,12 @@ function plateCanvas(text: string) {
   return c
 }
 
-/** Turns an inline SVG (as markup) into a canvas, for use as a texture. */
-export function rasterizeSvg(svg: string, width = 500, height = 600): Promise<HTMLCanvasElement> {
-  let markup = svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
-  // Give the picture a real size, or some browsers draw it at 0 x 0.
-  if (!/<svg[^>]*\swidth=/.test(markup)) markup = markup.replace('<svg', `<svg width="${width}" height="${height}"`)
-  const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => {
-      const c = document.createElement('canvas')
-      c.width = width
-      c.height = height
-      c.getContext('2d')!.drawImage(img, 0, 0, width, height)
-      URL.revokeObjectURL(url)
-      resolve(c)
-    }
-    img.onerror = (e) => {
-      URL.revokeObjectURL(url)
-      reject(e)
-    }
-    img.src = url
-  })
-}
 
 export type Standee = ReturnType<typeof createStandee>
 
 /**
- * The child's star as a stand-up card on a turning pedestal: their portrait on the front,
- * a CRFS star card on the back, a gold edge, and a sparkle ring around the base.
+ * The child's star as a 3D character on a turning pedestal, with a sparkle ring
+ * around the base. It idles, hops when something changes, and dances on cue.
  */
 export function createStandee(sparkleTexture: THREE.Texture) {
   const root = new THREE.Group()
@@ -133,44 +40,16 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   const card = new THREE.Group() // hops
   root.add(turn)
   turn.add(card)
+  const baseY = -CARD_H / 2 - 0.12
+  card.position.y = baseY + 0.03
 
-  // Card: gold edge, portrait front, branded back.
-  const edgeGeo = new THREE.ExtrudeGeometry(roundedRect(CARD_W + 0.12, CARD_H + 0.12, RADIUS + 0.04), {
-    depth: DEPTH,
-    bevelEnabled: true,
-    bevelThickness: 0.03,
-    bevelSize: 0.03,
-    bevelSegments: 2,
-    curveSegments: 8,
-  })
-  edgeGeo.translate(0, 0, -DEPTH / 2)
-  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xfec96b, metalness: 0.65, roughness: 0.28, emissive: 0x5a3a00, emissiveIntensity: 0.25 })
-  card.add(new THREE.Mesh(edgeGeo, edgeMat))
-
-  const faceGeo = face(CARD_W, CARD_H, RADIUS)
-  // Texture sizes are fixed once uploaded, so each texture keeps one canvas and we draw into it.
-  const frontCanvas = document.createElement('canvas')
-  frontCanvas.width = 500
-  frontCanvas.height = 600
-  const frontTex = new THREE.CanvasTexture(frontCanvas)
-  frontTex.colorSpace = THREE.SRGBColorSpace
-  frontTex.anisotropy = 4
-  const frontMat = new THREE.MeshBasicMaterial({ map: frontTex, transparent: true, opacity: 0 })
-  const front = new THREE.Mesh(faceGeo, frontMat)
-  front.position.z = DEPTH / 2 + 0.035
-  card.add(front)
-
-  const backCan = backCanvas('')
-  const backTex = new THREE.CanvasTexture(backCan)
-  backTex.colorSpace = THREE.SRGBColorSpace
-  const backMat = new THREE.MeshBasicMaterial({ map: backTex })
-  const back = new THREE.Mesh(faceGeo, backMat)
-  back.rotation.y = Math.PI
-  back.position.z = -DEPTH / 2 - 0.035
-  card.add(back)
+  let character: Character | null = null
+  const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
+  let dance: { d: ReturnType<typeof danceFor>; start: number } | null = null
+  let nextBlink = 2
+  let heartT = -1
 
   // Pedestal.
-  const baseY = -CARD_H / 2 - 0.12
   const pedestal = new THREE.Group()
   pedestal.position.y = baseY
   root.add(pedestal)
@@ -190,8 +69,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     new THREE.CylinderGeometry(1.0, 1.0, 0.04, 48),
     new THREE.MeshStandardMaterial({ color: 0x3fa9cc, metalness: 0.2, roughness: 0.35, emissive: 0x1d6b86, emissiveIntensity: 0.35 }),
   )
-  top.position.y = 0.01
-  turn.add(top) // the top turns with the card
+  turn.add(top) // the top turns with the star
   top.position.y = baseY + 0.01
 
   const plateCan = plateCanvas('★')
@@ -237,39 +115,106 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   let angle = 0 // where the turntable is
   let velocity = 0 // from dragging
   let dragging = false
-  let spinLeft = 0 // radians left of a celebration spin
   let hopT = 1 // 0..1 through a hop
-  let fadeIn = 0
   let lastDragAt = -10
+  let clock = 0
+
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+
+  function applyPose(dt: number, t: number, still: boolean) {
+    const c = character
+    if (!c) return
+    let target: Pose
+    if (dance) {
+      const p = (t - dance.start) / dance.d.length
+      if (p >= 1) {
+        dance = null
+        body.turn = wrap(body.turn)
+        const center = c.joints.center.rotation
+        center.z = wrap(center.z)
+        target = idle(t, c.look.performerType, c.hasMic)
+      } else target = dance.d.pose(p, t, c.hasMic)
+      if (dance?.d.heartAt != null && heartT < 0 && p >= dance.d.heartAt) heartT = 0
+    } else target = idle(t, c.look.performerType, c.hasMic)
+    const k = still ? 1 : 1 - Math.exp(-dt * 16)
+    for (const name of JOINTS) {
+      const v = target[name] ?? REST[name]
+      const r = c.joints[name].rotation
+      r.x += (v[0] - r.x) * k
+      r.y += (v[1] - r.y) * k
+      r.z += (v[2] - r.z) * k
+    }
+    for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const) body[key] += ((target[key] ?? 0) - body[key]) * k
+    c.joints.center.position.y = 1.0 - body.drop
+    c.root.position.set(body.side, body.lift, body.slide)
+    c.root.rotation.y = body.turn
+
+    // Blinks and winks.
+    const wink = dance?.d.wink
+    const p = dance ? (t - dance.start) / dance.d.length : 0
+    const winking = !!wink && p > wink[0] && p < wink[1]
+    if (t > nextBlink + 0.13) nextBlink = t + 2 + Math.random() * 3
+    const blink = t > nextBlink && t < nextBlink + 0.13
+    c.parts.eyes.forEach((e, i) => {
+      const shut = blink || (winking && i === 0)
+      e.scale.y += ((shut ? 0.12 : 1) - e.scale.y) * (still ? 1 : 0.5)
+    })
+
+    // Hair, skirt and effects.
+    const swing = Math.sin(t * 3.2) * 0.08
+    if (c.parts.tail) c.parts.tail.rotation.z = swing + c.joints.hips.rotation.z * -2
+    c.parts.sways.forEach((o, i) => (o.rotation.z = (o.userData.z0 ??= o.rotation.z) + Math.sin(t * 2.6 + i) * 0.05))
+    if (c.parts.skirt) c.parts.skirt.rotation.y += dt * (dance ? 6 : 0.4)
+    c.parts.floaters.forEach((f) => {
+      const a = f.a + t * f.speed
+      f.s.position.set(Math.cos(a) * f.r, f.y + Math.sin(t * 1.3 + f.a) * 0.15, Math.sin(a) * f.r * 0.6)
+    })
+    c.parts.beams.forEach((b, i) => (b.rotation.z = (i ? -1 : 1) * (0.35 + Math.sin(t * 0.8 + i) * 0.12)))
+    if (c.parts.sequin) (c.parts.outfitMat as THREE.MeshStandardMaterial).emissiveIntensity = 0.12 + Math.max(0, Math.sin(t * 5)) * 0.25
+    c.parts.aura.material.opacity = c.parts.glow * (0.6 + Math.sin(t * 2) * 0.15)
+    const heart = c.parts.heart
+    if (heartT >= 0) {
+      heartT += dt
+      heart.visible = heartT < 1.4
+      const hand = new THREE.Vector3()
+      c.joints.rHand.getWorldPosition(hand)
+      c.root.worldToLocal(hand)
+      heart.position.set(hand.x, hand.y + 0.15 + heartT * 0.5, hand.z + 0.1)
+      const s = Math.min(1, heartT * 5) * 0.45 * (1 + Math.sin(heartT * 12) * 0.08)
+      heart.scale.set(s, s, 1)
+      heart.material.opacity = Math.min(1, (1.4 - heartT) * 2)
+      if (heartT > 1.4) heartT = -1
+    }
+  }
 
   return {
     root,
-    /** Height of the card plus pedestal, for framing. */
+    /** Height of the star plus pedestal, for framing. */
     height: CARD_H + 0.75,
-    async setPortrait(svg: string) {
-      try {
-        const canvas = await rasterizeSvg(svg)
-        const g = frontCanvas.getContext('2d')!
-        g.clearRect(0, 0, frontCanvas.width, frontCanvas.height)
-        g.drawImage(canvas, 0, 0, frontCanvas.width, frontCanvas.height)
-        frontTex.needsUpdate = true
-        fadeIn = Math.max(fadeIn, 0.001)
-      } catch {
-        // keep the last picture
+    setLook(look: Look) {
+      const old = character
+      character = buildCharacter(look)
+      character.root.scale.setScalar(1.02)
+      card.add(character.root)
+      if (old) {
+        // Keep the pose going so a change doesn't snap.
+        for (const name of JOINTS) character.joints[name].rotation.copy(old.joints[name].rotation)
+        card.remove(old.root)
+        old.dispose()
       }
+      applyPose(0, clock, true)
     },
     setName(name: string) {
       plateCan.getContext('2d')!.drawImage(plateCanvas(name || '★'), 0, 0)
       plateTex.needsUpdate = true
-      backCan.getContext('2d')!.drawImage(backCanvas(name), 0, 0)
-      backTex.needsUpdate = true
     },
     hop() {
       hopT = 0
     },
-    spin() {
-      spinLeft = Math.PI * 2
-      hopT = 0
+    /** Plays a move, by its id from MOVES. */
+    dance(move: string) {
+      dance = { d: danceFor(move), start: clock }
+      heartT = -1
     },
     dragStart() {
       dragging = true
@@ -284,25 +229,18 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       dragging = false
     },
     update(dt: number, t: number, still: boolean) {
-      if (fadeIn > 0 && fadeIn < 1) {
-        fadeIn = Math.min(1, fadeIn + dt * 3)
-        frontMat.opacity = fadeIn
-      }
+      clock = t
       if (still) {
-        frontMat.opacity = fadeIn > 0 ? 1 : 0
         turn.rotation.y = angle
+        applyPose(0, 0, true)
         return
       }
-      if (spinLeft > 0) {
-        const step = Math.min(spinLeft, dt * Math.max(4, spinLeft * 3.2))
-        angle += step
-        spinLeft -= step
-      } else if (!dragging) {
+      if (!dragging) {
         // Momentum from a swipe, then drift back to facing the front with a gentle sway.
         angle += velocity * dt
         velocity *= Math.pow(0.04, dt)
         if (Math.abs(velocity) < 0.3 && t - lastDragAt > 1.2) {
-          const home = Math.round(angle / (Math.PI * 2)) * Math.PI * 2 + Math.sin(t * 0.7) * 0.28
+          const home = Math.round(angle / (Math.PI * 2)) * Math.PI * 2 + Math.sin(t * 0.5) * 0.22
           angle += (home - angle) * Math.min(1, dt * 2.2)
         }
       }
@@ -311,25 +249,25 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       if (hopT < 1) {
         hopT = Math.min(1, hopT + dt * 2.6)
         const h = Math.sin(hopT * Math.PI)
-        card.position.y = h * 0.35
+        card.position.y = baseY + 0.03 + h * 0.3
         card.scale.set(1 + h * 0.04, 1 - h * 0.03 + Math.max(0, Math.sin(hopT * Math.PI * 2)) * 0.03, 1)
       } else {
-        card.position.y = Math.sin(t * 1.6) * 0.04
+        card.position.y = baseY + 0.03
         card.scale.set(1, 1, 1)
       }
+      applyPose(dt, t, false)
       ring.rotation.y = -t * 0.35
       ringMat.opacity = 0.65 + Math.sin(t * 2.4) * 0.25
       ;(pool.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(t * 1.3) * 0.1
     },
     dispose() {
+      character?.dispose()
       root.traverse((o) => {
         const m = o as THREE.Mesh
         m.geometry?.dispose()
         const mat = m.material as THREE.Material | undefined
         mat?.dispose()
       })
-      frontTex.dispose()
-      backTex.dispose()
       plateTex.dispose()
     },
   }
