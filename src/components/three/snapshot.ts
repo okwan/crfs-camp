@@ -55,7 +55,7 @@ const FRAMES: Record<ShotCrop, { lo: number; hi: number; aspect: number }> = {
 }
 
 async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | null> {
-  const assets = await loadKidAssets()
+  const assets = await loadKidAssets(look)
   const r = setup()
   if (!r || !scene || !camera) return null
   const base = buildCharacter(look, { bodyless: true })
@@ -73,7 +73,8 @@ async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | nu
     // Spread to the sides only, so nothing floats across the face.
     const side = Math.cos(fl.a) >= 0 ? 1 : -1
     fl.s.visible = crop === 'full' && Math.abs(Math.cos(fl.a)) > 0.35
-    fl.s.position.set(side * (0.75 + Math.abs(Math.cos(fl.a)) * 0.35), fl.y, -0.2)
+    fl.s.position.set(side * (0.58 + Math.abs(Math.cos(fl.a)) * 0.2), 0.35 + (fl.y % 1.3), 0.2)
+    fl.s.scale.setScalar(fl.size * 2.6) // big enough to read in a small picture
   }
   for (const m of beams) m.visible = crop === 'full'
   c.root.updateMatrixWorld(true)

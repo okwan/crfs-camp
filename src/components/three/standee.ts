@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
-import { loadKidAssets, wearKid, type KidAssets } from './kidBody'
+import { hasKid, kidAssets, loadKidAssets, wearKid } from './kidBody'
 
 /** The figure's framing box in world units (the studio fits it to the page). */
 export const CARD_W = 2
@@ -40,16 +40,11 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   card.position.y = baseY + 0.03
 
   let character: Character | null = null
-  let assets: KidAssets | null = null
   let disposed = false
-  // The sculpted body loads in the background; until then (or if it fails) the code-built star shows.
-  loadKidAssets()
-    .then((a) => {
-      if (disposed) return
-      assets = a
-      if (character) api.setLook(character.look)
-    })
-    .catch(() => {})
+  /** The look asked for last; a model that finishes loading late only shows if still wanted. */
+  let wanted: Look | null = null
+  /** Set if the kid models can't load: the code-built star shows instead. */
+  let noKids = false
   const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
   let dance: { d: ReturnType<typeof danceFor>; start: number } | null = null
   let nextBlink = 2
@@ -249,10 +244,23 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     /** Height of the star plus pedestal, for framing. */
     height: CARD_H + 0.75,
     setLook(look: Look) {
+      wanted = look
+      if (!noKids && !hasKid(look)) {
+        // Fetch just this kid (the current one stays on stage meanwhile).
+        loadKidAssets(look)
+          .then(() => {
+            if (!disposed && wanted === look) api.setLook(look)
+          })
+          .catch(() => {
+            noKids = true
+            if (!disposed && wanted === look) api.setLook(look)
+          })
+        return
+      }
       const old = character
-      if (assets) {
+      if (!noKids) {
         const c = buildCharacter(look, { bodyless: true })
-        character = wearKid(c, c.look, assets)
+        character = wearKid(c, c.look, kidAssets())
       } else character = buildCharacter(look)
       character.root.scale.setScalar(1.15)
       card.add(character.root)
