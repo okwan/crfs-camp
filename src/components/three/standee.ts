@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 
-import { buildCharacter, CENTER_Y, JOINTS, type Character, type Look } from './character'
+import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
+import { loadBodyAssets, usesCodeHair, wearModel, type BodyAssets } from './modelBody'
 
 /** The figure's framing box in world units (the studio fits it to the page). */
 export const CARD_W = 2
@@ -39,6 +40,16 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   card.position.y = baseY + 0.03
 
   let character: Character | null = null
+  let assets: BodyAssets | null = null
+  let disposed = false
+  // The sculpted body loads in the background; until then (or if it fails) the code-built star shows.
+  loadBodyAssets()
+    .then((a) => {
+      if (disposed) return
+      assets = a
+      if (character) api.setLook(character.look)
+    })
+    .catch(() => {})
   const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
   let dance: { d: ReturnType<typeof danceFor>; start: number } | null = null
   let nextBlink = 2
@@ -176,13 +187,14 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     }
     for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const)
       body[key] += ((target[key] ?? 0) - body[key]) * k
-    c.joints.center.position.y = CENTER_Y - body.drop
+    c.joints.center.position.y = c.centerY - body.drop
     c.root.position.set(body.side, body.lift, body.slide)
     shadow.position.x = body.side
     shadow.position.z = body.slide + 0.04
     const sc = 1 / (1 + body.lift * 2.5)
     shadow.scale.set(sc, sc, 1)
     c.root.rotation.y = body.turn
+    c.sync?.()
 
     // Blinks and winks.
     const wink = dance?.d.wink
@@ -232,13 +244,16 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     }
   }
 
-  return {
+  const api = {
     root,
     /** Height of the star plus pedestal, for framing. */
     height: CARD_H + 0.75,
     setLook(look: Look) {
       const old = character
-      character = buildCharacter(look)
+      if (assets) {
+        const c = buildCharacter(look, { bodyless: true, codeHair: usesCodeHair(look) })
+        character = wearModel(c, c.look, assets)
+      } else character = buildCharacter(look)
       character.root.scale.setScalar(1.15)
       card.add(character.root)
       if (old) {
@@ -311,6 +326,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       ;(pool.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(t * 1.3) * 0.1
     },
     dispose() {
+      disposed = true
       character?.dispose()
       root.traverse((o) => {
         const m = o as THREE.Mesh
@@ -322,4 +338,5 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       shadowTex.dispose()
     },
   }
+  return api
 }
