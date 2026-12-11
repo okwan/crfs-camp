@@ -4,12 +4,19 @@
  * Creates (or updates) test accounts, a published 2027 season, three sample camps
  * in English and Chinese, and contact/donation settings. Safe to run again.
  * Refuses to run in production.
+ *
+ * To load sample data onto a hosted test site, run it from your computer against that
+ * site's database with a password of your own (the default one is public in this repo):
+ *   DATABASE_URL=<hosted url> PAYLOAD_DB_PUSH=false SEED_PASSWORD=<something long> pnpm seed
  */
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
 
 export const DEV_PASSWORD = 'camp2027!'
+
+// Every seeded account gets this password.
+const SEED_PASSWORD = process.env.SEED_PASSWORD || DEV_PASSWORD
 
 const users = [
   { email: 'organizer@crfs.test', name: 'Olivia Organizer', role: 'organizer' },
@@ -142,6 +149,20 @@ async function seed() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to seed test data in production.')
   }
+  const dbHost = (() => {
+    try {
+      return new URL(process.env.DATABASE_URL || '').hostname
+    } catch {
+      return ''
+    }
+  })()
+  const isLocalDb = ['localhost', '127.0.0.1', '::1', ''].includes(dbHost)
+  if (!isLocalDb && (!process.env.SEED_PASSWORD || process.env.SEED_PASSWORD === DEV_PASSWORD)) {
+    throw new Error('Seeding a hosted database: set SEED_PASSWORD to a private password first.')
+  }
+  if (!isLocalDb && process.env.PAYLOAD_DB_PUSH !== 'false') {
+    throw new Error('Seeding a hosted database: set PAYLOAD_DB_PUSH=false so its schema is left to migrations.')
+  }
 
   const payload = await getPayload({ config })
   const log = (msg: string) => payload.logger.info(`[seed] ${msg}`)
@@ -154,7 +175,7 @@ async function seed() {
       where: { email: { equals: u.email } },
       limit: 1,
     })
-    const data = { ...u, password: DEV_PASSWORD }
+    const data = { ...u, password: SEED_PASSWORD }
     const doc = found.docs[0]
       ? await payload.update({ collection: 'users', id: found.docs[0].id, data })
       : await payload.create({ collection: 'users', data })
@@ -389,7 +410,7 @@ async function seed() {
   for (const [guardianName, handle, phone, first, last, dob, allergies, photos] of more) {
     const email = `${handle}@crfs.test`
     const found = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1 })
-    const data = { email, name: guardianName, phone, role: 'parent' as const, password: DEV_PASSWORD }
+    const data = { email, name: guardianName, phone, role: 'parent' as const, password: SEED_PASSWORD }
     const g = found.docs[0]
       ? await payload.update({ collection: 'users', id: found.docs[0].id, data })
       : await payload.create({ collection: 'users', data })
@@ -459,15 +480,16 @@ async function seed() {
   }
   log('sample updates')
 
-  // Placeholder album photos (drawn here, no real children)
-  const palette = [
+  // Placeholder album photos (drawn here, no real children). Skipped for a hosted database:
+  // the files would be saved on this computer, not on the site's disk. Upload some in the CMS instead.
+  const palette = isLocalDb ? [
     ['#0f3946', '#fec96b'],
     ['#3fa9cc', '#ffffff'],
     ['#cc969f', '#292929'],
     ['#65bc7b', '#0f3946'],
     ['#fec96b', '#0f3946'],
     ['#292929', '#cc969f'],
-  ]
+  ] : []
   const captions = ['Warm-up games', 'Learning the group dance', 'Costume day', 'Scenes and lines', 'Dress rehearsal', 'Showcase bows']
   for (const [i, [bg, fg]] of palette.entries()) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200">
@@ -491,7 +513,7 @@ async function seed() {
   }
   log(`${palette.length} sample photos in ${firstCamp.name}`)
 
-  log(`done. Log in at /admin with any test account and password ${DEV_PASSWORD}`)
+  log(`done. Log in at /admin with any test account and the seed password`)
 }
 
 await seed()

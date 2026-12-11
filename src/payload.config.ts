@@ -22,6 +22,7 @@ import { Stars } from './collections/Stars'
 import { Votes } from './collections/Votes'
 import { Seasons } from './collections/Seasons'
 import { Users } from './collections/Users'
+import { migrations } from './migrations'
 import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -85,6 +86,13 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Local dev changes the database to match the collections automatically ("push").
+    // A hosted site never does: it runs the migrations in src/migrations when it starts
+    // (the Docker image sets RUN_MIGRATIONS_ON_START=true). Not for a local `pnpm start`
+    // on a database that dev mode built, which migrations would clash with.
+    // Set PAYLOAD_DB_PUSH=false when running a script (such as the seed) against a hosted database.
+    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    prodMigrations: process.env.RUN_MIGRATIONS_ON_START === 'true' ? migrations : undefined,
   }),
   sharp,
   plugins: [],

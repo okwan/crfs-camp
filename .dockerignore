@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+.env
+.env*.local
+photos
+media
+test-results
+playwright-report
+tests

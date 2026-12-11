@@ -7,3 +7,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Database changes
+
+The hosted site runs migrations only (see DEPLOY.md). After adding or changing a collection,
+global or field, run `pnpm payload migrate:create <short-name>` (it compares the collections with the last
+migration's snapshot) and commit the new files in `src/migrations/` with the change.

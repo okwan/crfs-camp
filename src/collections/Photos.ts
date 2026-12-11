@@ -82,7 +82,8 @@ export const Photos: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   upload: {
-    staticDir: 'photos',
+    // On a hosted site, point PHOTOS_DIR at a persistent disk (for example /data/photos).
+    staticDir: process.env.PHOTOS_DIR || 'photos',
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     // Re-encoding the original drops EXIF data, including GPS location.
     resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
