@@ -453,6 +453,8 @@ h2 {
   .act-facts {
     grid-column: 2;
     margin-top: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
   }
 
   .info {
@@ -4218,4 +4220,24 @@ html[data-intro='skip'] .intro-screen {
     padding: 0 0.75rem;
     font-size: 0.85rem;
   }
+}
+
+/* Keyboard users can jump past the header. Hidden until focused. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: #fec96b;
+  color: #292929;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+main:focus {
+  outline: none;
 }

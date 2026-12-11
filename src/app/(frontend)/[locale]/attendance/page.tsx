@@ -35,7 +35,7 @@ export default async function AttendanceHome(props: { params: Promise<{ locale: 
   return (
     <>
       <SiteHeader locale={locale} path="/attendance" />
-      <main className="account-page">
+      <main id="main" tabIndex={-1} className="account-page">
         <section className="stage stage-compact" aria-labelledby="attendance-heading">
           <div className="wrap">
             <h1 id="attendance-heading">{t.title}</h1>

@@ -34,7 +34,7 @@ export default async function ContactPage(props: { params: Promise<{ locale: str
   return (
     <>
       <SiteHeader locale={locale} path="/contact" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="stage stage-compact" aria-labelledby="contact-heading">
           <div className="wrap">
             <h1 id="contact-heading">{t.contactTitle}</h1>

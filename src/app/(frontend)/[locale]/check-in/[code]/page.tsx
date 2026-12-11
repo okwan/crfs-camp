@@ -35,7 +35,7 @@ export default async function CheckInPage(props: { params: Promise<{ locale: str
   const shell = (body: React.ReactNode) => (
     <>
       <SiteHeader locale={locale} path={`/check-in/${code}`} />
-      <main className="checkin wrap">
+      <main id="main" tabIndex={-1} className="checkin wrap">
         <h1>{t.checkInTitle}</h1>
         {body}
       </main>

@@ -51,7 +51,7 @@ export default async function SchedulePage(props: { params: Promise<{ locale: st
   return (
     <>
       <SiteHeader locale={locale} path="/schedule" />
-      <main className="schedule-page">
+      <main id="main" tabIndex={-1} className="schedule-page">
         <section className="stage stage-compact" aria-labelledby="schedule-heading">
           <div className="wrap">
             <h1 id="schedule-heading">{t.title}</h1>

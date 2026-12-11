@@ -75,7 +75,7 @@ export default async function StarHome(props: { params: Promise<{ locale: string
   return (
     <>
       <SiteHeader locale={locale} path="/star" />
-      <main className="star-page">
+      <main id="main" tabIndex={-1} className="star-page">
         <section className="stage stage-compact star-hero" aria-labelledby="star-heading">
           <div className="wrap">
             <h1 id="star-heading">

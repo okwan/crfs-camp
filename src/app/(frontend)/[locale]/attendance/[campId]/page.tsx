@@ -53,7 +53,7 @@ export default async function RollCallPage(props: {
   return (
     <>
       <SiteHeader locale={locale} path={`/attendance/${camp.id}`} />
-      <main className="rollcall">
+      <main id="main" tabIndex={-1} className="rollcall">
         <div className="rollcall-head">
           <div className="wrap">
             <p className="rollcall-back">

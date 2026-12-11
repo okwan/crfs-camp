@@ -46,7 +46,7 @@ export default async function SignInPage(props: {
   return (
     <>
       <SiteHeader locale={locale} path="/sign-in" />
-      <main className="auth">
+      <main id="main" tabIndex={-1} className="auth">
         <div className="auth-panel">
           {sent ? (
             <>

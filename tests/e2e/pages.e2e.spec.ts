@@ -25,4 +25,13 @@ test.describe('Friendly pages', () => {
     const res = await request.get(new URL(og!).pathname.replace(/^/, 'http://localhost:3000'))
     expect(res.headers()['content-type']).toContain('image/png')
   })
+
+  test('keyboard users can skip straight to the page content', async ({ page }) => {
+    await page.goto('http://localhost:3000/en/sign-in')
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: 'Skip to main content' })
+    await expect(skip).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('main#main')).toBeFocused()
+  })
 })

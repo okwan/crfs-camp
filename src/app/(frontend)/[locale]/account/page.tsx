@@ -69,7 +69,7 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
   return (
     <>
       <SiteHeader locale={locale} path="/account" />
-      <main className="account-page">
+      <main id="main" tabIndex={-1} className="account-page">
         <section className="stage stage-compact" aria-labelledby="account-heading">
           <div className="wrap">
             <h1 id="account-heading">

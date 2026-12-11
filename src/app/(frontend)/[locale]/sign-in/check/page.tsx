@@ -29,7 +29,7 @@ export default async function CheckLinkPage(props: {
   return (
     <>
       <SiteHeader locale={locale} />
-      <main className="auth">
+      <main id="main" tabIndex={-1} className="auth">
         <div className="auth-panel">
           <h1>{t.checkTitle}</h1>
           <p className="auth-lead">{t.checkIntro.replace('{email}', email)}</p>

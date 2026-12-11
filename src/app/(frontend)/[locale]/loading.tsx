@@ -15,7 +15,7 @@ export default function Loading() {
           <span className="sk sk-pill sk-sun" />
         </div>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="stage stage-compact">
           <div className="wrap">
             <span className="sk sk-title" />

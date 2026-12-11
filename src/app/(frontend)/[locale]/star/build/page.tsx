@@ -55,7 +55,7 @@ export default async function BuildPage(props: {
   return (
     <>
       <SiteHeader locale={locale} path="/star/build" />
-      <main className="star-page star-build">
+      <main id="main" tabIndex={-1} className="star-page star-build">
         <div className="wrap">
           <p className="rollcall-back">
             <Link href={`/${locale}/star`}>← {t.title}</Link>

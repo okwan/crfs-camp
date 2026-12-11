@@ -99,7 +99,7 @@ export default async function AlbumPage(props: { params: Promise<{ locale: strin
   return (
     <>
       <SiteHeader locale={locale} path={`/photos/${camp.id}`} />
-      <main className="album wrap">
+      <main id="main" tabIndex={-1} className="album wrap">
         <p className="rollcall-back">
           <Link href={`/${locale}/photos`}>← {t.backToAlbums}</Link>
         </p>

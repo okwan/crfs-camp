@@ -82,7 +82,7 @@ export default async function TicketPage(props: {
   return (
     <>
       <SiteHeader locale={locale} path={`/tickets/${code}`} />
-      <main className="ticket-page">
+      <main id="main" tabIndex={-1} className="ticket-page">
         <section className="stage stage-compact">
           <div className="ticket-page-inner">
             {isNew && status !== 'cancelled' && (
@@ -95,7 +95,7 @@ export default async function TicketPage(props: {
                 <p className="ticket-admit">
                   {t.ticketFor} · {code}
                 </p>
-                <p className="ticket-title">{camper.firstName} {camper.lastName}</p>
+                <h1 className="ticket-title">{camper.firstName} {camper.lastName}</h1>
                 <p className="ticket-camp">{camp.name}</p>
                 <p className="ticket-meta">{formatRange(camp.startDate, camp.endDate, locale)}</p>
                 <p className={`ticket-status status-${status}`}>{statusLabel}</p>
