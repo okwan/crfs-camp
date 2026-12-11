@@ -61,34 +61,43 @@ export default async function AlbumsPage(props: { params: Promise<{ locale: stri
   return (
     <>
       <SiteHeader locale={locale} path="/photos" />
-      <main className="account wrap">
-        <h1>{t.title}</h1>
-        <p className="auth-lead">{t.intro}</p>
-        {albums.length === 0 ? (
-          <p>{t.noAlbums}</p>
-        ) : (
-          <ul className="albums">
-            {albums.map(({ camp, count, cover }) => (
-              <li key={camp.id}>
-                <Link href={`/${locale}/photos/${camp.id}`} className="album-card">
-                  <span className="album-cover">
-                    {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- private files need the signed-in cookie
-                      <img src={cover} alt="" />
-                    ) : (
-                      <span className="album-cover-empty" aria-hidden="true">★</span>
-                    )}
-                  </span>
-                  <span className="album-name">{camp.name}</span>
-                  <span className="album-meta">
-                    {formatRange(camp.startDate, camp.endDate, locale)} · {fill(t.album, { n: count })}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {hasRole(user, 'organizer', 'leader') && <p className="hint">{t.staffOnly}</p>}
+      <main className="account-page">
+        <section className="stage stage-compact" aria-labelledby="photos-heading">
+          <div className="wrap">
+            <h1 id="photos-heading">{t.title}</h1>
+            <p className="intro">{t.intro}</p>
+          </div>
+        </section>
+        <div className="account wrap">
+          {albums.length === 0 ? (
+            <p>{t.noAlbums}</p>
+          ) : (
+            <ul className="albums">
+              {albums.map(({ camp, count, cover }) => (
+                <li key={camp.id}>
+                  <Link href={`/${locale}/photos/${camp.id}`} className="album-card">
+                    <span className="album-cover">
+                      {cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- private files need the signed-in cookie
+                        <img src={cover} alt="" />
+                      ) : (
+                        <span className="album-cover-empty" aria-hidden="true">
+                          ★
+                        </span>
+                      )}
+                    </span>
+                    <span className="album-name">{camp.name}</span>
+                    <span className="album-meta">
+                      {formatRange(camp.startDate, camp.endDate, locale)} ·{' '}
+                      {fill(t.album, { n: count })}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {hasRole(user, 'organizer', 'leader') && <p className="hint">{t.staffOnly}</p>}
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </>

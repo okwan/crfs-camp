@@ -28,25 +28,37 @@ export default async function AttendanceHome(props: { params: Promise<{ locale: 
   return (
     <>
       <SiteHeader locale={locale} path="/attendance" />
-      <main className="account wrap">
-        <h1>{t.title}</h1>
-        {camps.length === 0 ? (
-          <p className="auth-lead">{user.role === 'parent' ? t.notAllowed : t.noCamps}</p>
-        ) : (
-          <>
-            <p className="auth-lead">{t.pickCamp}</p>
-            <ul className="ticket-list">
-              {camps.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/${locale}/attendance/${c.id}`} className="mini-ticket">
-                    <span className="mini-name">{c.name}</span>
-                    <span className="mini-camp">{formatRange(c.startDate, c.endDate, locale)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+      <main className="account-page">
+        <section className="stage stage-compact" aria-labelledby="attendance-heading">
+          <div className="wrap">
+            <h1 id="attendance-heading">{t.title}</h1>
+            <p className="intro">
+              {camps.length === 0
+                ? user.role === 'parent'
+                  ? t.notAllowed
+                  : t.noCamps
+                : t.pickCamp}
+            </p>
+          </div>
+        </section>
+        <div className="account wrap">
+          {camps.length > 0 && (
+            <>
+              <ul className="ticket-list">
+                {camps.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/${locale}/attendance/${c.id}`} className="mini-ticket">
+                      <span className="mini-name">{c.name}</span>
+                      <span className="mini-camp">
+                        {formatRange(c.startDate, c.endDate, locale)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </>
