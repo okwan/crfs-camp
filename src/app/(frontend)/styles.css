@@ -1185,7 +1185,7 @@ a.cta {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 0.85rem;
+  padding: 0 0.7rem;
   border-radius: 999px;
   color: #e6f2f5;
   font-size: 0.95rem;
@@ -1444,7 +1444,8 @@ a.cta {
 .mainnav {
   display: flex;
   flex: 1;
-  justify-content: center;
+  /* never spill to the left over the logo */
+  justify-content: safe center;
   gap: 0.15rem;
   min-width: 0;
 }
@@ -1462,7 +1463,8 @@ a.cta {
   box-shadow: 0 0 0 2px var(--stage-deep), 0 0 0 4px var(--sun);
 }
 
-@media (max-width: 1000px) {
+/* Below this the menu (up to 7 links for staff) gets its own row under the logo. */
+@media (max-width: 1180px) {
   .topbar {
     row-gap: 0.35rem;
     padding-bottom: 0.4rem;
