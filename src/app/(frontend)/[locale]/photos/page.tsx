@@ -15,6 +15,13 @@ import { fill } from '@/i18n/signup'
 import config from '@/payload.config'
 import type { Camp } from '@/payload-types'
 import { formatRange } from '@/signup/dates'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'photos', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 

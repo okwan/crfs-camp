@@ -17,6 +17,13 @@ import { albumClosed } from '@/collections/Photos'
 
 import { PhotoGrid, type GridPhoto } from './PhotoGrid'
 import { PhotoUploader } from './PhotoUploader'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'photos', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 

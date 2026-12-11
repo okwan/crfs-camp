@@ -5,6 +5,13 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'checkEmail', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 

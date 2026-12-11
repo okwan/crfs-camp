@@ -18,6 +18,13 @@ import { daysUntil, formatDate, formatRange } from '@/signup/dates'
 import { checkInQr } from '@/attendance/checkin'
 
 import { cancelRegistration } from './actions'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'ticket', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 
