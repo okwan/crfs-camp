@@ -1335,9 +1335,9 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       const beam = new THREE.Mesh(
         new THREE.ConeGeometry(0.9, 3.4, 24, 1, true),
         new THREE.MeshBasicMaterial({
-          color: 0xfff3d6,
+          color: 0xffe2a0,
           transparent: true,
-          opacity: 0.1 + glow * 0.08,
+          opacity: 0.16 + glow * 0.1,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
