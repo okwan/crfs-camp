@@ -1,3 +1,4 @@
+import type { Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -13,8 +14,18 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   const { locale } = await props.params
   if (!isLocale(locale)) return {}
   const t = getDictionary(locale)
-  return { title: t.siteTitle, description: t.tagline }
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+    title: { default: t.siteTitle, template: `%s · ${t.siteTitle}` },
+    description: t.tagline,
+    applicationName: t.siteTitle,
+    alternates: { languages: { en: '/en', 'zh-Hans': '/zh' } },
+    openGraph: { type: 'website', siteName: t.siteTitle, title: t.siteTitle, description: t.tagline, locale: locale === 'zh' ? 'zh_CN' : 'en_CA' },
+    appleWebApp: { title: t.siteTitle, statusBarStyle: 'black-translucent' },
+  }
 }
+
+export const viewport: Viewport = { themeColor: '#0b2f3a', colorScheme: 'light' }
 
 export default async function LocaleLayout(props: {
   children: React.ReactNode

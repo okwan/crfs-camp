@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useRef, useState, useTransition } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
@@ -84,7 +84,20 @@ export function StarBuilder({
   const nameInput = useRef<HTMLInputElement>(null)
   // Where the 3D star stands, and the move it's dancing.
   const figureAnchor = useRef<HTMLDivElement>(null)
-  const [is3d, setIs3d] = useState(false)
+  // The 3D star loads after the page: show a skeleton until it's ready, or the flat picture without WebGL.
+  const [view, setView] = useState<'loading' | '3d' | 'flat'>('loading')
+  const is3d = view === '3d'
+  const onReady = useCallback((ready: boolean) => setView(ready ? '3d' : 'loading'), [])
+  useEffect(() => {
+    let gl = false
+    try {
+      const probe = document.createElement('canvas')
+      gl = !!(probe.getContext('webgl2') || probe.getContext('webgl'))
+    } catch {}
+    // No WebGL, or it never got going: fall back to the flat picture.
+    const timer = setTimeout(() => setView((v) => (v === 'loading' ? 'flat' : v)), gl ? 15000 : 0)
+    return () => clearTimeout(timer)
+  }, [])
   const [dance, setDance] = useState({ move: c.move, n: 0 })
   const play = (move: string) => setDance((d) => ({ move, n: d.n + 1 }))
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
@@ -242,7 +255,7 @@ export function StarBuilder({
 
   // ---------- the stage (left, or top on phones) ----------
   const stage = (
-    <div className={`studio-stage${is3d ? ' is-3d' : ''}`}>
+    <div className={`studio-stage${is3d ? ' is-3d' : view === 'loading' ? ' is-loading' : ''}`}>
       <Stage3D
         variant="studio"
         burst={celebrate}
@@ -250,7 +263,7 @@ export function StarBuilder({
         dance={dance}
         figure={{ look: c, name: story?.starName ?? name }}
         anchor={figureAnchor}
-        onReady={setIs3d}
+        onReady={onReady}
       />
       <div className="studio-plate">
         <span className="studio-plate-kicker">{story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}</span>
