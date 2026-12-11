@@ -110,7 +110,7 @@ export default async function SignUpPage(props: {
   return (
     <>
       <SiteHeader locale={locale} path="/sign-up" />
-      <main className="signup-page">
+      <main id="main" tabIndex={-1} className="signup-page">
         <div className="signup-head">
           <div className="wrap">
             <h1>{t.title}</h1>

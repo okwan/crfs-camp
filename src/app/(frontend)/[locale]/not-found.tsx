@@ -9,7 +9,7 @@ import React from 'react'
 export default function NotFound() {
   const zh = usePathname()?.startsWith('/zh')
   return (
-    <main className="oops" lang={zh ? 'zh-Hans' : 'en'}>
+    <main id="main" tabIndex={-1} className="oops" lang={zh ? 'zh-Hans' : 'en'}>
       <div className="oops-card">
         <Image className="oops-logo" src="/brand/crfs-logo-white-text.svg" alt="Christian Respite Family Service" width={200} height={52} />
         <p className="oops-kicker">404</p>

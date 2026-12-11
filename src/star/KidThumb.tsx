@@ -87,8 +87,8 @@ export function KidThumb({
       ref={ref}
       className={`kid-thumb kid-thumb-${crop} ${className ?? ''}`}
       data-ready={url ? '' : undefined}
-      role="img"
-      aria-label={title}
+      // Named when it stands alone; hidden when the card beside it already says whose star it is.
+      {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
       style={{ background: `radial-gradient(circle at 50% 35%, ${top}, ${bottom})` }}
     >
       {failed && !url ? (

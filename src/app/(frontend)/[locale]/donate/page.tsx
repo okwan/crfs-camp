@@ -29,7 +29,7 @@ export default async function DonatePage(props: { params: Promise<{ locale: stri
   return (
     <>
       <SiteHeader locale={locale} path="/donate" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="stage stage-compact" aria-labelledby="donate-heading">
           <div className="wrap">
             <h1 id="donate-heading">{t.donateTitle}</h1>

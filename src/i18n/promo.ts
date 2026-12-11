@@ -41,6 +41,7 @@ const en = {
   skipIntro: 'Skip intro',
   posterTag: 'Summer camps',
   footerNav: 'More',
+  mainNav: 'Main menu',
   photos: 'Photos',
 }
 
@@ -84,6 +85,7 @@ const zh: typeof en = {
   skipIntro: '跳过片头',
   posterTag: '夏令营',
   footerNav: '更多',
+  mainNav: '主菜单',
   photos: '照片',
 }
 

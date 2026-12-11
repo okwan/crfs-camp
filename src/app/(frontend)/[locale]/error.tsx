@@ -12,7 +12,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
     console.error(error)
   }, [error])
   return (
-    <main className="oops" lang={zh ? 'zh-Hans' : 'en'}>
+    <main id="main" tabIndex={-1} className="oops" lang={zh ? 'zh-Hans' : 'en'}>
       <div className="oops-card">
         <Image className="oops-logo" src="/brand/crfs-logo-white-text.svg" alt="Christian Respite Family Service" width={200} height={52} />
         <p className="oops-kicker">{zh ? '哎呀' : 'Oops'}</p>

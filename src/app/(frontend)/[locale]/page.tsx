@@ -84,7 +84,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
       />
       <SiteHeader locale={locale} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="stage" aria-labelledby="hero-heading">
           <Stage3D variant="hero" />
           <div className="stage-inner">

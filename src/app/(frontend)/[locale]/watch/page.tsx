@@ -33,7 +33,7 @@ export default async function WatchPage(props: { params: Promise<{ locale: strin
   return (
     <>
       <SiteHeader locale={locale} path="/watch" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="stage stage-compact" aria-labelledby="watch-heading">
           <div className="wrap">
             <h1 id="watch-heading">{t.watchTitle}</h1>

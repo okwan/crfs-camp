@@ -44,7 +44,12 @@ export default async function LocaleLayout(props: {
           }}
         />
       </head>
-      <body>{props.children}</body>
+      <body>
+        <a className="skip-link" href="#main">
+          {locale === 'zh' ? '跳到正文' : 'Skip to main content'}
+        </a>
+        {props.children}
+      </body>
     </html>
   )
 }

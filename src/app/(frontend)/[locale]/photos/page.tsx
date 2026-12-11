@@ -68,7 +68,7 @@ export default async function AlbumsPage(props: { params: Promise<{ locale: stri
   return (
     <>
       <SiteHeader locale={locale} path="/photos" />
-      <main className="account-page">
+      <main id="main" tabIndex={-1} className="account-page">
         <section className="stage stage-compact" aria-labelledby="photos-heading">
           <div className="wrap">
             <h1 id="photos-heading">{t.title}</h1>

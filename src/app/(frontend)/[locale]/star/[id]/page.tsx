@@ -73,7 +73,7 @@ export default async function StarPage(props: { params: Promise<{ locale: string
   return (
     <>
       <SiteHeader locale={locale} path={`/star/${star.id}`} />
-      <main className="star-page">
+      <main id="main" tabIndex={-1} className="star-page">
         <div className="wrap star-detail">
           <p className="rollcall-back">
             <Link href={`/${locale}/star`}>← {t.title}</Link>
