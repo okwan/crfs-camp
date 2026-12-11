@@ -40,40 +40,54 @@ const VARIANTS: Record<'girl' | 'boy', Record<string, string>> = {
     afro: 'male-a',
   },
 }
-const ALL = [...new Set([...Object.values(VARIANTS.girl), ...Object.values(VARIANTS.boy)])]
 
 /** Model units to star units: the kids are 0.78 tall. */
 const K = 2.2
 const PANTS = '#2f4566'
 
-export type KidAssets = { models: Record<string, GLTF>; palette: ImageData }
+export type KidAssets = { models: Record<string, GLTF>; palette: ImageData | null }
 
-let loading: Promise<KidAssets> | null = null
+/** One shared set: models arrive one at a time, as each is first needed. */
+const assets: KidAssets = { models: {}, palette: null }
+const loads = new Map<string, Promise<GLTF>>()
 
-export function loadKidAssets(): Promise<KidAssets> {
-  if (loading) return loading
-  const loader = new GLTFLoader()
-  loading = Promise.all(ALL.map((n) => loader.loadAsync(`${BASE}character-${n}.glb`))).then(
-    (gltfs) => {
-      const models = Object.fromEntries(ALL.map((n, i) => [n, gltfs[i]]))
-      // Read the shared colour map once, so colours can be swapped per vertex.
-      let img: CanvasImageSource | null = null
-      gltfs[0].scene.traverse((o) => {
-        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-        if (!img && m?.map?.image) img = m.map.image as CanvasImageSource
-      })
-      if (!img) throw new Error('No colour map')
-      const src = img as unknown as { width: number; height: number }
-      const c = document.createElement('canvas')
-      c.width = src.width
-      c.height = src.height
-      const g = c.getContext('2d', { willReadFrequently: true })!
-      g.drawImage(img, 0, 0)
-      return { models, palette: g.getImageData(0, 0, c.width, c.height) }
-    },
-  )
-  loading.catch(() => (loading = null))
-  return loading
+/** Reads the shared colour map once, so colours can be swapped per vertex. */
+function readPalette(gltf: GLTF) {
+  let img: CanvasImageSource | null = null
+  gltf.scene.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+    if (!img && m?.map?.image) img = m.map.image as CanvasImageSource
+  })
+  if (!img) throw new Error('No colour map')
+  const src = img as unknown as { width: number; height: number }
+  const c = document.createElement('canvas')
+  c.width = src.width
+  c.height = src.height
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.drawImage(img, 0, 0)
+  return g.getImageData(0, 0, c.width, c.height)
+}
+
+/** The shared set, for looks whose model has loaded (see hasKid). */
+export const kidAssets = () => assets
+
+/** True once the model this look wears has loaded. */
+export const hasKid = (look: Look) => !!assets.models[variantFor(look)] && !!assets.palette
+
+/** Loads just the model this look wears (about 170 KB), and the colour map with the first. */
+export function loadKidAssets(look: Look): Promise<KidAssets> {
+  const name = variantFor(look)
+  let p = loads.get(name)
+  if (!p) {
+    p = new GLTFLoader().loadAsync(`${BASE}character-${name}.glb`).then((gltf) => {
+      if (!assets.palette) assets.palette = readPalette(gltf)
+      assets.models[name] = gltf
+      return gltf
+    })
+    p.catch(() => loads.delete(name))
+    loads.set(name, p)
+  }
+  return p.then(() => assets)
 }
 
 export const variantFor = (look: Look) =>
@@ -185,7 +199,7 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
   body.bind(fullSkeleton, body.bindMatrix)
 
   // ---- colours: each vertex's colour comes from the shared palette; swap the roles ----
-  const pal = assets.palette
+  const pal = assets.palette!
   const colourAt = (u: number, v: number) => {
     const x = Math.min(pal.width - 1, Math.max(0, Math.floor(u * pal.width)))
     const y = Math.min(pal.height - 1, Math.max(0, Math.floor(v * pal.height)))
