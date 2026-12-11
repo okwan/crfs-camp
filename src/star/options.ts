@@ -14,7 +14,16 @@ export const PERFORMER_TYPES = [
   o('actor', 'Actor', '演员'),
 ] as const
 
-export const SKIN_TONES = ['#f6d7c3', '#eac09a', '#d39b6a', '#a8714a', '#7a4b2e', '#4f2f1c'] as const
+export const SKIN_TONES = [
+  '#f6d7c3',
+  '#eac09a',
+  '#d39b6a',
+  '#a8714a',
+  '#7a4b2e',
+  '#4f2f1c',
+] as const
+
+export const BODIES = [o('girl', 'Girl', '女孩'), o('boy', 'Boy', '男孩')] as const
 
 export const HAIR_STYLES = [
   o('short', 'Short', '短发'),
@@ -28,9 +37,28 @@ export const HAIR_STYLES = [
   o('bob', 'Bob', '波波头'),
 ] as const
 
-export const HAIR_COLOURS = ['#1f1a17', '#5a3825', '#a0632d', '#e3b55a', '#c8503d', '#7b5bd6', '#3fa9cc', '#ef7fb0'] as const
+export const HAIR_COLOURS = [
+  '#1f1a17',
+  '#5a3825',
+  '#a0632d',
+  '#e3b55a',
+  '#c8503d',
+  '#7b5bd6',
+  '#3fa9cc',
+  '#ef7fb0',
+] as const
 
-export const OUTFIT_COLOURS = ['#0f3946', '#3fa9cc', '#cc969f', '#65bc7b', '#fec96b', '#7b5bd6', '#e0563f', '#292929', '#ffffff'] as const
+export const OUTFIT_COLOURS = [
+  '#0f3946',
+  '#3fa9cc',
+  '#cc969f',
+  '#65bc7b',
+  '#fec96b',
+  '#7b5bd6',
+  '#e0563f',
+  '#292929',
+  '#ffffff',
+] as const
 
 export const ACCESSORIES = [
   o('none', 'Nothing', '不用'),
@@ -132,6 +160,7 @@ export type StarChoices = {
   performerType: string
   skin: number
   hairStyle: string
+  body: string
   hairColour: number
   outfit: number
   accent: number
@@ -155,6 +184,7 @@ export const DEFAULT_CHOICES: StarChoices = {
   performerType: 'dancer',
   skin: 1,
   hairStyle: 'curly',
+  body: 'girl',
   hairColour: 1,
   outfit: 1,
   accent: 4,
@@ -175,10 +205,12 @@ export const DEFAULT_CHOICES: StarChoices = {
 
 const ids = (list: readonly Option[]) => list.map((x) => x.id)
 
-const inRange = (n: unknown, len: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < len
+const inRange = (n: unknown, len: number) =>
+  Number.isInteger(n) && (n as number) >= 0 && (n as number) < len
 
 /** Words we never pass along. The model is also told to ignore anything unkind or unsafe. */
-const BLOCKED = /\b(kill(s|ed|ing)?|blood(y)?|guns?|knife|knives|die|dead|sexy?|naked|drugs?|beer|wine|hate|stupid|idiot|ugly|fat|damn|hell|shit\w*|fuck\w*|bitch\w*|ass)\b/i
+const BLOCKED =
+  /\b(kill(s|ed|ing)?|blood(y)?|guns?|knife|knives|die|dead|sexy?|naked|drugs?|beer|wine|hate|stupid|idiot|ugly|fat|damn|hell|shit\w*|fuck\w*|bitch\w*|ass)\b/i
 
 export function cleanDetail(raw: string): string {
   const s = raw
@@ -208,12 +240,17 @@ export function validChoices(c: Partial<StarChoices>): StarChoices | null {
   if (!ids(ACCESSORIES).includes(String(c.accessory))) return null
   if (!ids(MOVES).includes(String(c.move))) return null
   if (!ids(FUN_FACTS).includes(String(c.funFact))) return null
-  if (!inRange(c.skin, SKIN_TONES.length) || !inRange(c.hairColour, HAIR_COLOURS.length)) return null
-  if (!inRange(c.outfit, OUTFIT_COLOURS.length) || !inRange(c.accent, OUTFIT_COLOURS.length)) return null
+  if (!inRange(c.skin, SKIN_TONES.length) || !inRange(c.hairColour, HAIR_COLOURS.length))
+    return null
+  if (!inRange(c.outfit, OUTFIT_COLOURS.length) || !inRange(c.accent, OUTFIT_COLOURS.length))
+    return null
   // Newer picks: missing means the default (older stars), anything else must be on the list.
-  const pick = (list: readonly Option[], v: unknown, d: string) => (v == null ? d : ids(list).includes(String(v)) ? String(v) : null)
-  const slider = (v: unknown, d: number) => (v == null ? d : inRange(v, SLIDER_MAX + 1) ? (v as number) : null)
+  const pick = (list: readonly Option[], v: unknown, d: string) =>
+    v == null ? d : ids(list).includes(String(v)) ? String(v) : null
+  const slider = (v: unknown, d: number) =>
+    v == null ? d : inRange(v, SLIDER_MAX + 1) ? (v as number) : null
   const extra = {
+    body: pick(BODIES, c.body, DEFAULT_CHOICES.body),
     eyes: pick(EYES, c.eyes, DEFAULT_CHOICES.eyes),
     mouth: pick(MOUTHS, c.mouth, DEFAULT_CHOICES.mouth),
     outfitStyle: pick(OUTFIT_STYLES, c.outfitStyle, DEFAULT_CHOICES.outfitStyle),
@@ -246,13 +283,14 @@ export const labelOf = (list: readonly Option[], id: string, lang: 'en' | 'zh') 
 
 /** A random look, for the dice button. Keeps the name, move and fun fact. */
 export function randomLook(c: StarChoices, rnd: () => number = Math.random): StarChoices {
-  const any = <T,>(list: readonly T[]) => list[Math.floor(rnd() * list.length)]
+  const any = <T>(list: readonly T[]) => list[Math.floor(rnd() * list.length)]
   const idx = (n: number) => Math.floor(rnd() * n)
   return {
     ...c,
     performerType: any(PERFORMER_TYPES).id,
     skin: idx(SKIN_TONES.length),
     hairStyle: any(HAIR_STYLES).id,
+    body: any(BODIES).id,
     hairColour: idx(HAIR_COLOURS.length),
     outfit: idx(OUTFIT_COLOURS.length),
     accent: idx(OUTFIT_COLOURS.length),

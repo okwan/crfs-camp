@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
-import { loadBodyAssets, usesCodeHair, wearModel, type BodyAssets } from './modelBody'
+import { loadKidAssets, wearKid, type KidAssets } from './kidBody'
 
 /** The figure's framing box in world units (the studio fits it to the page). */
 export const CARD_W = 2
@@ -40,10 +40,10 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   card.position.y = baseY + 0.03
 
   let character: Character | null = null
-  let assets: BodyAssets | null = null
+  let assets: KidAssets | null = null
   let disposed = false
   // The sculpted body loads in the background; until then (or if it fails) the code-built star shows.
-  loadBodyAssets()
+  loadKidAssets()
     .then((a) => {
       if (disposed) return
       assets = a
@@ -251,8 +251,8 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     setLook(look: Look) {
       const old = character
       if (assets) {
-        const c = buildCharacter(look, { bodyless: true, codeHair: usesCodeHair(look) })
-        character = wearModel(c, c.look, assets)
+        const c = buildCharacter(look, { bodyless: true })
+        character = wearKid(c, c.look, assets)
       } else character = buildCharacter(look)
       character.root.scale.setScalar(1.15)
       card.add(character.root)
