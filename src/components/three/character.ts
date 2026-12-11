@@ -342,7 +342,14 @@ function torsoRadius(y: number) {
 
 export type Character = ReturnType<typeof buildCharacter>
 
-export function buildCharacter(given: Look) {
+export type BuildOptions = {
+  /** Leave out the code-built body and face (a sculpted model is worn instead). */
+  bodyless?: boolean
+  /** With bodyless, still build the code hair (for styles the model has no hair for). */
+  codeHair?: boolean
+}
+
+export function buildCharacter(given: Look, opts: BuildOptions = {}) {
   const look = { ...DEFAULT_CHOICES, ...given }
   const kit = makeKit()
   const skin = SKIN_TONES[look.skin] ?? SKIN_TONES[0]
@@ -438,6 +445,25 @@ export function buildCharacter(given: Look) {
   skull.position.y = 0.2
   skull.scale.setScalar(HEAD_SCALE)
   j.head.add(skull)
+
+  /** Everything in the rig right now, so a section's new meshes can be taken out again. */
+  const snapshot = () => {
+    const seen = new Set<THREE.Object3D>()
+    root.traverse((o) => seen.add(o))
+    return seen
+  }
+  const dropSince = (before: Set<THREE.Object3D>) => {
+    const added: THREE.Object3D[] = []
+    root.traverse((o) => {
+      if (!before.has(o) && (o as THREE.Mesh).isMesh) added.push(o)
+    })
+    for (const o of added) {
+      o.removeFromParent()
+      const m = o as THREE.Mesh
+      m.geometry.dispose()
+    }
+  }
+  const beforeBody = snapshot()
 
   // ---------- legs ----------
   const legMat = style === 'dress' ? skinMat : pantsMat
@@ -960,6 +986,13 @@ export function buildCharacter(given: Look) {
   mouth.scale.setScalar(1.2)
   onFace(face, mouth, -0.34, 0, 0.012)
 
+  if (opts.bodyless) {
+    dropSince(beforeBody)
+    eyes.length = 0
+    skirt = null
+  }
+  const beforeHair = snapshot()
+
   // ---------- hair ----------
   const cap = part(
     kit,
@@ -1111,6 +1144,12 @@ export function buildCharacter(given: Look) {
       break
     default:
       fringe()
+  }
+
+  if (opts.bodyless && !opts.codeHair) {
+    dropSince(beforeHair)
+    sways.length = 0
+    tail = null
   }
 
   // ---------- accessories ----------
@@ -1353,6 +1392,14 @@ export function buildCharacter(given: Look) {
     root,
     joints: j,
     look,
+    /** The head's centre and scale, where hats and glasses sit. */
+    skull,
+    neck,
+    /** Height of the centre joint when standing; a worn model moves it. */
+    centerY: CENTER_Y,
+    /** Called after each pose update; a worn model copies the pose to its skeleton here. */
+    sync: null as null | (() => void),
+    bodyless: !!opts.bodyless,
     /** Things that move on their own. */
     parts: {
       eyes,
