@@ -14,4 +14,15 @@ test.describe('Friendly pages', () => {
     const manifest = await (await request.get('http://localhost:3000/manifest.webmanifest')).json()
     expect(manifest.short_name).toBe('CRFS Camps')
   })
+
+  test('pages have their own titles and a link preview image', async ({ page, request }) => {
+    await page.goto('http://localhost:3000/en/sign-in')
+    await expect(page).toHaveTitle(/^Sign in/)
+    await page.goto('http://localhost:3000/zh/sign-in')
+    await expect(page).toHaveTitle(/^登录/)
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content')
+    expect(og).toContain('opengraph-image')
+    const res = await request.get(new URL(og!).pathname.replace(/^/, 'http://localhost:3000'))
+    expect(res.headers()['content-type']).toContain('image/png')
+  })
 })

@@ -11,6 +11,13 @@ import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import config from '@/payload.config'
 import { formatRange } from '@/signup/dates'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'attendance', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 

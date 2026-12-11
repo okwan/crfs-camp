@@ -17,6 +17,13 @@ import config from '@/payload.config'
 import { formatDate, formatRange } from '@/signup/dates'
 import { getPublishedSeason, signupWindow } from '@/signup/server'
 import { StarCard } from '@/star/StarCard'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'account', { private: true })
+}
+
 
 export const dynamic = 'force-dynamic'
 

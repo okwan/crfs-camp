@@ -13,6 +13,13 @@ import { formatDate, formatRange } from '@/signup/dates'
 import { campsWithSpots, getPublishedSeason, signupWindow } from '@/signup/server'
 
 import { SignupForm, type CamperOption, type CampOption } from './SignupForm'
+import { pageMeta } from '@/i18n/titles'
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params
+  return pageMeta(locale, 'signUp')
+}
+
 
 export const dynamic = 'force-dynamic'
 
