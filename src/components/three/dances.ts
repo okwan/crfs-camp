@@ -11,21 +11,27 @@ import type { JointName } from './character'
  */
 
 type V3 = [number, number, number]
-export type Pose = Partial<Record<JointName, V3>> & { lift?: number; drop?: number; side?: number; slide?: number; turn?: number }
+export type Pose = Partial<Record<JointName, V3>> & {
+  lift?: number
+  drop?: number
+  side?: number
+  slide?: number
+  turn?: number
+}
 
 export const REST: Record<JointName, V3> = {
   center: [0, 0, 0],
   hips: [0, 0, 0],
   spine: [0, 0, 0],
   head: [0, 0, 0],
-  lSh: [0, 0, 0.08],
-  rSh: [0, 0, -0.08],
+  lSh: [0, 0, 0.13],
+  rSh: [0, 0, -0.13],
   lEl: [-0.2, 0, 0],
   rEl: [-0.2, 0, 0],
   lHand: [0, 0, 0],
   rHand: [0, 0, 0],
-  lHip: [0, 0, 0],
-  rHip: [0, 0, 0],
+  lHip: [0, 0, 0.045],
+  rHip: [0, 0, -0.045],
   lKn: [0, 0, 0],
   rKn: [0, 0, 0],
 }
@@ -41,7 +47,11 @@ function hold(p: number, a: number, b: number, edge = 0.12) {
   return k * k * (3 - 2 * k)
 }
 const ease = (p: number) => p * p * (3 - 2 * p)
-const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
+const mix = (a: V3, b: V3, k: number): V3 => [
+  a[0] + (b[0] - a[0]) * k,
+  a[1] + (b[1] - a[1]) * k,
+  a[2] + (b[2] - a[2]) * k,
+]
 
 /** Hand up by the mouth, holding the mic. */
 const MIC_ARM: Pose = { rSh: [-1.15, 0, 0.45], rEl: [-1.9, 0, 0], rHand: [0.3, 0, 0] }
@@ -79,7 +89,12 @@ export function idle(t: number, type: string, hasMic: boolean): Pose {
   return pose
 }
 
-type Dance = { length: number; pose: (p: number, t: number, hasMic: boolean) => Pose; heartAt?: number; wink?: [number, number] }
+type Dance = {
+  length: number
+  pose: (p: number, t: number, hasMic: boolean) => Pose
+  heartAt?: number
+  wink?: [number, number]
+}
 
 export const DANCES: Record<string, Dance> = {
   // Two turns with arms out, then a V.
@@ -131,7 +146,12 @@ export const DANCES: Record<string, Dance> = {
       const vib = S(t * 34) * 0.025 * k
       const reach: Pose = hasMic
         ? { ...MIC_ARM, lSh: mix(REST.lSh, [0, 0, 2.6], k), lEl: [0, 0, 0] }
-        : { rSh: mix(REST.rSh, [0, 0, -2.7], k), rEl: [0, 0, 0], lSh: mix(REST.lSh, [-1.0, 0, -0.35], k), lEl: mix(REST.lEl, [-1.7, 0, 0], k) }
+        : {
+            rSh: mix(REST.rSh, [0, 0, -2.7], k),
+            rEl: [0, 0, 0],
+            lSh: mix(REST.lSh, [-1.0, 0, -0.35], k),
+            lEl: mix(REST.lEl, [-1.7, 0, 0], k),
+          }
       return {
         ...reach,
         lift: 0.1 * k,
