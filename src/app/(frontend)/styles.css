@@ -3883,21 +3883,61 @@ html[data-intro='skip'] .intro-screen {
 }
 
 .studio-stage.is-loading .studio-figure::after {
-  content: '';
+  /* a twinkling gold star while the 3D star gets ready */
+  content: '★';
   position: absolute;
-  inset: 4% 22% 0;
-  background:
-    radial-gradient(circle at 50% 13%, rgb(255 255 255 / 0.16) 0 11%, transparent 11.5%),
-    radial-gradient(ellipse 30% 26% at 50% 40%, rgb(255 255 255 / 0.13) 0 99%, transparent 100%),
-    linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.11)) 41% 72% / 7% 30% no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.11)) 59% 72% / 7% 30% no-repeat,
-    radial-gradient(ellipse 48% 7% at 50% 94%, rgb(255 255 255 / 0.12) 0 99%, transparent 100%);
-  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  top: 38%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: clamp(3rem, 9vw, 4.5rem);
+  line-height: 1;
+  color: var(--sun);
+  text-shadow:
+    0 0 18px rgb(254 201 107 / 0.75),
+    0 0 42px rgb(254 201 107 / 0.35);
+  animation: star-wait 1.6s ease-in-out infinite;
 }
 
-@keyframes skeleton-pulse {
+.studio-stage.is-loading .studio-figure::before {
+  /* little sparkles circling it */
+  content: '✦  ✧  ✦';
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 9rem;
+  height: 9rem;
+  display: grid;
+  place-items: start center;
+  font-size: 1rem;
+  letter-spacing: 0.6rem;
+  color: #fff6da;
+  opacity: 0.8;
+  animation: star-orbit 2.4s linear infinite;
+}
+
+@keyframes star-wait {
+  0%,
+  100% {
+    scale: 0.85;
+    rotate: -8deg;
+  }
   50% {
-    opacity: 0.45;
+    scale: 1.08;
+    rotate: 8deg;
+  }
+}
+
+@keyframes star-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-stage.is-loading .studio-figure::after,
+  .studio-stage.is-loading .studio-figure::before {
+    animation: none;
   }
 }
 
