@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { savedSnapshot } from './shotCache'
 import { BACKDROPS, StarPortrait, type Crop, type Look } from './StarPortrait'
 
 /** The picture-making module, loaded once on first use (it carries three.js). */
@@ -54,12 +55,13 @@ export function KidThumb({
     if (!seen) return
     const stop = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
-    shots()
-      .then(async ({ savedSnapshot, snapshot }) => {
+    savedSnapshot(look, crop, px)
+      .then(async (hit) => {
         // A picture made before shows straight away.
-        const hit = await savedSnapshot(look, crop, px)
         if (stop.signal.aborted) return
         if (hit) return setUrl(hit)
+        const { snapshot } = await shots()
+        if (stop.signal.aborted) return
         // Otherwise wait for picks to settle (sliders send many changes), then make it.
         timer = setTimeout(() => {
           snapshot(look, crop, px, stop.signal)
