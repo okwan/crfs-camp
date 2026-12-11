@@ -1,0 +1,78 @@
+// CRFS look for the CMS: brand teal for actions, the site's font, and the logo on the sign-in page.
+
+:root {
+  --crfs-teal: #1d6b86;
+  --crfs-stage: #0f3946;
+  --crfs-sun: #fec96b;
+}
+
+.crfs-admin-logo {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+
+  img {
+    width: min(320px, 80vw);
+    height: auto;
+  }
+
+  p {
+    margin: 0;
+    font-weight: 600;
+    color: var(--theme-elevation-600);
+    letter-spacing: 0.04em;
+  }
+}
+
+.crfs-logo-dark {
+  display: none;
+}
+
+html[data-theme='dark'] {
+  .crfs-logo-light {
+    display: none;
+  }
+
+  .crfs-logo-dark {
+    display: block;
+  }
+}
+
+.btn--style-primary:not(:disabled) {
+  background-color: var(--crfs-teal);
+  color: #fff;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--crfs-stage);
+  }
+}
+
+.crfs-welcome {
+  margin-bottom: calc(var(--base) * 1.5);
+  padding: calc(var(--base) * 1) calc(var(--base) * 1.25);
+  border-radius: 12px;
+  border-left: 6px solid var(--crfs-sun);
+  background: var(--theme-elevation-50);
+
+  h2 {
+    margin: 0 0 calc(var(--base) * 0.5);
+  }
+
+  ul {
+    margin: 0 0 calc(var(--base) * 0.5);
+    padding-left: 1.1rem;
+  }
+
+  li + li {
+    margin-top: 0.25rem;
+  }
+
+  strong {
+    font-size: 1.15em;
+  }
+}
+
+.crfs-welcome-links {
+  margin: 0;
+}

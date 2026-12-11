@@ -37,6 +37,8 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    // No Gravatar: it would send organizers' email hashes to a third party.
+    avatar: 'default',
     user: Users.slug,
     autoLogin: devAutoLogin,
     importMap: {
@@ -44,6 +46,10 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · CRFS Camp',
+    },
+    components: {
+      graphics: { Logo: '/components/admin/Logo', Icon: '/components/admin/Icon' },
+      beforeDashboard: ['/components/admin/Welcome'],
     },
   },
   collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Performers, Videos, Stars, Votes, Contests, Media, Users],
