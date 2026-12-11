@@ -3745,8 +3745,49 @@ html[data-intro='skip'] .intro-screen {
   animation: none;
 }
 
-.studio-stage.is-3d .studio-floor {
+.studio-stage.is-3d .studio-floor,
+.studio-stage.is-loading .studio-floor {
   display: none;
+}
+
+/* A clean studio behind the 3D star: no cone, no warm glow. */
+.studio-stage.is-3d,
+.studio-stage.is-loading {
+  background: linear-gradient(180deg, #164b5c, #0b2f3a 70%, #08222b);
+}
+
+.studio-stage.is-3d::before,
+.studio-stage.is-loading::before {
+  display: none;
+}
+
+/* Skeleton while the 3D star loads: a soft figure on a stand, gently pulsing. */
+.studio-stage.is-loading .studio-preview {
+  opacity: 0;
+  animation: none;
+}
+
+.studio-stage.is-loading .studio-figure {
+  position: relative;
+}
+
+.studio-stage.is-loading .studio-figure::after {
+  content: '';
+  position: absolute;
+  inset: 4% 22% 0;
+  background:
+    radial-gradient(circle at 50% 13%, rgb(255 255 255 / 0.16) 0 11%, transparent 11.5%),
+    radial-gradient(ellipse 30% 26% at 50% 40%, rgb(255 255 255 / 0.13) 0 99%, transparent 100%),
+    linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.11)) 41% 72% / 7% 30% no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.11)) 59% 72% / 7% 30% no-repeat,
+    radial-gradient(ellipse 48% 7% at 50% 94%, rgb(255 255 255 / 0.12) 0 99%, transparent 100%);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .studio-spin-hint {
@@ -3778,4 +3819,136 @@ html[data-intro='skip'] .intro-screen {
   .tilt-inner {
     transform: none !important;
   }
+}
+
+/* ---------- Loading skeletons ---------- */
+
+.sk {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.08) 25%, rgb(255 255 255 / 0.18) 50%, rgb(255 255 255 / 0.08) 75%);
+  background-size: 300% 100%;
+  animation: sk-shimmer 1.6s ease-in-out infinite;
+}
+
+.sk-pill {
+  width: 5.5rem;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.sk-sun {
+  background-color: rgb(254 201 107 / 0.35);
+}
+
+.sk-title {
+  width: min(28rem, 80%);
+  height: 3rem;
+  margin-bottom: 1.25rem;
+}
+
+.sk-line {
+  width: min(34rem, 92%);
+  height: 1.1rem;
+  margin-bottom: 0.7rem;
+}
+
+.sk-short {
+  width: min(20rem, 60%);
+}
+
+.sk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.25rem;
+  padding-block: 2.5rem 4rem;
+}
+
+.sk-card {
+  height: 11rem;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #eef3f5 25%, #f7fafb 50%, #eef3f5 75%);
+  background-size: 300% 100%;
+}
+
+@keyframes sk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}
+
+/* ---------- Error and not-found pages ---------- */
+
+.oops {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  color: #f3f8f9;
+  background:
+    radial-gradient(ellipse 50% 60% at 50% 0%, rgb(254 201 107 / 0.22), transparent 70%),
+    linear-gradient(var(--stage-deep), var(--stage) 70%);
+}
+
+.oops-card {
+  max-width: 34rem;
+  text-align: center;
+}
+
+.oops .oops-kicker {
+  margin: 0 0 0.5rem;
+  color: var(--sun);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.oops h1 {
+  margin: 0 0 1rem;
+  font-size: var(--step-3);
+  line-height: 1.05;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.oops p {
+  color: #cfe3e9;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.oops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.oops-actions .cta {
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.oops-home {
+  color: #fff;
+  font-weight: 600;
+}
+
+.oops-logo {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 auto 2.5rem;
 }

@@ -263,7 +263,8 @@ export default function StageScene({
         onReadyRef.current?.(true)
       }
       // Calmer backdrop so the figure stands out.
-      beams.children.forEach((b) => ((b as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms.uStrength.value = 0.08))
+      // A clean studio: no beams behind the star.
+      beams.visible = false
     }
 
     // Confetti, reused for every burst.
@@ -344,7 +345,7 @@ export default function StageScene({
     }
     const onMove = (e: PointerEvent) => {
       if (dragX == null || !standee) return
-      standee.dragBy((e.clientX - dragX) * 0.012, clock.elapsedTime)
+      standee.dragBy((e.clientX - dragX) * 0.012, timer.getElapsed())
       dragX = e.clientX
       if (!running && still) renderer.render(scene, camera)
     }
@@ -376,12 +377,23 @@ export default function StageScene({
     io.observe(el)
 
     const cleanups: (() => void)[] = []
-    const clock = new THREE.Clock()
+    const timer = new THREE.Timer()
+    // Phones and the home page's backdrop draw at 30 fps; the studio star gets the full rate.
+    const minFrame = variant === 'hero' || small ? 1000 / 30 : 0
+    let lastDraw = 0
     let raf = 0
     let running = false
     const frame = () => {
-      const dt = Math.min(clock.getDelta(), 0.05)
-      const t = clock.elapsedTime
+      const now = performance.now()
+      if (now - lastDraw < minFrame - 2) {
+        if (visible && !document.hidden && !still) raf = requestAnimationFrame(frame)
+        else running = false
+        return
+      }
+      lastDraw = now
+      timer.update(now)
+      const dt = Math.min(timer.getDelta(), 0.05)
+      const t = timer.getElapsed()
       const sway = standee ? 0.35 : 1
       camera.position.x += (pointer.x * 1.2 * sway - camera.position.x) * 0.04
       camera.position.y += (pointer.y * 0.8 * sway - camera.position.y) * 0.04
@@ -435,7 +447,7 @@ export default function StageScene({
     const start = () => {
       if (running) return
       running = true
-      clock.getDelta()
+      timer.update(performance.now())
       raf = requestAnimationFrame(frame)
     }
     const onVisibility = () => {
@@ -444,7 +456,7 @@ export default function StageScene({
     document.addEventListener('visibilitychange', onVisibility)
 
     if (still) {
-      clock.getDelta()
+      timer.update(performance.now())
       renderer.render(scene, camera)
       // Re-draw the still frame when the picture arrives or the figure is dragged.
       const redraw = setInterval(() => {
