@@ -1,6 +1,13 @@
 import * as THREE from 'three'
 
-import { DEFAULT_CHOICES, HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES, SLIDER_MAX, type StarChoices } from '@/star/options'
+import {
+  DEFAULT_CHOICES,
+  HAIR_COLOURS,
+  OUTFIT_COLOURS,
+  SKIN_TONES,
+  SLIDER_MAX,
+  type StarChoices,
+} from '@/star/options'
 import { BACKDROPS } from '@/star/StarPortrait'
 
 /**
@@ -13,20 +20,35 @@ import { BACKDROPS } from '@/star/StarPortrait'
 
 export type Look = Partial<StarChoices>
 
-export const JOINTS = ['center', 'hips', 'spine', 'head', 'lSh', 'rSh', 'lEl', 'rEl', 'lHand', 'rHand', 'lHip', 'rHip', 'lKn', 'rKn'] as const
+export const JOINTS = [
+  'center',
+  'hips',
+  'spine',
+  'head',
+  'lSh',
+  'rSh',
+  'lEl',
+  'rEl',
+  'lHand',
+  'rHand',
+  'lHip',
+  'rHip',
+  'lKn',
+  'rKn',
+] as const
 export type JointName = (typeof JOINTS)[number]
 
 const INK = '#1b2430'
-const PANTS = '#26323e'
+const PANTS = '#2f4566'
 const HEAD_R = 0.52
 /** Height of the body's centre (where cartwheels pivot) above the feet. */
 export const CENTER_Y = 1.38
 /** Body shape: a child's real proportions, about five and a half heads tall. */
-const HEAD_SCALE = 0.44
-const TORSO_SCALE: [number, number, number] = [0.64, 1, 0.62]
-const ARM: [number, number, number] = [0.66, 1.32, 0.66]
-const THIGH: [number, number, number] = [0.72, 1.55, 0.72]
-const SHIN: [number, number, number] = [0.7, 1.75, 0.7]
+const HEAD_SCALE = 0.475
+const TORSO_SCALE: [number, number, number] = [0.74, 1, 0.66]
+const ARM: [number, number, number] = [0.86, 1.32, 0.86]
+const THIGH: [number, number, number] = [0.98, 1.55, 0.94]
+const SHIN: [number, number, number] = [0.94, 1.75, 0.92]
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 const slider = (n: number | undefined, d: number) => clamp01((n ?? d) / SLIDER_MAX)
@@ -59,14 +81,20 @@ function fabric(base: string, accent: string, pattern: string) {
   if (pattern === 'stripes') for (let y = 8; y < 128; y += 32) g.fillRect(0, y, 128, 12)
   if (pattern === 'dots' || pattern === 'sequin') {
     const r = pattern === 'sequin' ? 7 : 9
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      g.beginPath()
-      g.arc(16 + x * 32 + (y % 2) * 16, 16 + y * 32, r, 0, Math.PI * 2)
-      g.fill()
-    }
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) {
+        g.beginPath()
+        g.arc(16 + x * 32 + (y % 2) * 16, 16 + y * 32, r, 0, Math.PI * 2)
+        g.fill()
+      }
   }
   if (pattern === 'stars')
-    for (const [x, y] of [[32, 32], [96, 96], [96, 32], [32, 96]] as const) {
+    for (const [x, y] of [
+      [32, 32],
+      [96, 96],
+      [96, 32],
+      [32, 96],
+    ] as const) {
       g.beginPath()
       for (let i = 0; i < 10; i++) {
         const r = i % 2 === 0 ? 16 : 7
@@ -155,7 +183,8 @@ function makeKit() {
   // reflections and rim lights do most of the work.
   type P = THREE.MeshStandardMaterialParameters
   /** Soft, slightly glossy surfaces, like an animated film. */
-  const mat = (colour: string, extra: P = {}) => keep(new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55, ...extra }))
+  const mat = (colour: string, extra: P = {}) =>
+    keep(new THREE.MeshStandardMaterial({ color: colour, roughness: 0.55, ...extra }))
   const skinMat = (colour: string) =>
     keep(
       new THREE.MeshStandardMaterial({
@@ -167,10 +196,25 @@ function makeKit() {
   const clothMat = (colour: string, map: THREE.Texture | null = null) =>
     keep(new THREE.MeshStandardMaterial({ color: map ? '#ffffff' : colour, map, roughness: 0.78 }))
   const hairMat = (colour: string) =>
-    keep(new THREE.MeshStandardMaterial({ color: colour, roughness: 0.38, metalness: 0.05, side: THREE.DoubleSide }))
+    keep(
+      new THREE.MeshStandardMaterial({
+        color: colour,
+        roughness: 0.38,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      }),
+    )
   /** Only the eyes get the extra-glossy (and costlier) coat. */
   const glossy = (colour: string, extra: THREE.MeshPhysicalMaterialParameters = {}) =>
-    keep(new THREE.MeshPhysicalMaterial({ color: colour, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, ...extra }))
+    keep(
+      new THREE.MeshPhysicalMaterial({
+        color: colour,
+        roughness: 0.25,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        ...extra,
+      }),
+    )
   const tex = <T extends THREE.Texture>(t: T) => {
     textures.push(t)
     return t
@@ -258,7 +302,11 @@ function pointAlong(o: THREE.Object3D, dir: THREE.Vector3) {
 
 /** A spot on a sphere: lat up from the middle, lon towards the star's left (+x). */
 function onSphere(r: number, lat: number, lon: number) {
-  return new THREE.Vector3(Math.sin(lon) * Math.cos(lat) * r, Math.sin(lat) * r, Math.cos(lon) * Math.cos(lat) * r)
+  return new THREE.Vector3(
+    Math.sin(lon) * Math.cos(lat) * r,
+    Math.sin(lat) * r,
+    Math.cos(lon) * Math.cos(lat) * r,
+  )
 }
 
 /** Places something flat on the face, facing out. */
@@ -275,11 +323,11 @@ function onFace(parent: THREE.Object3D, obj: THREE.Object3D, lat: number, lon: n
 const TORSO: [number, number][] = [
   [0, -0.08],
   [0.27, -0.08],
-  [0.31, -0.04],
-  [0.32, 0.07],
-  [0.33, 0.2],
-  [0.31, 0.4],
-  [0.26, 0.55],
+  [0.3, -0.04],
+  [0.3, 0.07],
+  [0.34, 0.24],
+  [0.355, 0.4],
+  [0.29, 0.55],
   [0.15, 0.63],
   [0, 0.66],
 ]
@@ -299,8 +347,15 @@ export function buildCharacter(given: Look) {
   const kit = makeKit()
   const skin = SKIN_TONES[look.skin] ?? SKIN_TONES[0]
   const hairC = HAIR_COLOURS[look.hairColour] ?? HAIR_COLOURS[0]
-  const outfitC = OUTFIT_COLOURS[look.outfit] ?? OUTFIT_COLOURS[0]
-  const accentC = OUTFIT_COLOURS[look.accent] ?? OUTFIT_COLOURS[4]
+  /** Bolder, game-like colour: a touch more saturation, a touch less lightness. */
+  const punch = (c: string) => {
+    const col = new THREE.Color(c)
+    const hsl = { h: 0, s: 0, l: 0 }
+    col.getHSL(hsl)
+    return col.setHSL(hsl.h, Math.min(1, hsl.s * 1.18), hsl.l * 0.94).getStyle()
+  }
+  const outfitC = punch(OUTFIT_COLOURS[look.outfit] ?? OUTFIT_COLOURS[0])
+  const accentC = punch(OUTFIT_COLOURS[look.accent] ?? OUTFIT_COLOURS[4])
   const style = look.outfitStyle
   const eyeScale = 0.8 + slider(look.eyeSize, 2) * 0.5
   const blush = slider(look.blush, 2)
@@ -308,7 +363,11 @@ export function buildCharacter(given: Look) {
   const stageKey = look.stage === 'auto' ? look.performerType : look.stage
   const [bgTop, bgBottom] = BACKDROPS[stageKey] ?? BACKDROPS.dancer
   const effect =
-    look.effect === 'auto' ? ({ dancer: 'sparkle', singer: 'notes', actor: 'lights' } as Record<string, string>)[look.performerType] ?? 'sparkle' : look.effect
+    look.effect === 'auto'
+      ? (({ dancer: 'sparkle', singer: 'notes', actor: 'lights' } as Record<string, string>)[
+          look.performerType
+        ] ?? 'sparkle')
+      : look.effect
 
   const skinMat = kit.skinMat(skin)
   const hairMat = kit.hairMat(hairC)
@@ -321,10 +380,22 @@ export function buildCharacter(given: Look) {
   if (cloth) cloth.repeat.set(4, 2)
   const outfitMat =
     style === 'sequin'
-      ? new THREE.MeshStandardMaterial({ map: cloth, metalness: 0.55, roughness: 0.28, emissive: new THREE.Color(accentC), emissiveIntensity: 0.15 })
+      ? new THREE.MeshStandardMaterial({
+          map: cloth,
+          metalness: 0.55,
+          roughness: 0.28,
+          emissive: new THREE.Color(accentC),
+          emissiveIntensity: 0.15,
+        })
       : kit.clothMat(outfitC, cloth)
   const plainOutfit = kit.clothMat(outfitC)
-  const gold = new THREE.MeshStandardMaterial({ color: 0xfec96b, metalness: 0.75, roughness: 0.25, emissive: 0x5a3a00, emissiveIntensity: 0.35 })
+  const gold = new THREE.MeshStandardMaterial({
+    color: 0xfec96b,
+    metalness: 0.75,
+    roughness: 0.25,
+    emissive: 0x5a3a00,
+    emissiveIntensity: 0.35,
+  })
 
   // ---------- skeleton ----------
   const root = new THREE.Group()
@@ -340,12 +411,12 @@ export function buildCharacter(given: Look) {
   joint('center', root, 0, CENTER_Y)
   joint('hips', j.center, 0, -0.38)
   joint('spine', j.hips, 0, 0)
-  joint('lHip', j.hips, 0.095, -0.02)
-  joint('rHip', j.hips, -0.095, -0.02)
+  joint('lHip', j.hips, 0.105, -0.02)
+  joint('rHip', j.hips, -0.105, -0.02)
   joint('lKn', j.lHip, 0, -0.3 * THIGH[1])
   joint('rKn', j.rHip, 0, -0.3 * THIGH[1])
-  joint('lSh', j.spine, 0.19, 0.5)
-  joint('rSh', j.spine, -0.19, 0.5)
+  joint('lSh', j.spine, 0.225, 0.5)
+  joint('rSh', j.spine, -0.225, 0.5)
   joint('lEl', j.lSh, 0, -0.27 * ARM[1])
   joint('rEl', j.rSh, 0, -0.27 * ARM[1])
   joint('lHand', j.lEl, 0, -0.25 * ARM[1])
@@ -358,7 +429,7 @@ export function buildCharacter(given: Look) {
     return g
   }
   const torsoShape = shaped(j.spine, TORSO_SCALE)
-  const hipShape = shaped(j.hips, [0.66, 0.85, 0.66])
+  const hipShape = shaped(j.hips, [0.76, 0.85, 0.7])
   const neck = new THREE.Group()
   neck.position.y = 0.6
   j.spine.add(neck)
@@ -381,7 +452,7 @@ export function buildCharacter(given: Look) {
     // Sneaker: a rounded body, a thick sole, a toe cap and laces.
     const shoe = new THREE.Group()
     shoe.position.set(0, -0.255 * SHIN[1] + 0.02, 0.04)
-    shoe.scale.setScalar(0.78)
+    shoe.scale.setScalar(1.06)
     knee.add(shoe)
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.13, 8, 16), shoeMat)
     upper.rotation.x = Math.PI / 2
@@ -399,7 +470,11 @@ export function buildCharacter(given: Look) {
       shoe.add(lace)
     }
   }
-  const pelvis = part(kit, new THREE.SphereGeometry(0.29, 32, 20), style === 'dress' ? outfitMat : pantsMat)
+  const pelvis = part(
+    kit,
+    new THREE.SphereGeometry(0.29, 32, 20),
+    style === 'dress' ? outfitMat : pantsMat,
+  )
   pelvis.scale.set(1.05, 0.55, 0.85)
   pelvis.position.y = 0.03
   hipShape.add(pelvis)
@@ -434,7 +509,9 @@ export function buildCharacter(given: Look) {
     }
     return 1
   }
-  const frontDecal = (draw: (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number]) => void) => {
+  const frontDecal = (
+    draw: (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number]) => void,
+  ) => {
     const [c, g] = canvas(512, 512)
     const P = (x: number, y: number): [number, number] => {
       const r = Math.max(0.05, torsoRadius(y))
@@ -458,24 +535,60 @@ export function buildCharacter(given: Look) {
     torsoShape.add(m)
     return m
   }
-  const poly = (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number], pts: [number, number][], fill: string) => {
+  const poly = (
+    g: CanvasRenderingContext2D,
+    P: (x: number, y: number) => [number, number],
+    pts: [number, number][],
+    fill: string,
+  ) => {
     g.beginPath()
     pts.forEach(([x, y], i) => (i ? g.lineTo(...P(x, y)) : g.moveTo(...P(x, y))))
     g.closePath()
     g.fillStyle = fill
     g.fill()
   }
-  const dot = (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number], x: number, y: number, r: number, fill: string) => {
+  const dot = (
+    g: CanvasRenderingContext2D,
+    P: (x: number, y: number) => [number, number],
+    x: number,
+    y: number,
+    r: number,
+    fill: string,
+  ) => {
     const [cx, cy] = P(x, y)
     g.beginPath()
     g.arc(cx, cy, r, 0, Math.PI * 2)
     g.fillStyle = fill
     g.fill()
   }
-  const shirtFront = (g: CanvasRenderingContext2D, P: (x: number, y: number) => [number, number], lapel: string, deep: number) => {
-    poly(g, P, [[-0.12, 0.63], [0.12, 0.63], [0, deep]], '#f7f7f2')
+  const shirtFront = (
+    g: CanvasRenderingContext2D,
+    P: (x: number, y: number) => [number, number],
+    lapel: string,
+    deep: number,
+  ) => {
+    poly(
+      g,
+      P,
+      [
+        [-0.12, 0.63],
+        [0.12, 0.63],
+        [0, deep],
+      ],
+      '#f7f7f2',
+    )
     for (const s of [-1, 1])
-      poly(g, P, [[s * 0.12, 0.63], [s * 0.21, 0.5], [s * 0.05, deep + 0.06], [0, deep]], lapel)
+      poly(
+        g,
+        P,
+        [
+          [s * 0.12, 0.63],
+          [s * 0.21, 0.5],
+          [s * 0.05, deep + 0.06],
+          [0, deep],
+        ],
+        lapel,
+      )
   }
 
   let skirt: THREE.Object3D | null = null
@@ -513,7 +626,17 @@ export function buildCharacter(given: Look) {
       hood.rotation.x = -0.9
       torsoShape.add(hood)
       frontDecal((g, P) => {
-        poly(g, P, [[-0.15, 0.22], [0.15, 0.22], [0.2, 0.02], [-0.2, 0.02]], accentC)
+        poly(
+          g,
+          P,
+          [
+            [-0.15, 0.22],
+            [0.15, 0.22],
+            [0.2, 0.02],
+            [-0.2, 0.02],
+          ],
+          accentC,
+        )
         g.strokeStyle = 'rgba(0,0,0,0.25)'
         g.lineWidth = 4
         g.stroke()
@@ -532,7 +655,11 @@ export function buildCharacter(given: Look) {
     }
     case 'dress': {
       const geo = new THREE.CylinderGeometry(0.31, 0.62, 0.46, 32, 1, true)
-      skirt = part(kit, geo, kit.toon(cloth ? '#ffffff' : outfitC, { map: cloth, side: THREE.DoubleSide }))
+      skirt = part(
+        kit,
+        geo,
+        kit.toon(cloth ? '#ffffff' : outfitC, { map: cloth, side: THREE.DoubleSide }),
+      )
       skirt.position.y = -0.1
       hipShape.add(skirt)
       const trim = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 8, 40), accentMat)
@@ -589,13 +716,16 @@ export function buildCharacter(given: Look) {
     el.add(new THREE.Mesh(new THREE.SphereGeometry(0.071 * ARM[0], 14, 10), lowerMat))
     foreArm.add(new THREE.Mesh(limb(0.07, 0.058, 0.2), lowerMat))
     if (longSleeves) {
-      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.02, 8, 20), style === 'tux' ? whiteMat : accentMat)
+      const cuff = new THREE.Mesh(
+        new THREE.TorusGeometry(0.064, 0.02, 8, 20),
+        style === 'tux' ? whiteMat : accentMat,
+      )
       cuff.rotation.x = Math.PI / 2
       cuff.position.y = -0.2
       foreArm.add(cuff)
     }
     // A soft mitten hand with a thumb.
-    const handJ = shaped(j[`${side}Hand`], [0.68, 0.68, 0.68])
+    const handJ = shaped(j[`${side}Hand`], [0.9, 0.9, 0.9])
     const palm = new THREE.Mesh(new THREE.SphereGeometry(0.08, 18, 14), skinMat)
     palm.scale.set(0.9, 1.08, 0.72)
     palm.position.y = -0.02
@@ -604,6 +734,14 @@ export function buildCharacter(given: Look) {
     thumb.position.set(side === 'l' ? -0.055 : 0.055, 0.0, 0.035)
     thumb.rotation.z = side === 'l' ? -0.6 : 0.6
     handJ.add(thumb)
+    // Four chunky fingers, slightly curled, so the hands read clearly from a distance.
+    for (let f = 0; f < 4; f++) {
+      const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.045, 4, 8), skinMat)
+      finger.position.set((f - 1.5) * 0.032, -0.1, 0.006)
+      finger.rotation.x = 0.28
+      finger.scale.z = 0.9
+      handJ.add(finger)
+    }
   }
 
   // ---------- head ----------
@@ -622,7 +760,7 @@ export function buildCharacter(given: Look) {
       const nx = v.x / HEAD_R
       // Chin: lower front comes down and forward a touch.
       const chin = Math.max(0, -ny) * Math.max(0, nz)
-      v.y -= chin * 0.07
+      v.y -= chin * 0.12
       v.z += chin * 0.02
       // Cheeks: lower sides puff out.
       const cheek = Math.max(0, -ny + 0.2) * Math.max(0, nz) * Math.abs(nx)
@@ -634,7 +772,7 @@ export function buildCharacter(given: Look) {
     headGeo.computeVertexNormals()
   }
   const headMesh = new THREE.Mesh(headGeo, skinMat)
-  headMesh.scale.set(0.98, 1.06, 1.0)
+  headMesh.scale.set(0.94, 1.12, 0.98)
   skull.add(headMesh)
   for (const s of [1, -1]) {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), skinMat)
@@ -648,17 +786,26 @@ export function buildCharacter(given: Look) {
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12), skinMat)
   nose.scale.set(1.25, 0.85, 0.7)
   onFace(face, nose, -0.16, 0, -0.012)
+  const bridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.08, 4, 8), skinMat)
+  bridge.scale.set(1, 1, 0.6)
+  onFace(face, bridge, -0.06, 0, -0.016)
 
   const masked = look.accessory === 'mask'
   const eyeOut = masked ? 0.03 : -0.012
-  const eyeR = 0.074 * eyeScale
-  const eyeLat = -0.03
-  const eyeLon = 0.3
+  const eyeR = 0.092 * eyeScale
+  const eyeLat = 0.0
+  const eyeLon = 0.33
   const funHair = look.hairColour >= 4
   const irisC = funHair ? hairC : ['#6b4226', '#4a7a3e', '#3a6ea5', '#6b4226'][look.skin % 4]
   const irisTex = kit.tex(irisTexture(irisC, look.eyes))
   const sclera = kit.glossy('#fbfbfb', { roughness: 0.18 })
-  const irisMat = kit.mat('#ffffff', { map: irisTex, roughness: 0.7, emissive: new THREE.Color('#ffffff'), emissiveMap: irisTex, emissiveIntensity: 0.22 })
+  const irisMat = kit.mat('#ffffff', {
+    map: irisTex,
+    roughness: 0.7,
+    emissive: new THREE.Color('#ffffff'),
+    emissiveMap: irisTex,
+    emissiveIntensity: 0.22,
+  })
   const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff })
   const lashMat = kit.mat('#1a1210', { roughness: 0.5 })
 
@@ -671,19 +818,28 @@ export function buildCharacter(given: Look) {
     iris.scale.set(1, 1.1, 1)
     iris.position.set(0, -eyeR * 0.06, eyeR * 0.42 + 0.002)
     g.add(iris)
-    const big = new THREE.Mesh(new THREE.CircleGeometry(eyeR * (sparkly ? 0.26 : 0.2), 20), shineMat)
+    const big = new THREE.Mesh(
+      new THREE.CircleGeometry(eyeR * (sparkly ? 0.26 : 0.2), 20),
+      shineMat,
+    )
     big.position.set(eyeR * 0.24, eyeR * 0.26, eyeR * 0.42 + 0.005)
     g.add(big)
     const small = new THREE.Mesh(new THREE.CircleGeometry(eyeR * 0.1, 14), shineMat)
     small.position.set(-eyeR * 0.22, -eyeR * 0.3, eyeR * 0.42 + 0.005)
     g.add(small)
     if (sparkly) {
-      const star = new THREE.Mesh(new THREE.ShapeGeometry(starShape(eyeR * 0.16, eyeR * 0.06, 4)), shineMat)
+      const star = new THREE.Mesh(
+        new THREE.ShapeGeometry(starShape(eyeR * 0.16, eyeR * 0.06, 4)),
+        shineMat,
+      )
       star.position.set(-eyeR * 0.28, eyeR * 0.18, eyeR * 0.42 + 0.006)
       g.add(star)
     }
     // Upper lash line with a little flick at the outside.
-    const lash = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.82, eyeR * 0.075, 8, 24, Math.PI * 0.82), lashMat)
+    const lash = new THREE.Mesh(
+      new THREE.TorusGeometry(eyeR * 0.82, eyeR * 0.05, 8, 24, Math.PI * 0.82),
+      lashMat,
+    )
     lash.rotation.z = Math.PI * 0.09
     lash.position.z = eyeR * 0.2
     lash.scale.set(1, 1.18, 1)
@@ -691,7 +847,10 @@ export function buildCharacter(given: Look) {
     return g
   }
   const closedEye = () => {
-    const m = new THREE.Mesh(new THREE.TorusGeometry(eyeR * 0.72, eyeR * 0.11, 8, 24, Math.PI), lashMat)
+    const m = new THREE.Mesh(
+      new THREE.TorusGeometry(eyeR * 0.72, eyeR * 0.11, 8, 24, Math.PI),
+      lashMat,
+    )
     m.position.set(0, -eyeR * 0.25, 0.012)
     return m
   }
@@ -705,7 +864,10 @@ export function buildCharacter(given: Look) {
         return left ? closedEye() : openEye(false)
       case 'sleepy': {
         const g = openEye(false)
-        const lid = new THREE.Mesh(new THREE.SphereGeometry(eyeR * 1.04, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), skinMat)
+        const lid = new THREE.Mesh(
+          new THREE.SphereGeometry(eyeR * 1.04, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+          skinMat,
+        )
         lid.scale.set(0.84, 1, 0.46)
         lid.rotation.x = 0.55
         g.add(lid)
@@ -722,15 +884,20 @@ export function buildCharacter(given: Look) {
     onFace(face, e, eyeLat, s * eyeLon, eyeOut)
     eyes.push(e)
     // Eyebrows: soft and slightly arched.
-    const brow = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.013, 6, 16, Math.PI * 0.6), kit.hairMat(hairC))
-    brow.rotation.z = Math.PI * 0.2 - s * 0.08
-    brow.scale.set(1, 0.6, 1)
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.09, 4, 10), kit.hairMat(hairC))
+    brow.rotation.z = Math.PI / 2 + s * 0.16
+    brow.scale.set(1, 1, 0.55)
     onFace(face, brow, 0.17 + eyeR * 0.75, s * (eyeLon + 0.02), 0.0)
     // Cheeks.
     if (blush > 0) {
       const cheek = new THREE.Mesh(
         new THREE.CircleGeometry(0.1, 24),
-        new THREE.MeshBasicMaterial({ map: blushTex, transparent: true, opacity: 0.25 + blush * 0.6, depthWrite: false }),
+        new THREE.MeshBasicMaterial({
+          map: blushTex,
+          transparent: true,
+          opacity: 0.25 + blush * 0.6,
+          depthWrite: false,
+        }),
       )
       cheek.scale.set(1.25, 0.8, 1)
       onFace(face, cheek, -0.2, s * 0.5, 0.012)
@@ -741,12 +908,18 @@ export function buildCharacter(given: Look) {
   const mouth = new THREE.Group()
   switch (look.mouth) {
     case 'grin': {
-      const m = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20, Math.PI, Math.PI), kit.toon('#5c1f2a'))
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(0.11, 20, Math.PI, Math.PI),
+        kit.toon('#5c1f2a'),
+      )
       mouth.add(m)
       const teeth = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.03), whiteMat)
       teeth.position.set(0, -0.016, 0.002)
       mouth.add(teeth)
-      const tongue = new THREE.Mesh(new THREE.CircleGeometry(0.05, 14, Math.PI, Math.PI), kit.toon('#ff7f95'))
+      const tongue = new THREE.Mesh(
+        new THREE.CircleGeometry(0.05, 14, Math.PI, Math.PI),
+        kit.toon('#ff7f95'),
+      )
       tongue.position.set(0, -0.06, 0.003)
       tongue.scale.y = -0.6
       mouth.add(tongue)
@@ -759,7 +932,11 @@ export function buildCharacter(given: Look) {
       break
     }
     case 'tongue': {
-      mouth.add(new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 6, 16, Math.PI), lipMat).rotateZ(Math.PI))
+      mouth.add(
+        new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.016, 6, 16, Math.PI), lipMat).rotateZ(
+          Math.PI,
+        ),
+      )
       const t = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), kit.toon('#ff7f95'))
       t.scale.set(1, 1.1, 0.4)
       t.position.set(0.02, -0.1, 0)
@@ -774,17 +951,32 @@ export function buildCharacter(given: Look) {
       break
     }
     default:
-      mouth.add(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.017, 6, 16, Math.PI), lipMat).rotateZ(Math.PI))
+      mouth.add(
+        new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.017, 6, 16, Math.PI), lipMat).rotateZ(
+          Math.PI,
+        ),
+      )
   }
-  onFace(face, mouth, -0.32, 0, 0.012)
+  mouth.scale.setScalar(1.2)
+  onFace(face, mouth, -0.34, 0, 0.012)
 
   // ---------- hair ----------
-  const cap = part(kit, new THREE.SphereGeometry(0.565, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat)
+  const cap = part(
+    kit,
+    new THREE.SphereGeometry(0.565, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+    hairMat,
+  )
   cap.rotation.x = -0.42
   cap.position.y = 0.03
   cap.scale.set(1.03, 1, 1)
   skull.add(cap)
-  const blob = (r: number, lat: number, lon: number, dist = 0.53, scale?: [number, number, number]) => {
+  const blob = (
+    r: number,
+    lat: number,
+    lon: number,
+    dist = 0.53,
+    scale?: [number, number, number],
+  ) => {
     const m = part(kit, new THREE.SphereGeometry(r, 14, 10), hairMat)
     m.position.copy(onSphere(dist, lat, lon))
     if (scale) m.scale.set(...scale)
@@ -797,7 +989,15 @@ export function buildCharacter(given: Look) {
   const shell = (bottom: number) => {
     // Hair around the sides and back, open at the face.
     const gap = 0.78
-    const g = new THREE.SphereGeometry(0.595, 32, 16, Math.PI / 2 + gap, Math.PI * 2 - gap * 2, 0.2, bottom)
+    const g = new THREE.SphereGeometry(
+      0.595,
+      32,
+      16,
+      Math.PI / 2 + gap,
+      Math.PI * 2 - gap * 2,
+      0.2,
+      bottom,
+    )
     const m = part(kit, g, hairMat)
     skull.add(m)
     return m
@@ -916,14 +1116,23 @@ export function buildCharacter(given: Look) {
   // ---------- accessories ----------
   let mic: THREE.Object3D | null = null
   // Hats sit on top of big hair.
-  const hatLift = look.hairStyle === 'afro' ? 0.42 : look.hairStyle === 'curly' || look.hairStyle === 'spiky' ? 0.1 : 0
+  const hatLift =
+    look.hairStyle === 'afro'
+      ? 0.42
+      : look.hairStyle === 'curly' || look.hairStyle === 'spiky'
+        ? 0.1
+        : 0
   switch (look.accessory) {
     case 'mic': {
       const g = new THREE.Group()
       const handle = part(kit, new THREE.CylinderGeometry(0.03, 0.025, 0.24, 10), inkMat)
       handle.position.y = 0.06
       g.add(handle)
-      const grille = part(kit, new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshStandardMaterial({ color: 0xd9dde3, metalness: 0.8, roughness: 0.3 }))
+      const grille = part(
+        kit,
+        new THREE.SphereGeometry(0.07, 14, 10),
+        new THREE.MeshStandardMaterial({ color: 0xd9dde3, metalness: 0.8, roughness: 0.3 }),
+      )
       grille.position.y = 0.2
       g.add(grille)
       g.position.set(0, 0, 0.04)
@@ -936,7 +1145,11 @@ export function buildCharacter(given: Look) {
       const g = new THREE.Group()
       g.add(part(kit, new THREE.CylinderGeometry(0.27, 0.3, 0.44, 24), inkMat).translateY(0.24))
       g.add(part(kit, new THREE.CylinderGeometry(0.47, 0.47, 0.04, 32), inkMat))
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 24), accentMat).translateY(0.08))
+      g.add(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 24), accentMat).translateY(
+          0.08,
+        ),
+      )
       g.position.set(0.05, 0.47 + hatLift, -0.02)
       g.rotation.set(-0.12, 0, -0.14)
       skull.add(g)
@@ -998,11 +1211,19 @@ export function buildCharacter(given: Look) {
       break
     }
     case 'cap': {
-      const dome = part(kit, new THREE.SphereGeometry(0.585, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), accentMat)
+      const dome = part(
+        kit,
+        new THREE.SphereGeometry(0.585, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.4),
+        accentMat,
+      )
       dome.rotation.x = -0.25
       dome.position.y = 0.04
       skull.add(dome)
-      const visor = part(kit, new THREE.CylinderGeometry(0.36, 0.36, 0.03, 24, 1, false, -Math.PI / 2, Math.PI), accentMat)
+      const visor = part(
+        kit,
+        new THREE.CylinderGeometry(0.36, 0.36, 0.03, 24, 1, false, -Math.PI / 2, Math.PI),
+        accentMat,
+      )
       visor.position.set(0, 0.32, 0.36)
       visor.rotation.x = 0.18
       skull.add(visor)
@@ -1022,10 +1243,17 @@ export function buildCharacter(given: Look) {
       break
     }
     case 'mask': {
-      const band = part(kit, new THREE.CylinderGeometry(0.548, 0.548, 0.2, 32, 1, true, -1.2, 2.4), kit.toon(accentC, { side: THREE.DoubleSide }))
+      const band = part(
+        kit,
+        new THREE.CylinderGeometry(0.548, 0.548, 0.2, 32, 1, true, -1.2, 2.4),
+        kit.toon(accentC, { side: THREE.DoubleSide }),
+      )
       band.position.y = Math.sin(eyeLat) * HEAD_R
       skull.add(band)
-      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.552, 0.552, 0.05, 32, 1, true, 1.2, Math.PI * 2 - 2.4), kit.toon(accentC, { side: THREE.DoubleSide }))
+      const tie = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.552, 0.552, 0.05, 32, 1, true, 1.2, Math.PI * 2 - 2.4),
+        kit.toon(accentC, { side: THREE.DoubleSide }),
+      )
       tie.position.y = band.position.y
       skull.add(tie)
       break
@@ -1036,7 +1264,12 @@ export function buildCharacter(given: Look) {
   const extras = new THREE.Group()
   root.add(extras)
   const backdrop = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: kit.tex(radial(bgTop, bgBottom)), transparent: true, opacity: 0.6, depthWrite: false }),
+    new THREE.SpriteMaterial({
+      map: kit.tex(radial(bgTop, bgBottom)),
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false,
+    }),
   )
   backdrop.scale.set(4.4, 4.4, 1)
   backdrop.position.set(0, 1.3, -1.6)
@@ -1062,7 +1295,14 @@ export function buildCharacter(given: Look) {
     for (const s of [1, -1]) {
       const beam = new THREE.Mesh(
         new THREE.ConeGeometry(0.9, 3.4, 24, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0xfff3d6, transparent: true, opacity: 0.1 + glow * 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+        new THREE.MeshBasicMaterial({
+          color: 0xfff3d6,
+          transparent: true,
+          opacity: 0.1 + glow * 0.08,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+        }),
       )
       beam.position.set(s * 0.9, 2.2, -0.4)
       beam.rotation.z = s * 0.35
@@ -1081,16 +1321,31 @@ export function buildCharacter(given: Look) {
     const count = effect === 'confetti' ? 14 : 8
     for (let i = 0; i < count; i++) {
       const map = kit.tex(glyph(effect, colours[i % colours.length]))
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }))
+      const s = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }),
+      )
       const size = effect === 'confetti' ? 0.13 : 0.15 + (i % 3) * 0.04
       s.scale.set(size, size, 1)
       extras.add(s)
-      floaters.push({ s, a: (i / count) * Math.PI * 2, r: 0.95 + (i % 3) * 0.18, y: 0.4 + ((i * 0.37) % 1.6), speed: 0.25 + (i % 4) * 0.08, size })
+      floaters.push({
+        s,
+        a: (i / count) * Math.PI * 2,
+        r: 0.95 + (i % 3) * 0.18,
+        y: 0.4 + ((i * 0.37) % 1.6),
+        speed: 0.25 + (i % 4) * 0.08,
+        size,
+      })
     }
   }
 
   // A heart that pops out for the finger-heart move.
-  const heart = new THREE.Sprite(new THREE.SpriteMaterial({ map: kit.tex(glyph('hearts', '#ff5d8f')), transparent: true, depthWrite: false }))
+  const heart = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: kit.tex(glyph('hearts', '#ff5d8f')),
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
   heart.visible = false
   root.add(heart)
 
@@ -1099,7 +1354,20 @@ export function buildCharacter(given: Look) {
     joints: j,
     look,
     /** Things that move on their own. */
-    parts: { eyes, skirt, tail, sways, mic, floaters, beams, aura, heart, outfitMat, glow, sequin: style === 'sequin' },
+    parts: {
+      eyes,
+      skirt,
+      tail,
+      sways,
+      mic,
+      floaters,
+      beams,
+      aura,
+      heart,
+      outfitMat,
+      glow,
+      sequin: style === 'sequin',
+    },
     hasMic: look.accessory === 'mic',
     dispose() {
       root.traverse((o) => {

@@ -7,10 +7,6 @@ import { danceFor, idle, REST, type Pose } from './dances'
 export const CARD_W = 2
 export const CARD_H = 2.4
 
-
-
-
-
 /** The pedestal's name plate. */
 function plateCanvas(text: string) {
   const c = document.createElement('canvas')
@@ -26,7 +22,6 @@ function plateCanvas(text: string) {
   g.fillText(text.slice(0, 18), 256, 50)
   return c
 }
-
 
 export type Standee = ReturnType<typeof createStandee>
 
@@ -61,7 +56,13 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   pedestal.add(drum)
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(1.01, 0.045, 12, 64),
-    new THREE.MeshStandardMaterial({ color: 0xfec96b, metalness: 0.7, roughness: 0.25, emissive: 0x5a3a00, emissiveIntensity: 0.4 }),
+    new THREE.MeshStandardMaterial({
+      color: 0xfec96b,
+      metalness: 0.7,
+      roughness: 0.25,
+      emissive: 0x5a3a00,
+      emissiveIntensity: 0.4,
+    }),
   )
   rim.rotation.x = Math.PI / 2
   pedestal.add(rim)
@@ -75,7 +76,10 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   const plateCan = plateCanvas('★')
   const plateTex = new THREE.CanvasTexture(plateCan)
   plateTex.colorSpace = THREE.SRGBColorSpace
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.2), new THREE.MeshBasicMaterial({ map: plateTex }))
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 0.2),
+    new THREE.MeshBasicMaterial({ map: plateTex }),
+  )
   plate.position.set(0, -0.17, 1.09)
   plate.rotation.x = -0.08
   pedestal.add(plate)
@@ -83,7 +87,14 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   // Glow pool and sparkle ring.
   const pool = new THREE.Mesh(
     new THREE.CircleGeometry(1.7, 48),
-    new THREE.MeshBasicMaterial({ map: sparkleTexture, color: 0xfec96b, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({
+      map: sparkleTexture,
+      color: 0xfec96b,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
   )
   pool.rotation.x = -Math.PI / 2
   pool.position.y = 0.03
@@ -163,7 +174,8 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       r.y += (v[1] - r.y) * k
       r.z += (v[2] - r.z) * k
     }
-    for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const) body[key] += ((target[key] ?? 0) - body[key]) * k
+    for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const)
+      body[key] += ((target[key] ?? 0) - body[key]) * k
     c.joints.center.position.y = CENTER_Y - body.drop
     c.root.position.set(body.side, body.lift, body.slide)
     shadow.position.x = body.side
@@ -186,14 +198,24 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     // Hair, skirt and effects.
     const swing = Math.sin(t * 3.2) * 0.08
     if (c.parts.tail) c.parts.tail.rotation.z = swing + c.joints.hips.rotation.z * -2
-    c.parts.sways.forEach((o, i) => (o.rotation.z = (o.userData.z0 ??= o.rotation.z) + Math.sin(t * 2.6 + i) * 0.05))
+    c.parts.sways.forEach(
+      (o, i) => (o.rotation.z = (o.userData.z0 ??= o.rotation.z) + Math.sin(t * 2.6 + i) * 0.05),
+    )
     if (c.parts.skirt) c.parts.skirt.rotation.y += dt * (dance ? 6 : 0.4)
     c.parts.floaters.forEach((f) => {
       const a = f.a + t * f.speed
-      f.s.position.set(Math.cos(a) * f.r, f.y + Math.sin(t * 1.3 + f.a) * 0.15, Math.sin(a) * f.r * 0.6)
+      f.s.position.set(
+        Math.cos(a) * f.r,
+        f.y + Math.sin(t * 1.3 + f.a) * 0.15,
+        Math.sin(a) * f.r * 0.6,
+      )
     })
-    c.parts.beams.forEach((b, i) => (b.rotation.z = (i ? -1 : 1) * (0.35 + Math.sin(t * 0.8 + i) * 0.12)))
-    if (c.parts.sequin) (c.parts.outfitMat as THREE.MeshStandardMaterial).emissiveIntensity = 0.12 + Math.max(0, Math.sin(t * 5)) * 0.25
+    c.parts.beams.forEach(
+      (b, i) => (b.rotation.z = (i ? -1 : 1) * (0.35 + Math.sin(t * 0.8 + i) * 0.12)),
+    )
+    if (c.parts.sequin)
+      (c.parts.outfitMat as THREE.MeshStandardMaterial).emissiveIntensity =
+        0.12 + Math.max(0, Math.sin(t * 5)) * 0.25
     c.parts.aura.material.opacity = c.parts.glow * (0.6 + Math.sin(t * 2) * 0.15)
     const heart = c.parts.heart
     if (heartT >= 0) {
@@ -217,7 +239,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     setLook(look: Look) {
       const old = character
       character = buildCharacter(look)
-      character.root.scale.setScalar(1.2)
+      character.root.scale.setScalar(1.15)
       card.add(character.root)
       if (old) {
         // Keep the pose going so a change doesn't snap.
@@ -274,7 +296,11 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         hopT = Math.min(1, hopT + dt * 2.6)
         const h = Math.sin(hopT * Math.PI)
         card.position.y = baseY + 0.03 + h * 0.3
-        card.scale.set(1 + h * 0.04, 1 - h * 0.03 + Math.max(0, Math.sin(hopT * Math.PI * 2)) * 0.03, 1)
+        card.scale.set(
+          1 + h * 0.04,
+          1 - h * 0.03 + Math.max(0, Math.sin(hopT * Math.PI * 2)) * 0.03,
+          1,
+        )
       } else {
         card.position.y = baseY + 0.03
         card.scale.set(1, 1, 1)
