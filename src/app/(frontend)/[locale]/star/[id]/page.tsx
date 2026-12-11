@@ -14,7 +14,7 @@ import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
 import { choicesOf } from '@/star/StarCard'
 import { rankStars } from '@/star/ranking'
-import { StarPortrait } from '@/star/StarPortrait'
+import { KidThumb } from '@/star/KidThumb'
 import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
 
 import { VoteButton } from './VoteButton'
@@ -80,7 +80,7 @@ export default async function StarPage(props: { params: Promise<{ locale: string
           </p>
           <div className="builder">
             <div className="builder-stage">
-              <StarPortrait look={choicesOf(star)} className="builder-portrait" title={star.starName} />
+              <KidThumb look={choicesOf(star)} className="builder-portrait" title={star.starName} px={560} />
               {star.catchphrase && (
                 <p className="builder-catch" aria-hidden="true">
                   “{star.catchphrase}”

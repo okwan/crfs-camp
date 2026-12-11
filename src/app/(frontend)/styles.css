@@ -3330,6 +3330,38 @@ html[data-intro='skip'] .intro-screen {
   background: #fff;
 }
 
+.kid-thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.kid-thumb .kid-thumb-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.2s ease;
+}
+
+.kid-thumb[data-ready] .kid-thumb-art {
+  opacity: 0;
+}
+
+.kid-thumb-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: kid-thumb-in 0.25s ease;
+}
+
+@keyframes kid-thumb-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .tile-label {
   font-size: 0.8rem;
   font-weight: 700;

@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
+import { KidThumb } from '@/star/KidThumb'
 import { StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
@@ -170,7 +171,7 @@ export function StarBuilder({
             aria-pressed={c[key] === o.id}
             onClick={() => set(key, o.id)}
           >
-            <StarPortrait look={{ ...c, [key]: o.id }} crop={crop} className="tile-preview" />
+            <KidThumb look={{ ...c, [key]: o.id }} crop={crop} className="tile-preview" />
             <span className="tile-label">{L(o)}</span>
           </button>
         ))}

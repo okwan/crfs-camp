@@ -15,7 +15,7 @@ import { formatDate } from '@/signup/dates'
 import type { Star } from '@/payload-types'
 import { dailyShuffle, rankStars } from '@/star/ranking'
 import { choicesOf, StarCard } from '@/star/StarCard'
-import { StarPortrait } from '@/star/StarPortrait'
+import { KidThumb } from '@/star/KidThumb'
 import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
 
 import { VoteGallery } from './VoteGallery'
@@ -147,7 +147,7 @@ export default async function StarHome(props: { params: Promise<{ locale: string
                   <li key={star.id} className={`podium-${place}`}>
                     <Link href={`/${locale}/star/${star.id}`} className="podium-card">
                       <span className="podium-place">{fill(t.place, { n: t.places[place - 1] })}</span>
-                      <StarPortrait look={choicesOf(star)} className="star-card-portrait" />
+                      <KidThumb look={choicesOf(star)} className="star-card-portrait" px={320} />
                       <span className="star-card-name">{star.starName}</span>
                       <span className="star-card-by">{fill(t.madeBy, { name: star.creatorName })}</span>
                       <span className="podium-votes">{votesLabel(star.votes ?? 0)}</span>
