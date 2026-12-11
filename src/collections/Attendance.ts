@@ -73,6 +73,16 @@ export const Attendance: CollectionConfig = {
     },
     { name: 'note', type: 'text' },
     {
+      name: 'parentNotifiedAt',
+      type: 'date',
+      label: 'Parent emailed at',
+      admin: {
+        readOnly: true,
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'When the family was emailed that their child was absent.',
+      },
+    },
+    {
       name: 'markedBy',
       type: 'relationship',
       relationTo: 'users',

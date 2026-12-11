@@ -49,6 +49,53 @@ test.describe('Attendance', () => {
     expect(ethan.split(',')).toContain('Present')
   })
 
+  test('parents are emailed once when their child stays marked absent', async ({ page }) => {
+    // Password sign-in: the other attendance test uses this leader's email link.
+    const login = await page.request.post('http://localhost:3000/api/users/login', {
+      data: { email: 'leader@crfs.test', password: 'camp2027!' },
+    })
+    expect(login.ok()).toBe(true)
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    const sync = page.locator('.rollcall-sync')
+
+    const markFor = async (name: string) => {
+      const res = await page.request.get(
+        'http://localhost:3000/api/attendance?depth=1&limit=50&where[date][equals]=2027-07-08',
+      )
+      const docs = (await res.json()).docs as { camper: { firstName: string }; parentNotifiedAt?: string }[]
+      return docs.find((d) => d.camper.firstName === name)
+    }
+    const clear = async (row: ReturnType<typeof page.locator>) => {
+      for (const label of ['Here', 'Late', 'Absent']) {
+        const b = row.getByRole('button', { name: label, exact: true })
+        if ((await b.getAttribute('aria-pressed')) === 'true') {
+          await b.click()
+          await expect(sync).toHaveText('All marks saved')
+        }
+      }
+    }
+
+    const noah = page.locator('.camper-row', { hasText: 'Noah Santos' })
+    const lily = page.locator('.camper-row', { hasText: 'Lily Zhang' })
+    await clear(noah)
+    await clear(lily)
+
+    // Noah stays absent, so his family hears about it.
+    await noah.getByRole('button', { name: 'Absent', exact: true }).click()
+    await expect(sync).toHaveText('All marks saved')
+    // Lily was a wrong tap, fixed straight away, so no email.
+    await lily.getByRole('button', { name: 'Absent', exact: true }).click()
+    await expect(sync).toHaveText('All marks saved')
+    await lily.getByRole('button', { name: 'Here', exact: true }).click()
+    await expect(sync).toHaveText('All marks saved')
+
+    await expect.poll(async () => !!(await markFor('Noah'))?.parentNotifiedAt, { timeout: 15_000 }).toBe(true)
+    expect((await markFor('Lily'))?.parentNotifiedAt ?? null).toBeNull()
+  })
+
   test('parents cannot open the roll call', async ({ page }) => {
     await signIn(page, 'wei.zhang@crfs.test') // each spec uses its own family: sign-in links replace each other
     await expect(page.getByRole('link', { name: 'Take attendance' })).toHaveCount(0)

@@ -281,6 +281,10 @@ export interface Camp {
    */
   albumClosesOn?: string | null;
   /**
+   * Sent once per child per day, 10 minutes after a leader marks them absent (so a wrong tap can be fixed first). Not sent for days already past.
+   */
+  emailParentsWhenAbsent?: boolean | null;
+  /**
    * Day 1 is the first day of camp, so the schedule still works if you copy this camp to next year. Times use the 24-hour clock, like 09:00 or 15:30.
    */
   schedule?:
@@ -356,6 +360,10 @@ export interface Attendance {
   camp: number | Camp;
   camper: number | Camper;
   note?: string | null;
+  /**
+   * When the family was emailed that their child was absent.
+   */
+  parentNotifiedAt?: string | null;
   markedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -745,6 +753,7 @@ export interface AttendanceSelect<T extends boolean = true> {
   camp?: T;
   camper?: T;
   note?: T;
+  parentNotifiedAt?: T;
   markedBy?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -781,6 +790,7 @@ export interface CampsSelect<T extends boolean = true> {
   description?: T;
   leaders?: T;
   albumClosesOn?: T;
+  emailParentsWhenAbsent?: T;
   schedule?:
     | T
     | {
