@@ -25,7 +25,11 @@ test.describe('Build-A-Star', () => {
     await expect(page.getByText('Melody Highnote')).toBeVisible()
   })
 
-  test('a child builds a star and a parent enters it', async ({ page }) => {
+  test('a child builds a star and a parent enters it', async ({ page, request }) => {
+    // Each account may write 10 stories per contest, so clear this family's earlier test stars.
+    await request.post('http://localhost:3000/api/users/login', { data: { email: 'organizer@crfs.test', password: 'camp2027!' } })
+    const old = await request.get('http://localhost:3000/api/stars?depth=0&limit=100&where[guardian.email][equals]=jiwoo.park@crfs.test')
+    for (const s of ((await old.json()).docs ?? []) as { id: number }[]) await request.delete(`http://localhost:3000/api/stars/${s.id}`)
     await signIn(page, 'jiwoo.park@crfs.test') // each spec uses its own family
     await page.goto('http://localhost:3000/en/star/build')
     await page.waitForLoadState('networkidle')

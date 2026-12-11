@@ -89,6 +89,27 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   pool.position.y = 0.03
   pedestal.add(pool)
 
+  // A soft contact shadow under the star's feet.
+  const shadowCan = document.createElement('canvas')
+  shadowCan.width = shadowCan.height = 128
+  {
+    const g = shadowCan.getContext('2d')!
+    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    grd.addColorStop(0, 'rgba(0,10,20,0.7)')
+    grd.addColorStop(0.5, 'rgba(0,10,20,0.35)')
+    grd.addColorStop(1, 'rgba(0,10,20,0)')
+    g.fillStyle = grd
+    g.fillRect(0, 0, 128, 128)
+  }
+  const shadowTex = new THREE.CanvasTexture(shadowCan)
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.3, 0.9),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = baseY + 0.04
+  turn.add(shadow)
+
   const RING = 90
   const ringPos = new Float32Array(RING * 3)
   for (let i = 0; i < RING; i++) {
@@ -147,6 +168,10 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     for (const key of ['lift', 'drop', 'side', 'slide', 'turn'] as const) body[key] += ((target[key] ?? 0) - body[key]) * k
     c.joints.center.position.y = 1.0 - body.drop
     c.root.position.set(body.side, body.lift, body.slide)
+    shadow.position.x = body.side
+    shadow.position.z = body.slide + 0.04
+    const sc = 1 / (1 + body.lift * 2.5)
+    shadow.scale.set(sc, sc, 1)
     c.root.rotation.y = body.turn
 
     // Blinks and winks.
@@ -211,6 +236,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
     hop() {
       hopT = 0
     },
+    isDancing: () => dance !== null,
     /** Plays a move, by its id from MOVES. */
     dance(move: string) {
       dance = { d: danceFor(move), start: clock }
@@ -269,6 +295,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         mat?.dispose()
       })
       plateTex.dispose()
+      shadowTex.dispose()
     },
   }
 }

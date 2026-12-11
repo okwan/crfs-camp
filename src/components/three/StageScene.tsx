@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { Look } from './character'
 import { createStandee, type Standee } from './standee'
@@ -138,10 +139,38 @@ export default function StageScene({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(0, 0, 14)
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55))
-    const key = new THREE.DirectionalLight(0xfff3d6, 1.6)
+    const studio = variant === 'studio'
+    scene.add(new THREE.AmbientLight(0xffffff, studio ? 0.25 : 0.55))
+    const key = new THREE.DirectionalLight(0xfff3d6, studio ? 2.2 : 1.6)
     key.position.set(3, 6, 8)
     scene.add(key)
+    let envTex: THREE.Texture | null = null
+    if (studio) {
+      // Soft studio reflections and film-style tone mapping, for the star.
+      renderer.toneMapping = THREE.NeutralToneMapping
+      renderer.toneMappingExposure = 0.95
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      const room = new RoomEnvironment()
+      envTex = pmrem.fromScene(room, 0.04).texture
+      scene.environment = envTex
+      scene.environmentIntensity = 0.4
+      room.traverse((o) => {
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        ;(m.material as THREE.Material | undefined)?.dispose()
+      })
+      pmrem.dispose()
+      // Rim lights from behind, so the star stands out from the dark stage.
+      const rimA = new THREE.DirectionalLight(0x9fe8ff, 2.2)
+      rimA.position.set(-5, 4, -6)
+      scene.add(rimA)
+      const rimB = new THREE.DirectionalLight(0xffc2d1, 1.4)
+      rimB.position.set(5, 3, -5)
+      scene.add(rimB)
+      const fill = new THREE.DirectionalLight(0xcfe8ff, 0.6)
+      fill.position.set(-6, 1, 6)
+      scene.add(fill)
+    }
     const glow = new THREE.PointLight(BRAND.sun, 30, 30, 1.6)
     glow.position.set(0, 2, 6)
     scene.add(glow)
@@ -271,13 +300,17 @@ export default function StageScene({
     }
 
     // Size, pointer and visibility.
+    let baseZ = 14
+    let push = 0 // 0..1: how far the camera has moved in for a dance
+    const lookAt = new THREE.Vector3(0, 0, -2)
     const resize = () => {
       const w = el.clientWidth || 1
       const h = el.clientHeight || 1
       renderer.setSize(w, h, false)
       camera.aspect = w / h
       // Narrow screens: pull back so the stars stay in frame.
-      camera.position.z = w / h < 0.9 ? 19 : 14
+      baseZ = w / h < 0.9 ? 19 : 14
+      camera.position.z = baseZ
       camera.updateProjectionMatrix()
       fitStandee()
     }
@@ -288,7 +321,7 @@ export default function StageScene({
       const box = el.getBoundingClientRect()
       const r = a.getBoundingClientRect()
       if (!box.height || !r.height) return
-      const dist = camera.position.z
+      const dist = baseZ
       const viewH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist
       const perPx = viewH / box.height
       const cardPx = r.height * 0.7
@@ -352,7 +385,14 @@ export default function StageScene({
       const sway = standee ? 0.35 : 1
       camera.position.x += (pointer.x * 1.2 * sway - camera.position.x) * 0.04
       camera.position.y += (pointer.y * 0.8 * sway - camera.position.y) * 0.04
-      camera.lookAt(0, 0, -2)
+      // Move in on the star while it dances, then ease back out.
+      if (standee) {
+        push += ((standee.isDancing() ? 1 : 0) - push) * Math.min(1, dt * 2.2)
+        camera.position.z = baseZ * (1 - 0.12 * push)
+        const target = standee.root.position
+        lookAt.set(target.x * push * 0.6, target.y * push * 0.6 + (1 - push) * 0, -2 * (1 - push))
+        camera.lookAt(lookAt)
+      } else camera.lookAt(0, 0, -2)
       standee?.update(dt, t, still)
       glow.position.x += (pointer.x * 6 - glow.position.x) * 0.05
       glow.position.y += (pointer.y * 4 + 1 - glow.position.y) * 0.05
@@ -438,6 +478,7 @@ export default function StageScene({
         else mat?.dispose()
       })
       dot.dispose()
+      envTex?.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     }
