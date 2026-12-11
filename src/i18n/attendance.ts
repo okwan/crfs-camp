@@ -51,6 +51,11 @@ const en = {
   signIn: 'Sign in',
   openRollCall: 'Open the roll call',
   wrongLeader: 'You aren’t a leader for this camp. Ask an organizer to add you, or use the roll call.',
+  parentSubject: '{child} is marked absent from {camp} on {date}',
+  parentIntro: 'Hi {parent}, {child} was marked absent from {camp} on {date}.',
+  parentKnown: 'If you already let us know, there’s nothing more to do.',
+  parentCall: 'If this is a surprise, please call the camp right away at {phone}, or reply to this email.',
+  parentFooter: 'Sent automatically from the roll call. You get at most one of these per child per day.',
 }
 
 const zh: typeof en = {
@@ -104,6 +109,11 @@ const zh: typeof en = {
   signIn: '登录',
   openRollCall: '打开点名表',
   wrongLeader: '你不是这个营会的领袖。请联系组织者添加你，或使用点名表。',
+  parentSubject: '{child} {date} 在{camp}被记为缺席',
+  parentIntro: '{parent}您好，{child} {date} 在{camp}被记为缺席。',
+  parentKnown: '如果您已经告知我们，无需再做任何事。',
+  parentCall: '如果您并不知情，请立即致电营会 {phone}，或直接回复此邮件。',
+  parentFooter: '此邮件由点名系统自动发送。每个孩子每天最多收到一封。',
 }
 
 export type AttendanceDictionary = typeof en

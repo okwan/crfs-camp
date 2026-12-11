@@ -2,7 +2,8 @@
 
 import { getPayload } from 'payload'
 
-import { campDates, canTakeAttendance, getRoster } from '@/attendance/server'
+import { scheduleParentNotice } from '@/attendance/notifyParent'
+import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
 import type { AttendanceStatus } from '@/collections/Attendance'
 import { getCurrentUser } from '@/auth/currentUser'
 import { siteOrigin } from '@/auth/google'
@@ -77,6 +78,15 @@ export async function markAttendance(input: {
           camper: typeof reg.camper === 'object' ? reg.camper.id : reg.camper,
         },
       })
+  // Let the family know, unless the day is already over or the camp turned it off.
+  if (
+    input.status === 'absent' &&
+    !saved.parentNotifiedAt &&
+    camp.emailParentsWhenAbsent !== false &&
+    input.date >= todayLocal()
+  ) {
+    scheduleParentNotice(payload, saved.id)
+  }
   return { ok: true, markedAt: saved.updatedAt }
 }
 

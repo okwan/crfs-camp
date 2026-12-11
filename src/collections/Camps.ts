@@ -72,6 +72,17 @@ export const Camps: CollectionConfig = {
       },
     },
     {
+      name: 'emailParentsWhenAbsent',
+      type: 'checkbox',
+      label: 'Email parents when their child is marked absent',
+      defaultValue: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Sent once per child per day, 10 minutes after a leader marks them absent (so a wrong tap can be fixed first). Not sent for days already past.',
+      },
+    },
+    {
       name: 'schedule',
       type: 'array',
       labels: { singular: 'Day', plural: 'Days' },
