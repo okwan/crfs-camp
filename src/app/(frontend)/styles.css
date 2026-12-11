@@ -3656,3 +3656,92 @@ html[data-intro='skip'] .intro-screen {
     padding: 1rem 1rem 0.25rem;
   }
 }
+
+/* ---------- 3D stage (Three.js) and tilt cards ---------- */
+
+.stage3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: stage3d-in 1.2s ease both;
+}
+
+.stage3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@keyframes stage3d-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.stage > .stage-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.studio-stage > :not(.stage3d) {
+  position: relative;
+  z-index: 1;
+}
+
+.tilt {
+  perspective: 900px;
+}
+
+.tilt-inner {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tilt[data-tilting] .tilt-inner {
+  transition: transform 0.08s linear;
+}
+
+.tilt-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.35), transparent 45%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tilt[data-tilting] .tilt-shine {
+  opacity: 1;
+}
+
+.studio-tilt {
+  width: min(100%, 22rem);
+  display: grid;
+  justify-items: center;
+}
+
+.studio-tilt .studio-preview {
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .studio-tilt {
+    grid-row: span 2;
+    width: min(34vw, 9.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage3d {
+    animation: none;
+  }
+
+  .tilt-inner {
+    transform: none !important;
+  }
+}

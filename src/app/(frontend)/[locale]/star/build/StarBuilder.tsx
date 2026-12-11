@@ -6,6 +6,8 @@ import React, { useRef, useState, useTransition } from 'react'
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
 import type { StarDictionary } from '@/i18n/star'
+import { Stage3D } from '@/components/three/Stage3D'
+import { TiltCard } from '@/components/TiltCard'
 import { StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
@@ -72,6 +74,7 @@ export function StarBuilder({
   const [c, setC] = useState<StarChoices>({ ...DEFAULT_CHOICES, ...(initial ?? {}) })
   const [tab, setTab] = useState<Tab>('stage')
   const [pop, setPop] = useState(0)
+  const [celebrate, setCelebrate] = useState(0)
   const [story, setStory] = useState<Story | null>(null)
   const [starId, setStarId] = useState<number | null>(initialStarId)
   const [remaining, setRemaining] = useState(initialRemaining)
@@ -114,6 +117,7 @@ export function StarBuilder({
         setEntered(false)
         setConsent(false)
         setPop((n) => n + 1)
+        setCelebrate((n) => n + 1)
       } catch {
         setError(t.errGeneric)
       }
@@ -233,13 +237,16 @@ export function StarBuilder({
   // ---------- the stage (left, or top on phones) ----------
   const stage = (
     <div className="studio-stage">
+      <Stage3D variant="studio" burst={celebrate} />
       <div className="studio-plate">
         <span className="studio-plate-kicker">{story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}</span>
         <span className="studio-plate-name">{story?.starName ?? '★ ★ ★'}</span>
       </div>
-      <div className="studio-preview" key={pop}>
-        <StarPortrait look={c} animated className="studio-portrait" title={story?.starName ?? t.yourStar} />
-      </div>
+      <TiltCard className="studio-tilt" max={12}>
+        <div className="studio-preview" key={pop}>
+          <StarPortrait look={c} animated className="studio-portrait" title={story?.starName ?? t.yourStar} />
+        </div>
+      </TiltCard>
       <div className="studio-floor" aria-hidden="true" />
       {story && (
         <p className="studio-catch" aria-hidden="true">

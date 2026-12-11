@@ -1,0 +1,344 @@
+'use client'
+
+import React, { useEffect, useRef } from 'react'
+import * as THREE from 'three'
+
+export type StageVariant = 'hero' | 'studio'
+
+const BRAND = { sun: 0xfec96b, teal: 0x3fa9cc, rose: 0xcc969f, leaf: 0x65bc7b, white: 0xffffff }
+const CONFETTI = [BRAND.sun, BRAND.teal, BRAND.rose, BRAND.leaf, BRAND.white, 0xef7fb0]
+
+function starShape(outer: number, inner: number) {
+  const s = new THREE.Shape()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outer : inner
+    const a = (Math.PI / 5) * i + Math.PI / 2
+    const x = Math.cos(a) * r
+    const y = Math.sin(a) * r
+    if (i === 0) s.moveTo(x, y)
+    else s.lineTo(x, y)
+  }
+  s.closePath()
+  return s
+}
+
+/** A soft round dot, drawn once, for the sparkles. */
+function dotTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+  grd.addColorStop(0, 'rgba(255,255,255,1)')
+  grd.addColorStop(0.35, 'rgba(255,240,200,0.8)')
+  grd.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = grd
+  g.fillRect(0, 0, 64, 64)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/** A light beam: a cone that fades out towards the floor. */
+function beam(color: number, height: number, radius: number) {
+  const geo = new THREE.ConeGeometry(radius, height, 48, 1, true)
+  geo.translate(0, -height / 2, 0)
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uHeight: { value: height }, uStrength: { value: 0.22 } },
+    vertexShader: `
+      varying float vFade;
+      varying vec3 vNormal;
+      varying vec3 vView;
+      uniform float uHeight;
+      void main() {
+        vFade = 1.0 - clamp(-position.y / uHeight, 0.0, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vView = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vFade;
+      varying vec3 vNormal;
+      varying vec3 vView;
+      uniform vec3 uColor;
+      uniform float uStrength;
+      void main() {
+        float rim = pow(abs(dot(vNormal, vView)), 1.6);
+        gl_FragColor = vec4(uColor, vFade * vFade * rim * uStrength);
+      }`,
+  })
+  return new THREE.Mesh(geo, mat)
+}
+
+/**
+ * The 3D stage behind the hero and the Build-A-Star studio: sweeping spotlights,
+ * floating stars and sparkles that lean towards the pointer, and confetti on cue.
+ * Draws one still frame for people who prefer less motion, pauses off screen, and
+ * quietly does nothing where WebGL isn't available (the CSS backdrop stays).
+ */
+export default function StageScene({ variant, burst = 0 }: { variant: StageVariant; burst?: number }) {
+  const host = useRef<HTMLDivElement>(null)
+  const burstRef = useRef<(() => void) | null>(null)
+  const lastBurst = useRef(burst)
+
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: window.devicePixelRatio < 2, powerPreference: 'low-power' })
+    } catch {
+      return // no WebGL: the CSS stage stays as it is
+    }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const small = window.innerWidth < 700
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75))
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.domElement.setAttribute('aria-hidden', 'true')
+    el.appendChild(renderer.domElement)
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+    camera.position.set(0, 0, 14)
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55))
+    const key = new THREE.DirectionalLight(0xfff3d6, 1.6)
+    key.position.set(3, 6, 8)
+    scene.add(key)
+    const glow = new THREE.PointLight(BRAND.sun, 30, 30, 1.6)
+    glow.position.set(0, 2, 6)
+    scene.add(glow)
+
+    // Spotlights from above.
+    const beams = new THREE.Group()
+    const beamDefs: [number, number, number][] =
+      variant === 'hero'
+        ? [
+            [BRAND.sun, 4.5, 0.25],
+            [BRAND.teal, -5.5, -0.2],
+            [BRAND.rose, -0.5, 0.05],
+          ]
+        : [
+            [BRAND.sun, 0, 0],
+            [BRAND.teal, -4, -0.25],
+            [BRAND.rose, 4, 0.25],
+          ]
+    for (const [color, x, tilt] of beamDefs) {
+      const b = beam(color, 22, variant === 'hero' ? 4.2 : 3.4)
+      b.position.set(x, 9.5, -4)
+      b.rotation.z = tilt
+      b.userData.baseTilt = tilt
+      beams.add(b)
+    }
+    scene.add(beams)
+
+    // Floating stars.
+    const starGeo = new THREE.ExtrudeGeometry(starShape(1, 0.45), {
+      depth: 0.32,
+      bevelEnabled: true,
+      bevelThickness: 0.1,
+      bevelSize: 0.08,
+      bevelSegments: 3,
+    })
+    starGeo.center()
+    const colours = [BRAND.sun, BRAND.sun, BRAND.teal, BRAND.rose, BRAND.white]
+    const mats = colours.map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.35, roughness: 0.3, emissive: c, emissiveIntensity: 0.18 }),
+    )
+    const stars: THREE.Mesh[] = []
+    const count = variant === 'hero' ? (small ? 9 : 14) : small ? 6 : 9
+    let seed = 7
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(starGeo, mats[i % mats.length])
+      const side = i % 2 === 0 ? 1 : -1
+      // Keep the middle (where the words and the star portrait are) mostly clear.
+      const x = variant === 'hero' ? (rnd() > 0.25 ? 3 + rnd() * 6.5 : -9.5 + rnd() * 2) : side * (3.2 + rnd() * 3.2)
+      m.position.set(x, rnd() * 9 - 4.5, -rnd() * 7 - 1)
+      const s = 0.25 + rnd() * 0.5
+      m.scale.setScalar(s)
+      m.rotation.set(rnd() * 0.6, rnd() * Math.PI, rnd() * Math.PI)
+      m.userData = { y: m.position.y, phase: rnd() * Math.PI * 2, spin: 0.2 + rnd() * 0.5 }
+      stars.push(m)
+      scene.add(m)
+    }
+
+    // Sparkles.
+    const sparkleCount = small ? 160 : 320
+    const pos = new Float32Array(sparkleCount * 3)
+    for (let i = 0; i < sparkleCount; i++) {
+      pos[i * 3] = (rnd() - 0.5) * 26
+      pos[i * 3 + 1] = (rnd() - 0.5) * 14
+      pos[i * 3 + 2] = -rnd() * 12
+    }
+    const sparkGeo = new THREE.BufferGeometry()
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    const dot = dotTexture()
+    const sparkMat = new THREE.PointsMaterial({
+      size: 0.16,
+      map: dot,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      color: 0xfff1c9,
+    })
+    const sparkles = new THREE.Points(sparkGeo, sparkMat)
+    scene.add(sparkles)
+
+    // Confetti, reused for every burst.
+    const N = small ? 110 : 180
+    const confGeo = new THREE.PlaneGeometry(0.16, 0.28)
+    const confMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true })
+    const confetti = new THREE.InstancedMesh(confGeo, confMat, N)
+    confetti.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    const colour = new THREE.Color()
+    for (let i = 0; i < N; i++) confetti.setColorAt(i, colour.setHex(CONFETTI[i % CONFETTI.length]))
+    const parts = Array.from({ length: N }, () => ({
+      p: new THREE.Vector3(),
+      v: new THREE.Vector3(),
+      r: new THREE.Euler(),
+      w: new THREE.Vector3(),
+    }))
+    let confettiLife = 0
+    confetti.visible = false
+    scene.add(confetti)
+    const dummy = new THREE.Object3D()
+
+    burstRef.current = () => {
+      if (still) return
+      confettiLife = 4
+      confetti.visible = true
+      for (const q of parts) {
+        q.p.set((rnd() - 0.5) * 1.5, -1 + rnd(), 2 + rnd())
+        const a = rnd() * Math.PI * 2
+        const sp = 4 + rnd() * 6
+        q.v.set(Math.cos(a) * sp * 0.6, 7 + rnd() * 6, Math.sin(a) * sp * 0.3)
+        q.r.set(rnd() * 6, rnd() * 6, rnd() * 6)
+        q.w.set(rnd() * 8 - 4, rnd() * 8 - 4, rnd() * 8 - 4)
+      }
+    }
+
+    // Size, pointer and visibility.
+    const resize = () => {
+      const w = el.clientWidth || 1
+      const h = el.clientHeight || 1
+      renderer.setSize(w, h, false)
+      camera.aspect = w / h
+      // Narrow screens: pull back so the stars stay in frame.
+      camera.position.z = w / h < 0.9 ? 19 : 14
+      camera.updateProjectionMatrix()
+    }
+    const ro = new ResizeObserver(resize)
+    ro.observe(el)
+    resize()
+
+    const pointer = new THREE.Vector2()
+    const onPointer = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1))
+    }
+    window.addEventListener('pointermove', onPointer, { passive: true })
+
+    let visible = true
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !still) start()
+    })
+    io.observe(el)
+
+    const clock = new THREE.Clock()
+    let raf = 0
+    let running = false
+    const frame = () => {
+      const dt = Math.min(clock.getDelta(), 0.05)
+      const t = clock.elapsedTime
+      camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.04
+      camera.position.y += (pointer.y * 0.8 - camera.position.y) * 0.04
+      camera.lookAt(0, 0, -2)
+      glow.position.x += (pointer.x * 6 - glow.position.x) * 0.05
+      glow.position.y += (pointer.y * 4 + 1 - glow.position.y) * 0.05
+
+      beams.children.forEach((b, i) => {
+        b.rotation.z = (b.userData.baseTilt as number) + Math.sin(t * 0.35 + i * 2) * 0.12
+      })
+      for (const s of stars) {
+        const u = s.userData as { y: number; phase: number; spin: number }
+        s.position.y = u.y + Math.sin(t * 0.6 + u.phase) * 0.35
+        s.rotation.y += dt * u.spin
+        s.rotation.x = Math.sin(t * 0.4 + u.phase) * 0.3
+      }
+      sparkles.rotation.y = Math.sin(t * 0.05) * 0.15
+      sparkMat.opacity = 0.75 + Math.sin(t * 2.1) * 0.2
+
+      if (confettiLife > 0) {
+        confettiLife -= dt
+        confMat.opacity = Math.min(1, confettiLife)
+        parts.forEach((q, i) => {
+          q.v.y -= 9.8 * dt
+          q.v.multiplyScalar(0.985)
+          q.p.addScaledVector(q.v, dt)
+          q.r.x += q.w.x * dt
+          q.r.y += q.w.y * dt
+          q.r.z += q.w.z * dt
+          dummy.position.copy(q.p)
+          dummy.rotation.copy(q.r)
+          dummy.updateMatrix()
+          confetti.setMatrixAt(i, dummy.matrix)
+        })
+        confetti.instanceMatrix.needsUpdate = true
+        if (confettiLife <= 0) confetti.visible = false
+      }
+
+      renderer.render(scene, camera)
+      if (visible && !document.hidden && !still) raf = requestAnimationFrame(frame)
+      else running = false
+    }
+    const start = () => {
+      if (running) return
+      running = true
+      clock.getDelta()
+      raf = requestAnimationFrame(frame)
+    }
+    const onVisibility = () => {
+      if (!document.hidden && visible && !still) start()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+
+    if (still) {
+      clock.getDelta()
+      renderer.render(scene, camera)
+    } else start()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      burstRef.current = null
+      ro.disconnect()
+      io.disconnect()
+      window.removeEventListener('pointermove', onPointer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh
+        m.geometry?.dispose()
+        const mat = m.material as THREE.Material | THREE.Material[] | undefined
+        if (Array.isArray(mat)) mat.forEach((x) => x.dispose())
+        else mat?.dispose()
+      })
+      dot.dispose()
+      renderer.dispose()
+      renderer.domElement.remove()
+    }
+  }, [variant])
+
+  useEffect(() => {
+    if (burst !== lastBurst.current) {
+      lastBurst.current = burst
+      burstRef.current?.()
+    }
+  }, [burst])
+
+  return <div ref={host} className={`stage3d stage3d-${variant}`} aria-hidden="true" />
+}

@@ -8,6 +8,8 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { PerformerCard } from '@/components/PerformerCard'
 import { SiteHeader } from '@/components/SiteHeader'
 import { StartupScreen } from '@/components/StartupScreen'
+import { Stage3D } from '@/components/three/Stage3D'
+import { TiltCard } from '@/components/TiltCard'
 import { VideoEmbed } from '@/components/VideoEmbed'
 import { getPromoDictionary } from '@/i18n/promo'
 import { isLocale, type Locale } from '@/i18n/config'
@@ -84,6 +86,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
 
       <main>
         <section className="stage" aria-labelledby="hero-heading">
+          <Stage3D variant="hero" />
           <div className="stage-inner">
             <div className="stage-copy">
               <h1 id="hero-heading">{t.headline.replace('{year}', String(year))}</h1>
@@ -105,6 +108,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
               )}
             </div>
 
+            <TiltCard className="ticket-tilt">
             <div className="ticket" role="img" aria-label={`${t.ticketTitle} ${year}`}>
               <div className="ticket-main">
                 <p className="ticket-admit">{t.ticketAdmit}</p>
@@ -130,6 +134,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                 )}
               </div>
             </div>
+            </TiltCard>
           </div>
         </section>
 
