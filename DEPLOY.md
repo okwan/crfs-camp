@@ -14,6 +14,7 @@ which reads `railway.json`.
 | `NEXT_PUBLIC_SERVER_URL` | The site's public address, e.g. `https://crfs-camp-staging.up.railway.app` (no trailing slash) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Sends sign-in links and camp emails. Without a verified domain, Resend only delivers to the Resend account owner's own address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google sign-in. Add `<NEXT_PUBLIC_SERVER_URL>/auth/google/callback` as a redirect URI in Google Cloud, and add testers as test users while the app is in testing mode. |
+| `ORGANIZER_EMAILS` | Optional, comma-separated. These people become organizers the next time they sign in with Google or an email link, so nobody needs a password for `/admin`. |
 | `ANTHROPIC_API_KEY` | Optional. Without it, Build-A-Star uses its built-in story maker. |
 | `PHOTOS_DIR`, `MEDIA_DIR` | Already set in the image to `/data/photos` and `/data/media`. Mount the disk at `/data`. |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Instead of a disk: keep photos and images in S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3). Files are still served through the app, so private albums keep their access checks. |
