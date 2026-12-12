@@ -46,7 +46,7 @@ export default async function Welcome({ payload, user }: ServerProps) {
         </ul>
       )}
       <p className="crfs-welcome-links">
-        <Link href="/en/attendance">Take attendance</Link> · <Link href="/en/photos">Camp photos</Link> ·{' '}
+        <Link href="/admin/guide">Organizer guide</Link> · <Link href="/en/attendance">Take attendance</Link> · <Link href="/en/photos">Camp photos</Link> ·{' '}
         <a href="/en" target="_blank" rel="noreferrer">
           Open the site ↗
         </a>
