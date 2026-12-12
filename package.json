@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/email-resend": "3.95.0",
     "@payloadcms/next": "3.95.0",
