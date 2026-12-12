@@ -124,7 +124,6 @@ export const EFFECTS = [
   o('hearts', 'Hearts', '爱心'),
   o('confetti', 'Confetti', '彩纸'),
   o('bubbles', 'Bubbles', '泡泡'),
-  o('lights', 'Spotlights', '聚光灯'),
 ] as const
 
 /** The three sliders: 0 to SLIDER_MAX. */

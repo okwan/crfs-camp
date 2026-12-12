@@ -24,8 +24,8 @@ export const REST: Record<JointName, V3> = {
   hips: [0, 0, 0],
   spine: [0, 0, 0],
   head: [0, 0, 0],
-  lSh: [0, 0, 0.13],
-  rSh: [0, 0, -0.13],
+  lSh: [0, 0, 0.34],
+  rSh: [0, 0, -0.34],
   lEl: [-0.2, 0, 0],
   rEl: [-0.2, 0, 0],
   lHand: [0, 0, 0],
@@ -68,8 +68,8 @@ export function idle(t: number, type: string, hasMic: boolean): Pose {
       lift: Math.abs(b) * 0.035,
       hips: [0, 0, b * 0.05],
       spine: [0, 0, -b * 0.04],
-      lSh: [b * 0.25, 0, 0.16],
-      rSh: [-b * 0.25, 0, -0.16],
+      lSh: [b * 0.25, 0, 0.38],
+      rSh: [-b * 0.25, 0, -0.38],
       lEl: [-0.6, 0, 0],
       rEl: [-0.6, 0, 0],
       head: [0, 0, b * 0.07],
@@ -83,7 +83,7 @@ export function idle(t: number, type: string, hasMic: boolean): Pose {
       lEl: [-1.2, 0.6, 0],
     })
   } else {
-    Object.assign(pose, { center: [0, 0, S(t * 1.2) * 0.035], lSh: [-0.1, 0, 0.2] })
+    Object.assign(pose, { center: [0, 0, S(t * 1.2) * 0.035], lSh: [-0.1, 0, 0.3] })
   }
   if (hasMic) Object.assign(pose, MIC_ARM)
   return pose

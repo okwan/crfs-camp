@@ -15,6 +15,8 @@ async function signIn(page: Page, email: string) {
 }
 
 test.describe('Attendance', () => {
+  // One at a time: two of these tests sign in the same leader.
+  test.describe.configure({ mode: 'serial' })
   test('a leader takes attendance and it is saved', async ({ page }) => {
     await signIn(page, 'leader@crfs.test')
     await page.getByRole('link', { name: 'Take attendance' }).click()
@@ -50,7 +52,7 @@ test.describe('Attendance', () => {
   })
 
   test('parents are emailed once when their child stays marked absent', async ({ page }) => {
-    // Password sign-in: the other attendance test uses this leader's email link.
+    // By password. This file runs in order, so it can't race the email link of the test above.
     const login = await page.request.post('http://localhost:3000/api/users/login', {
       data: { email: 'leader@crfs.test', password: 'camp2027!' },
     })
