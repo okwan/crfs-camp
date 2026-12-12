@@ -9,6 +9,11 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (see Dockerfile and DEPLOY.md).
   output: 'standalone',
+  // The organizer guide's text and screenshots are read from disk at runtime (src/guide).
+  outputFileTracingIncludes: {
+    '/admin/[[...segments]]': ['./src/guide/*.md'],
+    '/api/[...slug]': ['./src/guide/images/*'],
+  },
   images: {
     localPatterns: [
       {

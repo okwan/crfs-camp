@@ -26,6 +26,7 @@ import { Users } from './collections/Users'
 import { migrations } from './migrations'
 import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
+import { guideImagesEndpoint } from './guide/imagesEndpoint'
 
 // Local testing only: with DEV_AUTO_LOGIN=true in .env, `pnpm dev` signs you into
 // the CMS as the seeded organizer (see src/scripts/seed.ts). Never active in production.
@@ -52,8 +53,14 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo', Icon: '/components/admin/Icon' },
       beforeDashboard: ['/components/admin/Welcome'],
+      afterNavLinks: ['/components/admin/guide/GuideNavLink'],
+      views: {
+        // The organizer how-to guide (src/guide), at /admin/guide.
+        guide: { Component: '/components/admin/guide/GuideView', path: '/guide' },
+      },
     },
   },
+  endpoints: [guideImagesEndpoint],
   collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Performers, Videos, Stars, Votes, Contests, Media, Users],
   globals: [SignupSettings, SiteSettings],
   // Content is written in English and Simplified Chinese.
