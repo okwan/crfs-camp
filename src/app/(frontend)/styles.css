@@ -654,11 +654,7 @@ h2 {
   margin-bottom: 0.75rem;
 }
 
-.auth-form input[type='email']:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 1px;
-  border-color: var(--stage);
-}
+
 
 .auth-form input[aria-invalid='true'] {
   border-color: #b3261e;
@@ -808,6 +804,7 @@ a.cta {
 .field select,
 .field textarea {
   min-height: 48px;
+  margin: 0;
   padding: 0.6rem 0.85rem;
   border: 1.5px solid #9fb2b8;
   border-radius: 12px;
@@ -821,12 +818,28 @@ a.cta {
   resize: vertical;
 }
 
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 1px;
+/* iPhone Safari draws an inner shadow on text boxes and zooms the page in when a
+   box's text is under 16px; both make fields look like they move on tap. */
+.field input:not([type='radio']):not([type='checkbox']):not([type='date']),
+.field textarea,
+.auth-form input[type='email'] {
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: max(16px, 1em);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.auth-form input[type='email']:focus {
+  /* The box keeps its exact size and spot when focused: only the border colour
+     changes, and the halo is a shadow hugging the border (no outline with a gap,
+     which made the field look like it jumped outward). The transparent outline
+     still shows in Windows high-contrast mode. */
+  outline: 2px solid transparent;
+  outline-offset: 0;
   border-color: var(--stage);
+  box-shadow: 0 0 0 3px rgb(63 169 204 / 0.45);
 }
 
 [aria-invalid='true'] {
