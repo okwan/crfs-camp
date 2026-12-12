@@ -1,5 +1,6 @@
 import { decodeIdToken } from 'arctic'
 import { cookies } from 'next/headers'
+import { siteUrl } from '@/auth/siteUrl'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
   const jar = await cookies()
   const rawLocale = jar.get(GOOGLE_COOKIES.locale)?.value ?? ''
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale
-  const fail = () => NextResponse.redirect(new URL(`/${locale}/sign-in?error=google`, request.url))
+  const fail = () => NextResponse.redirect(siteUrl(`/${locale}/sign-in?error=google`, request))
 
   const code = url.searchParams.get('code')
   const state = url.searchParams.get('state')
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
     })
   }
 
-  const response = NextResponse.redirect(new URL(`/${locale}/account`, request.url))
+  const response = NextResponse.redirect(siteUrl(`/${locale}/account`, request))
   // Clear the temporary Google cookies first: response.cookies rewrites every Set-Cookie
   // header, so the session cookie must be appended after it.
   for (const name of Object.values(GOOGLE_COOKIES)) response.cookies.delete(name)

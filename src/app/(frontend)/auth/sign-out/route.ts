@@ -1,3 +1,4 @@
+import { siteUrl } from '@/auth/siteUrl'
 import { NextResponse } from 'next/server'
 import { createLocalReq, getPayload, logoutOperation } from 'payload'
 import { generateExpiredPayloadCookie } from 'payload/shared'
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const response = NextResponse.redirect(new URL(`/${locale}`, request.url), 303)
+  const response = NextResponse.redirect(siteUrl(`/${locale}`, request), 303)
   response.headers.append(
     'Set-Cookie',
     generateExpiredPayloadCookie({

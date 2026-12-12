@@ -1,3 +1,4 @@
+import { siteUrl } from '@/auth/siteUrl'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
@@ -19,10 +20,10 @@ export async function POST(request: Request) {
   const user = email && token ? await redeemMagicLink(payload, { email, token }) : null
 
   if (!user) {
-    return NextResponse.redirect(new URL(`/${locale}/sign-in?error=link`, request.url), 303)
+    return NextResponse.redirect(siteUrl(`/${locale}/sign-in?error=link`, request), 303)
   }
 
-  const response = NextResponse.redirect(new URL(`/${locale}/account`, request.url), 303)
+  const response = NextResponse.redirect(siteUrl(`/${locale}/account`, request), 303)
   response.headers.append('Set-Cookie', await createSessionCookie(payload, user))
   return response
 }
