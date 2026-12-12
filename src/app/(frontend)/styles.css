@@ -2444,6 +2444,32 @@ html[data-intro='skip'] .intro-screen {
   gap: 1rem;
 }
 
+/* Privacy and Terms links under the footer text */
+.footer-legal {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.footer-legal a {
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+
+/* ---------- Privacy policy and terms ---------- */
+.legal-body {
+  max-width: 44rem;
+}
+
+.legal-body h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.legal-body p {
+  margin: 0 0 0.75rem;
+  line-height: 1.6;
+}
+
 /* ---------- Build-A-Star ---------- */
 
 .star-hero h1 {
