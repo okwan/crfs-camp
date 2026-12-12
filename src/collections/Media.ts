@@ -20,5 +20,6 @@ export const Media: CollectionConfig = {
       localized: true,
     },
   ],
-  upload: true,
+  // On a hosted site, point MEDIA_DIR at a persistent disk (for example /data/media).
+  upload: { staticDir: process.env.MEDIA_DIR || 'media' },
 }

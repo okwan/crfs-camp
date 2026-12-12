@@ -66,6 +66,11 @@ and the public site share it. Only organizers and leaders can open `/admin`.
 
 CMS content fields marked as localized can be written in both languages; Chinese falls back to English when empty.
 
+## Putting it online
+
+See [DEPLOY.md](DEPLOY.md): Docker image, Railway steps, sample data on a test site, and
+why collection changes now need a migration (`pnpm payload migrate:create <name>`).
+
 ## Scripts
 
 - `pnpm dev`, `pnpm build`, `pnpm start`

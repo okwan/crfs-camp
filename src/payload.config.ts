@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { zh } from '@payloadcms/translations/languages/zh'
 import path from 'path'
@@ -22,6 +23,7 @@ import { Stars } from './collections/Stars'
 import { Votes } from './collections/Votes'
 import { Seasons } from './collections/Seasons'
 import { Users } from './collections/Users'
+import { migrations } from './migrations'
 import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
 
@@ -85,7 +87,37 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // Local dev changes the database to match the collections automatically ("push").
+    // A hosted site never does: it runs the migrations in src/migrations when it starts
+    // (the Docker image sets RUN_MIGRATIONS_ON_START=true). Not for a local `pnpm start`
+    // on a database that dev mode built, which migrations would clash with.
+    // Set PAYLOAD_DB_PUSH=false when running a script (such as the seed) against a hosted database.
+    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    prodMigrations: process.env.RUN_MIGRATIONS_ON_START === 'true' ? migrations : undefined,
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Hosted site without a disk (such as a free tier): keep photos and images in
+    // S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3) when S3_BUCKET is set.
+    // Files are still served through the app, so private albums keep their access checks.
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      // Same database columns with or without storage, so migrations match every setup.
+      alwaysInsertFields: true,
+      collections: {
+        photos: { prefix: 'photos' },
+        media: { prefix: 'media' },
+      },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT || undefined,
+        region: process.env.S3_REGION || 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  ],
 })
