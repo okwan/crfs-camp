@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { zh } from '@payloadcms/translations/languages/zh'
 import path from 'path'
@@ -95,5 +96,28 @@ export default buildConfig({
     prodMigrations: process.env.RUN_MIGRATIONS_ON_START === 'true' ? migrations : undefined,
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Hosted site without a disk (such as a free tier): keep photos and images in
+    // S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3) when S3_BUCKET is set.
+    // Files are still served through the app, so private albums keep their access checks.
+    s3Storage({
+      enabled: Boolean(process.env.S3_BUCKET),
+      // Same database columns with or without storage, so migrations match every setup.
+      alwaysInsertFields: true,
+      collections: {
+        photos: { prefix: 'photos' },
+        media: { prefix: 'media' },
+      },
+      bucket: process.env.S3_BUCKET || '',
+      config: {
+        endpoint: process.env.S3_ENDPOINT || undefined,
+        region: process.env.S3_REGION || 'auto',
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  ],
 })

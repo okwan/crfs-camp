@@ -480,9 +480,9 @@ async function seed() {
   }
   log('sample updates')
 
-  // Placeholder album photos (drawn here, no real children). Skipped for a hosted database:
-  // the files would be saved on this computer, not on the site's disk. Upload some in the CMS instead.
-  const palette = isLocalDb ? [
+  // Placeholder album photos (drawn here, no real children). Skipped for a hosted database that
+  // keeps files on its own disk (no S3_BUCKET): they would be saved on this computer instead.
+  const palette = isLocalDb || process.env.S3_BUCKET ? [
     ['#0f3946', '#fec96b'],
     ['#3fa9cc', '#ffffff'],
     ['#cc969f', '#292929'],

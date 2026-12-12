@@ -16,6 +16,25 @@ which reads `railway.json`.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google sign-in. Add `<NEXT_PUBLIC_SERVER_URL>/auth/google/callback` as a redirect URI in Google Cloud, and add testers as test users while the app is in testing mode. |
 | `ANTHROPIC_API_KEY` | Optional. Without it, Build-A-Star uses its built-in story maker. |
 | `PHOTOS_DIR`, `MEDIA_DIR` | Already set in the image to `/data/photos` and `/data/media`. Mount the disk at `/data`. |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Instead of a disk: keep photos and images in S3-compatible storage (Supabase Storage, Cloudflare R2, AWS S3). Files are still served through the app, so private albums keep their access checks. |
+
+## Free setup: Render + Supabase
+
+Costs nothing, for testing. Limits: the site sleeps after 15 minutes without visitors and takes
+about a minute to wake; Supabase gives 500 MB of database and 1 GB of files (roughly 1,500 camp
+photos) and pauses a project after a week with no activity (wake it from the Supabase dashboard).
+
+1. **Supabase** (supabase.com, free plan): create a project in a US West region and save its database password.
+   - **Database URL:** Connect, *Session pooler* string (works over IPv4), with the password filled in.
+   - **Storage:** Storage, New bucket `camp-files`, **private**. Then Storage, Settings, *S3 access keys*:
+     create a key, and note the endpoint (`https://<project>.storage.supabase.co/storage/v1/s3`) and region.
+2. **Render** (render.com, free): New, Blueprint, connect GitHub and pick `okwan/crfs-camp`.
+   It reads `render.yaml` and asks for the values above (`S3_BUCKET=camp-files`).
+   `PAYLOAD_SECRET` is generated for you.
+3. After the first deploy, copy the `https://….onrender.com` address into `NEXT_PUBLIC_SERVER_URL`
+   and redeploy. Then open `<address>/admin`.
+
+The seed (below) also uploads its sample album photos when the `S3_…` variables are set.
 
 ## Railway, step by step
 
@@ -42,7 +61,7 @@ DATABASE_URL="<public database url>" PAYLOAD_DB_PUSH=false SEED_PASSWORD="<a pri
 This adds the sample season, camps, schedules, families and test accounts (`organizer@crfs.test`,
 `leader@crfs.test`, `parent@crfs.test` and the sample families), all with your `SEED_PASSWORD`.
 The seed refuses a hosted database without both variables, because the default password is
-public in this repo. Sample album photos are skipped there: upload a few in the CMS instead.
+public in this repo. Sample album photos are skipped there unless the `S3_…` variables are set too.
 Never seed the real site once families use it: the seed replaces the 2027 season's camps.
 
 ## Changing collections after the site is live
