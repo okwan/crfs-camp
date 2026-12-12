@@ -76,3 +76,192 @@ html[data-theme='dark'] {
 .crfs-welcome-links {
   margin: 0;
 }
+
+// Organizer guide at /admin/guide (src/components/admin/guide).
+.crfs-guide {
+  padding-block: calc(var(--base) * 1.5) calc(var(--base) * 4);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--base) * 0.75);
+    padding-bottom: calc(var(--base) * 1);
+    margin-bottom: calc(var(--base) * 1.5);
+    border-bottom: 1px solid var(--theme-elevation-100);
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.2;
+    }
+  }
+
+  &__lang {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--theme-elevation-200);
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--crfs-teal);
+      color: var(--crfs-teal);
+    }
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: calc(var(--base) * 2.5);
+    align-items: start;
+  }
+
+  &__toc {
+    position: sticky;
+    top: calc(var(--base) * 1);
+    padding: calc(var(--base) * 0.75) calc(var(--base) * 1);
+    border-radius: 12px;
+    border-left: 6px solid var(--crfs-sun);
+    background: var(--theme-elevation-50);
+
+    p {
+      margin: 0 0 0.5rem;
+      font-weight: 700;
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    a {
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__body {
+    max-width: 46rem;
+    font-size: 1rem;
+    line-height: 1.65;
+
+    h2 {
+      margin: calc(var(--base) * 2.5) 0 calc(var(--base) * 0.75);
+      padding-top: calc(var(--base) * 0.5);
+      font-size: 1.5rem;
+      scroll-margin-top: calc(var(--base) * 1);
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    h3 {
+      margin: calc(var(--base) * 1.75) 0 calc(var(--base) * 0.5);
+      font-size: 1.15rem;
+      scroll-margin-top: calc(var(--base) * 1);
+    }
+
+    p,
+    ul,
+    ol {
+      margin: 0 0 calc(var(--base) * 0.75);
+    }
+
+    li + li {
+      margin-top: 0.3rem;
+    }
+
+    li > ul {
+      margin-top: 0.3rem;
+    }
+
+    // "Each summer, in order" is a checklist.
+    li:has(> input[type='checkbox']) {
+      list-style: none;
+      margin-left: -1.2rem;
+
+      input {
+        margin-right: 0.5rem;
+      }
+    }
+
+    a {
+      color: var(--crfs-teal);
+    }
+
+    code {
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      background: var(--theme-elevation-100);
+      font-size: 0.9em;
+    }
+
+    table {
+      width: 100%;
+      margin: 0 0 calc(var(--base) * 1);
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--theme-elevation-150);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--theme-elevation-50);
+    }
+
+    figure {
+      margin: calc(var(--base) * 1) 0 calc(var(--base) * 1.5);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: 80vh;
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgb(0 0 0 / 8%);
+    }
+
+    figure.is-phone {
+      max-width: 22rem;
+    }
+
+    figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--theme-elevation-600);
+    }
+  }
+
+  &__top {
+    margin-top: calc(var(--base) * 2);
+  }
+
+  @media (max-width: 900px) {
+    &__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(var(--base) * 1.25);
+    }
+
+    &__toc {
+      position: static;
+    }
+  }
+}

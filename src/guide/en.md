@@ -1,0 +1,368 @@
+# CRFS Camp App: How-To Guide for Organizers
+
+## Getting started
+
+Everything organizers change on the camp website happens in one place: the **admin area**, at your site's address followed by **/admin**. For now that's the test site, [crfs-camp.onrender.com/admin](https://crfs-camp.onrender.com/admin). You never need to touch code.
+
+**Test site note:** the test site goes to sleep after 15 minutes with no visitors, so the first visit can take about a minute to load. After that it's quick.
+
+Shorter handouts to share, each in English and Chinese: the [Leader Quick Guide](https://claude.ai/artifact/VQa3DxYdx8tDMVzhkEXx1m) and [How to Sign Up (for Parents)](https://claude.ai/artifact/LQcimvfpvtbFu7J1sWAJNu).
+
+The website has two sides:
+
+- **The public site** is what families see: the home page, camp sign-up, schedule, photo albums, Build-A-Star, Watch, Donate and Contact. It comes in English and Simplified Chinese.
+- **The admin area** is where you set up camps, see sign-ups, post updates, upload photos and approve Build-A-Star entries.
+
+### Who can do what
+
+| Role | What they can do |
+| --- | --- |
+| Organizer | Everything in the admin area: camps, sign-ups, payments, updates, photos, Build-A-Star, site settings. |
+| Leader | Take attendance, check kids in, and add photos for the camps they lead. They can open the admin area but see only their own camps. |
+| Parent or guardian | Sign up their children, see tickets, schedule and photos. They cannot open the admin area. |
+
+### Signing in
+
+Nobody needs a password.
+
+1. Go to the site and tap **Sign in**.
+2. Choose **Continue with Google**, or type your email and tap the button to get a sign-in link.
+3. Open the email and tap the link within 15 minutes. Each link works once.
+4. Once signed in, go to **/admin**. You can also use the links under **My account**.
+
+![The sign-in page: type your email to get a sign-in link](/api/guide-images/phone-signin.webp)
+
+### Making someone an organizer or leader
+
+Everyone starts as a parent. To give a new helper more access:
+
+1. Ask them to sign in to the site once, so their account exists.
+2. In the admin area, open **Users** and click their email.
+3. Change **Role** to **Organizer** or **Leader**, then click **Save**.
+4. For a leader, also open each camp they lead and add them under **Leaders** (see the next section).
+
+![The Users list, showing each person's role](/api/guide-images/admin-users.webp)
+
+### The dashboard
+
+The first page of the admin area says hello and shows today's to-dos: how many sign-ups are waiting for an e-transfer, and how many Build-A-Star entries need approval. Click a line to jump straight to that list. Below it are shortcuts to **Take attendance**, **Camp photos** and **Open the site**.
+
+![The admin dashboard, with today's to-dos at the top](/api/guide-images/admin-dashboard.webp)
+
+The menu on the left groups everything:
+
+| Menu group | What's in it |
+| --- | --- |
+| Camps | Seasons, Camps, Updates, Photos |
+| Sign-ups | Registrations, Campers, Attendance, Sign-up settings |
+| Build-A-Star | Contests, Stars, Votes |
+| Stage | Performance team, Videos |
+| Other | Users, Media (public pictures), Contact and donations |
+
+**Tip: writing in two languages.** Fields like camp names and descriptions can hold an English and a Chinese version. Use the **Locale** menu at the top right of the admin area to switch between English and 简体中文. If the Chinese is left empty, the site shows the English.
+
+## Setting up a summer: seasons and camps
+
+Each summer is a **season** (for example, "Summer 2027"), and each season holds its **camps**. Set up the season first, then add its camps. Nothing is hard-coded, so you repeat this every year.
+
+### Create the season
+
+1. Open **Camps → Seasons** and click **Create New**.
+2. Fill in **Name** (like "CRFS Summer Camps 2027") and **Year**.
+3. Set **Sign-up opens** and **Sign-up closes**. Families can only sign up between these dates; before, the sign-up page says when it opens, and after, it says sign-up is closed.
+4. Optionally upload a **Poster**.
+5. Leave **Status** on **Draft (hidden)** while you work. Switch it to **Published** when you're ready for families to see it, then click **Save**.
+
+![A season: name, year, status and sign-up dates](/api/guide-images/admin-season.webp)
+
+The site always shows the newest published season. When a summer is over, set its status to **Archived**.
+
+### Add a camp
+
+1. Open **Camps → Camps** and click **Create New**.
+2. Choose the **Season** and type the camp's **Name** and a short **Summary**.
+3. Set the **Start date** and **End date**.
+4. Fill in **Min age** and **Max age**. The sign-up form turns away a child who is too young or too old on the first day of camp.
+5. Set **Capacity** (the number of campers). Families see the spots left, and the camp shows as **Full** when they're gone. Leave it empty for no limit.
+6. Set the **Price** in Canadian dollars per camper.
+7. Add the **Location** and a longer **Description**.
+8. Under **Leaders**, pick the leaders for this camp. Only people whose role is Leader appear here.
+9. Click **Save**.
+
+![Editing a camp: season, name, dates, ages, capacity and price, with the album and absence-email settings on the right](/api/guide-images/admin-camp.webp)
+
+Two settings sit in the right-hand column:
+
+- **Photo album closes on**: after this date, families can no longer see this camp's photos. Leave it empty to keep the album open.
+- **Email parents when their child is marked absent**: on by default. See *Attendance and check-in* below.
+
+### Build the daily schedule
+
+The schedule lives inside each camp, so families see it on the **Schedule** page.
+
+1. Open the camp and scroll to **Schedule**.
+2. Click **Add Day**. Type the **Day** number (Day 1 is the first day of camp) and an optional **Theme**, like "Welcome day".
+3. Inside the day, click **Add Activity** for each item. Give a **Start** time, an optional **End** time, the **Activity** and the **Place**.
+4. Repeat for each day, then click **Save**.
+
+![A camp's schedule: Day 1 with its theme and activities](/api/guide-images/admin-schedule.webp)
+
+Times use the 24-hour clock: write `09:00` or `15:30`, not "3:30 pm".
+
+**Tip: reusing a camp next year.** Days are counted from the start of camp, not by date. Open last year's camp, use **Duplicate** from the menu at the top right, then change the season and dates. The whole schedule comes along and still lines up.
+
+## Sign-ups and payments
+
+Families sign up on the site and pay by e-transfer. Your job is to set the waiver and payment details once, then mark each sign-up **Paid** when the money arrives.
+
+### What families go through
+
+1. A parent signs in and taps **Sign up**.
+2. They add each child (name, birthday, allergies, medical notes, support needs, emergency contact), pick a camp, choose photo and video consent, and type their name to sign the waiver.
+3. They get a **ticket** by email and on the site. Each ticket has a **reference code** and a QR code for drop-off.
+4. The ticket tells them how much to send, where to send it, and to put the reference code in the e-transfer message.
+
+![What parents see when they sign up: each camp with its price, dates, ages and spots left](/api/guide-images/phone-signup.webp)
+
+One sign-up is one child in one camp. Two kids in the same camp make two sign-ups, each with its own code.
+
+### Set the waiver and payment details
+
+Do this before sign-up opens.
+
+1. Open **Sign-ups → Sign-up settings**.
+2. Paste the waiver into **Waiver text**. Leave a blank line between paragraphs. Switch the language at the top to add the Chinese version.
+3. Change **Waiver version** whenever the wording changes, for example from `2027-v1` to `2027-v2`. Each sign-up remembers which version the parent agreed to.
+4. Put the e-transfer address in **Payment email**. Until it's filled in, tickets say payment details are coming soon.
+5. Use **Payment note** for anything else, such as the payment deadline or the security answer.
+6. Click **Save**.
+
+![Sign-up settings: waiver version, waiver text, payment email and payment note](/api/guide-images/admin-signup-settings.webp)
+
+### Mark a sign-up as paid
+
+The dashboard shows how many sign-ups are waiting for an e-transfer. When one comes in:
+
+1. Copy the reference code from the e-transfer message.
+2. Open **Sign-ups → Registrations** and paste the code into the search box.
+3. Open the sign-up and change **Status** to **Paid**.
+4. Click **Save**.
+
+![Registrations waiting for payment, searchable by ticket code](/api/guide-images/admin-registrations.webp)
+
+![One sign-up: change Status from Awaiting payment to Paid, then Save](/api/guide-images/admin-registration.webp)
+
+The family gets a "Payment received" email in their language right away, and the date paid is filled in for you. It only sends once, so saving again won't email them twice.
+
+Parents can cancel a sign-up themselves from their ticket, under **Can't make it?**. Refunds aren't handled in the app, so sort those out by e-transfer. To cancel a sign-up yourself, set **Status** to **Cancelled**. The spot opens up again, and leaders are warned not to check that child in. Use **Organizer notes** for anything private, like "paid $50 of $120, rest coming Friday".
+
+### Where to find family details
+
+| You want | Open |
+| --- | --- |
+| A child's allergies, medical notes, emergency contact | Sign-ups → Campers |
+| Who signed up for which camp, consent, waiver signature | Sign-ups → Registrations |
+| The parent's email and phone | Users |
+
+Leaders see the same essentials (allergies, consent and emergency contact) on the roll call, for their own camps only.
+
+## Posting updates
+
+Updates are short news posts, like "Bring a swimsuit on Thursday" or "Pickup is at 3:30 today". They appear on the **Schedule** page and on each family's ticket, and you can email them to families too.
+
+1. Open **Camps → Updates** and click **Create New**.
+2. Write a **Title** and the **Body**. Leave a blank line between paragraphs. Switch the language at the top to add a Chinese version.
+3. Choose the **Season**. Under **Camps**, pick the camps it's for, or leave it empty to post it to every camp that season.
+4. Tick **Important** for anything urgent. It's highlighted on the site, and the email subject says it's important.
+5. Tick **Email families** to send it to every family signed up for those camps. Each family gets it in their own language.
+6. Click **Save**.
+
+![Posting a new update, with Email families ticked](/api/guide-images/admin-update-new.webp)
+
+The email goes out when you save. Afterwards, **Emailed at** and **Families emailed** show when it went and to how many families. Fixing a typo later updates the site but won't send the email again, so check the wording before you save.
+
+## Photos and albums
+
+Each camp has a private photo album. Only families with a child in that camp, plus staff, can see it. Photos are grouped by camp day automatically.
+
+**Before you upload, check consent.** Some parents say no to photos. The album page lists any campers without photo consent, and the roll call marks them too. Leave those children out of every photo you share.
+
+### Add photos from your phone (easiest)
+
+1. On the site, go to **My account → Camp photos** (or **Camp photos** on the admin dashboard) and open the camp's album.
+2. Read the list of campers without photo consent.
+3. Tap **Choose photos** and pick as many as you like.
+4. Add a caption if you want, then tick **Everyone in these photos has photo consent**.
+5. Photos upload one by one. If some fail, choose those again.
+
+![A leader's view of a camp album: the no-consent list, the consent box and Choose photos, then photos grouped by day](/api/guide-images/phone-photos.webp)
+
+Photos are resized and their location data is removed before they're shared. Leaders can add photos only to the camps they lead.
+
+### Add or manage photos in the admin area
+
+Open **Camps → Photos**. Click **Create New** to upload, choose the **Camp**, and tick the consent box (it won't save without it). From the list you can also:
+
+- **Hide a photo**: open it and tick **Hide from families**. Use this for a photo that shouldn't be shared after all. Staff still see it.
+- **Delete a photo**: open it and choose **Delete** from the menu at the top right.
+
+### Closing an album
+
+Set **Photo album closes on** in the camp's settings (see *Setting up a summer*). After that date, families see a note that the album has closed, so remind them to save their favourites. Staff can still see the photos and delete them under **Photos**. Nothing is deleted automatically.
+
+### Public pictures are different
+
+The camp poster and performer photos are public, so they go in **Media**, not Photos. Every Media picture needs **Alt** text: a short description for people who use screen readers, like "Kids dancing on stage at the 2026 showcase".
+
+## Attendance and check-in
+
+Leaders take attendance on their phones. There are two ways: scan each child's ticket at drop-off, or tap through the roll call. Both save to the same place.
+
+### Check in at drop-off with the QR code
+
+1. The parent shows the QR code on their ticket (on their phone or printed).
+2. The leader scans it with the phone camera and opens the link. Sign in first if asked, then scan again.
+3. Tap **Check in: here**, or **Here, but late**.
+
+![A family's ticket: payment details with the reference code, and the QR code to show at drop-off](/api/guide-images/phone-ticket.webp)
+
+The check-in page also warns the leader if the sign-up was cancelled (don't check that child in; talk to an organizer) or if payment hasn't been marked as received yet.
+
+### Take the roll call
+
+1. On the site, go to **My account → Take attendance** and choose the camp.
+2. Today's camp day opens. Tap **Here**, **Late** or **Absent** for each child. Use the day tabs at the top to look at another day.
+3. Tap **Details** on a child to see allergies, medical notes, support needs, the parent's phone and the emergency contact. Children without photo or video consent are marked **No photos** or **No video**.
+
+![The roll call on a phone: day tabs, the running count, Here / Late / Absent buttons, and allergy and consent tags](/api/guide-images/phone-rollcall.webp)
+
+The top of the list counts who's here, late, absent and not yet marked. Marks made by other leaders show up every 15 seconds.
+
+**No signal?** Keep tapping. The roll call saves the marks on the phone and sends them when the connection comes back. It shows how many are waiting.
+
+### Absence emails
+
+- **To parents:** when a child is marked absent, their parent gets an email 10 minutes later, asking them to call the camp if it's a surprise. The wait lets a leader fix a wrong tap first. Each family gets at most one per child per day. To turn this off for a camp, untick **Email parents when their child is marked absent** in the camp's settings.
+- **To leaders:** tap **Email absence summary to leaders** at the bottom of the roll call. Every leader of the camp and the camp inbox get a list of who is absent, with parent phone numbers.
+
+### Download attendance
+
+At the bottom of the roll call, tap **Download the whole camp (spreadsheet)** for every day's marks in one file that opens in Excel or Google Sheets. Organizers can also browse and fix marks in the admin area under **Sign-ups → Attendance**.
+
+## Build-A-Star contest
+
+Build-A-Star lets kids design their own 3D star character, get a name and short story for it, and enter it in a contest. Families then vote for their favourites. A parent must be signed in for a child to play.
+
+A contest runs in four stages. You set the dates once; the site moves through them by itself.
+
+| Stage | What families see | What you do |
+| --- | --- | --- |
+| 1. Entries open | Kids build stars and enter them | Approve entries as they arrive |
+| 2. Entries closed | "Stars are being checked before voting opens" | Finish approving |
+| 3. Voting open | Families vote on approved stars | Nothing |
+| 4. Results | "Winners coming soon", then the winners | Check the votes, then tick **Show the winners** |
+
+### Set up a contest
+
+1. Open **Build-A-Star → Contests** and click **Create New**.
+2. Give it a **Name** and **Year**, and an optional **Theme**, like "Stars of the ocean". The theme is shown to kids and used for the stories.
+3. Set **Entries open** and **Entries close** (date and time).
+4. Set **Voting opens** and **Voting closes**.
+5. Set **Generations per account**: how many star stories one family can make (10 if left empty). This keeps the cost of AI story writing low.
+6. Set **Votes per account**: how many votes each family gets (3 if left empty). They can't vote twice for the same star or for their own.
+7. Click **Save**.
+
+![A contest: theme, entry and voting dates, story and vote limits, and Show the winners](/api/guide-images/admin-contest.webp)
+
+The newest contest whose entry date has started is the one kids play.
+
+### Approve entries
+
+Nothing a child makes is public until you approve it. The dashboard shows how many entries are waiting.
+
+1. Open **Build-A-Star → Stars**. Entries to check show **Waiting for approval**.
+2. Open one and read the **Star name**, **Made by** name and both **Stories**. Make sure nothing is unkind or shares personal details, like a last name or school.
+3. Set **Status** to **Approved (public)** to add it to the gallery, or **Not approved** to keep it out.
+4. Use **Moderator note** for a private reason. Families don't see it.
+5. Click **Save**.
+
+![A star entry: status, star name, maker's first name and both stories](/api/guide-images/admin-star.webp)
+
+You can fix a small problem yourself, such as removing a last name from **Made by**, before approving. Only the star's name, story, picture and the child's first name or nickname are ever shown publicly.
+
+### Publish the winners
+
+Vote counts stay hidden while voting is open.
+
+1. After voting closes, open **Build-A-Star → Stars** and sort by **Votes** to check the results.
+2. Open the contest and tick **Show the winners**.
+3. Click **Save**. The Build-A-Star page now shows the winners. Stars with the same number of votes share a place.
+
+## Performers, videos, donations and contact
+
+### Performance team
+
+The performance team appears on the home page (the first four) and on the **Watch** page.
+
+1. First upload their photo to **Media**, with alt text.
+2. Open **Stage → Performance team** and click **Create New**.
+3. Add their **Name**, **Role** (dancer, singer, actor, musician or director), a short **Bio** (up to 400 characters) and the **Photo**.
+4. Set **Order**: lower numbers come first.
+5. Keep **Show on the site** ticked. Untick it to hide someone without deleting them, for example between years.
+6. Click **Save**.
+
+### Videos
+
+Videos live on YouTube; the site plays them in place.
+
+1. Upload the video to YouTube and turn on captions there, so everyone can follow along.
+2. Open **Stage → Videos** and click **Create New**.
+3. Give it a **Title** and paste the **YouTube link**, like `https://youtu.be/...`.
+4. Pick the **Kind**: Trailer, Music video or Behind the scenes.
+5. Tick **Feature on the home page** to show it on the home page. If several are featured, the one with the lowest **Order** wins.
+6. Click **Save**. It appears on the **Watch** page.
+
+### Donations and contact details
+
+Open **Contact and donations** in the menu.
+
+- **Contact**: the camp email, general email, phone and website shown on the **Contact** page and in emails to families.
+- **Donate**: fill in any of these, and the **Donate** page shows only what's filled in.
+  - **Zeffy donation page URL** adds a "Donate online" button.
+  - **E-transfer email** is shown publicly for donations, so use an address you're happy to publish.
+  - **Cash cheque note** explains how to give by cash or cheque.
+
+Click **Save** after any change.
+
+## Quick reference
+
+### Each summer, in order
+
+- [ ] Create the season as a draft, with sign-up open and close dates
+- [ ] Add each camp: dates, ages, capacity, price, location, leaders
+- [ ] Add each camp's daily schedule
+- [ ] Check the waiver text, waiver version and payment email in Sign-up settings
+- [ ] Make new helpers leaders and add them to their camps
+- [ ] Publish the season
+- [ ] Mark sign-ups paid as e-transfers arrive
+- [ ] Set up the Build-A-Star contest dates
+- [ ] During camp: roll call each day, post updates, add photos
+- [ ] After camp: set each album's closing date, publish Build-A-Star winners, archive the season
+
+### Something's not right
+
+| Problem | Fix |
+| --- | --- |
+| A helper can't open the admin area | Their role is still Parent. Change it under Users. |
+| A leader can't see their camp on the roll call | Add them under Leaders in that camp's settings. |
+| Nobody can sign up | The season is still a draft, or today is outside the sign-up dates. |
+| A camp shows as Full | It reached its capacity. Raise Capacity, or cancel a sign-up to free a spot. |
+| A child was turned away for age | Their age on the first day is outside the camp's min or max age. |
+| Tickets say payment details are coming | Payment email is empty in Sign-up settings. |
+| A schedule time won't save | Use the 24-hour clock, like 15:30. |
+| A photo won't save | Tick the photo consent box. |
+| The sign-in link doesn't work | It expired after 15 minutes or was already used. Ask for a new one. |
+| A star isn't in the gallery | It still needs approving under Build-A-Star → Stars. |
+| The Chinese page shows English | The Chinese version of that field is empty. Switch language in the admin area and fill it in. |
+
+Still stuck? Contact the person who runs the website for CRFS.
