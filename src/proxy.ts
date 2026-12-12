@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { siteUrl } from './auth/siteUrl'
 import { defaultLocale, isLocale } from './i18n/config'
 
 // Sends visitors from "/" (and any path without a language) to /en/... or /zh/...,
@@ -12,8 +13,8 @@ export function proxy(request: NextRequest) {
   const accept = request.headers.get('accept-language')?.toLowerCase() ?? ''
   const locale = accept.startsWith('zh') ? 'zh' : defaultLocale
 
-  const url = request.nextUrl.clone()
-  url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`
+  const url = siteUrl(`/${locale}${pathname === '/' ? '' : pathname}`, request)
+  url.search = request.nextUrl.search
   return NextResponse.redirect(url)
 }
 

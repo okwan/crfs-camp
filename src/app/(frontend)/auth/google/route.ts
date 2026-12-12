@@ -1,4 +1,5 @@
 import { generateCodeVerifier, generateState } from 'arctic'
+import { siteUrl } from '@/auth/siteUrl'
 import { NextResponse } from 'next/server'
 
 import { GOOGLE_COOKIES, googleClient, googleEnabled } from '@/auth/google'
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   const locale = isLocale(raw) ? raw : defaultLocale
 
   if (!googleEnabled()) {
-    return NextResponse.redirect(new URL(`/${locale}/sign-in`, request.url))
+    return NextResponse.redirect(siteUrl(`/${locale}/sign-in`, request))
   }
 
   const state = generateState()
