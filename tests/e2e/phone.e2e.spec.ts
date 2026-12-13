@@ -106,8 +106,11 @@ test.describe('Phone: public pages', () => {
   }
 
   test('the menu fits and every link works by tap', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('crfs-intro-seen', '1'))
     await page.goto(`${BASE}/en`)
-    const links = page.locator('header nav a')
+    // The page streams in: until it lands, the real header sits in a hidden holder.
+    const links = page.locator('header nav.mainnav a')
+    await expect(links.first()).toBeVisible()
     const n = await links.count()
     expect(n).toBeGreaterThan(2)
     for (let i = 0; i < n; i++) {

@@ -1,3 +1,4 @@
+import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
 import { siteOrigin } from '../auth/google'
@@ -69,6 +70,17 @@ export async function sendDueParentNotices(payload: Payload): Promise<number> {
   return sent
 }
 
+/** Marks the family as told, unless someone already did. True when this call made the claim. */
+async function claimNotice(payload: Payload, attendanceId: number): Promise<boolean> {
+  const db = payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<{ rows: unknown[] }> } }
+  const res = await db.drizzle.execute(
+    sql`UPDATE attendance SET parent_notified_at = now()
+        WHERE id = ${attendanceId} AND status = 'absent' AND parent_notified_at IS NULL
+        RETURNING id`,
+  )
+  return res.rows.length === 1
+}
+
 /** Returns true when an email went out. Safe to call more than once: it sends at most one. */
 export async function notifyParent(payload: Payload, attendanceId: number): Promise<boolean> {
   const mark = await payload
@@ -94,13 +106,10 @@ export async function notifyParent(payload: Payload, attendanceId: number): Prom
   const camp = await payload.findByID({ collection: 'camps', id: campId, locale, depth: 0, overrideAccess: true })
   if (camp.emailParentsWhenAbsent === false) return false
 
-  // Claim it before sending, so two timers (say, absent → present → absent) can't both email.
-  await payload.update({
-    collection: 'attendance',
-    id: mark.id,
-    data: { parentNotifiedAt: new Date().toISOString() },
-    overrideAccess: true,
-  })
+  // Claim it before sending, in one database step, so two runs at once (a timer and the job,
+  // or the job started by two roll-call taps) can't both email. Only the run that flips
+  // parent_notified_at from empty gets a row back.
+  if (!(await claimNotice(payload, mark.id))) return false
 
   const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
   const t = getAttendanceDictionary(locale)

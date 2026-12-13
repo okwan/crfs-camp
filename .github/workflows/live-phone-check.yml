@@ -4,7 +4,8 @@
 name: Live site phone check
 
 on:
-  deployment_status:
+  # Vercel reports each deploy as a commit status named "Vercel" (it makes no GitHub deployments).
+  status:
   schedule:
     - cron: '0 15 * * *' # 7 or 8 a.m. in Vancouver
   workflow_dispatch:
@@ -15,10 +16,11 @@ on:
 
 jobs:
   phones:
-    # For deploys, only successful production ones.
+    # For deploys, only successful ones of main (production).
     if: >-
-      github.event_name != 'deployment_status' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+      github.event_name != 'status' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

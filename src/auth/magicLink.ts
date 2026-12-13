@@ -42,7 +42,16 @@ export async function sendMagicLink(
 ): Promise<{ devLink?: string; throttled?: boolean }> {
   const user = await findOrCreateParent(payload, { email: args.email, locale: args.locale })
 
-  const sentAt = user.loginTokenSentAt ? new Date(user.loginTokenSentAt).getTime() : 0
+  // loginTokenSentAt is a hidden field, so it has to be read with showHiddenFields
+  // (the user above never includes it, which used to let every request send a new link).
+  const withHidden = await payload.findByID({
+    collection: 'users',
+    id: user.id,
+    depth: 0,
+    overrideAccess: true,
+    showHiddenFields: true,
+  })
+  const sentAt = withHidden.loginTokenSentAt ? new Date(withHidden.loginTokenSentAt).getTime() : 0
   if (Date.now() - sentAt < RESEND_COOLDOWN_MS) return { throttled: true }
 
   const token = crypto.randomBytes(32).toString('base64url')
