@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "pnpm payload migrate && pnpm build",
+  "crons": [{ "path": "/jobs/absence-emails", "schedule": "0 1 * * *" }]
+}

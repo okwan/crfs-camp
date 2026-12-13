@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 import { notifyFamilies } from '../schedule/notify'
+import { runInBackground } from '../server/background'
 
 /** Schedule changes and news for families. Saving with "Email families" ticked sends it once. */
 export const Updates: CollectionConfig = {
@@ -115,19 +116,19 @@ export const Updates: CollectionConfig = {
         if (!context.sendUpdateEmails) return doc
         const { payload } = req
         // Send after the save finishes, so organizers aren't kept waiting on a long list.
-        setTimeout(() => {
-          notifyFamilies(payload, doc.id)
-            .then((count) =>
-              payload.update({
-                collection: 'updates',
-                id: doc.id,
-                data: { notifiedCount: count },
-                overrideAccess: true,
-                context: { fromNotifier: true },
-              }),
-            )
-            .catch((err) => payload.logger.error({ err }, 'Camp update emails failed'))
-        }, 1000)
+        runInBackground(
+          async () => {
+            const count = await notifyFamilies(payload, doc.id)
+            await payload.update({
+              collection: 'updates',
+              id: doc.id,
+              data: { notifiedCount: count },
+              overrideAccess: true,
+              context: { fromNotifier: true },
+            })
+          },
+          (err) => payload.logger.error({ err }, 'Camp update emails failed'),
+        )
         return doc
       },
     ],

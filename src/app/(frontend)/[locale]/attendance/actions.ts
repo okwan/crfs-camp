@@ -2,7 +2,8 @@
 
 import { getPayload } from 'payload'
 
-import { scheduleParentNotice } from '@/attendance/notifyParent'
+import { scheduleParentNotice, sendDueParentNotices } from '@/attendance/notifyParent'
+import { runInBackground } from '@/server/background'
 import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
 import type { AttendanceStatus } from '@/collections/Attendance'
 import { getCurrentUser } from '@/auth/currentUser'
@@ -87,6 +88,11 @@ export async function markAttendance(input: {
   ) {
     scheduleParentNotice(payload, saved.id)
   }
+  // Send any earlier absence emails that are now due (how they go out on Vercel between scheduled runs).
+  runInBackground(
+    () => sendDueParentNotices(payload),
+    (err) => payload.logger.error({ err }, 'Absence emails failed'),
+  )
   return { ok: true, markedAt: saved.updatedAt }
 }
 

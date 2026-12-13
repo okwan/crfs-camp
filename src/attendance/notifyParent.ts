@@ -19,13 +19,54 @@ export const absenceEmailDelay = () => {
   return process.env.NODE_ENV === 'production' ? 10 * 60_000 : 3_000
 }
 
-/** Waits, then emails the family if the mark is still "absent" and they haven't been told yet. */
+/** True on a host where the server only runs during requests (Vercel), so timers don't survive. */
+const serverless = () => Boolean(process.env.VERCEL)
+
+/**
+ * Waits, then emails the family if the mark is still "absent" and they haven't been told yet.
+ * On a long-running server this is a timer. On Vercel, sendDueParentNotices() picks it up
+ * instead: it runs after every roll-call tap and from a scheduled call to /jobs/absence-emails.
+ */
 export function scheduleParentNotice(payload: Payload, attendanceId: number) {
+  if (serverless()) return
   setTimeout(() => {
     notifyParent(payload, attendanceId).catch((err) =>
       payload.logger.error({ err, attendanceId }, 'Absence email to parent failed'),
     )
   }, absenceEmailDelay())
+}
+
+const vancouverToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' })
+
+/**
+ * Emails every family whose child was marked absent today at least the delay ago and hasn't
+ * been told yet. Returns how many emails went out. Safe to run often and in parallel.
+ */
+export async function sendDueParentNotices(payload: Payload): Promise<number> {
+  const cutoff = new Date(Date.now() - absenceEmailDelay()).toISOString()
+  const due = await payload.find({
+    collection: 'attendance',
+    where: {
+      and: [
+        { status: { equals: 'absent' } },
+        { parentNotifiedAt: { exists: false } },
+        { date: { greater_than_equal: vancouverToday() } },
+        { updatedAt: { less_than_equal: cutoff } },
+      ],
+    },
+    limit: 200,
+    depth: 0,
+    overrideAccess: true,
+  })
+  let sent = 0
+  for (const mark of due.docs) {
+    try {
+      if (await notifyParent(payload, mark.id)) sent++
+    } catch (err) {
+      payload.logger.error({ err, attendanceId: mark.id }, 'Absence email to parent failed')
+    }
+  }
+  return sent
 }
 
 /** Returns true when an email went out. Safe to call more than once: it sends at most one. */
