@@ -7,6 +7,7 @@ import React from 'react'
 import { hasRole } from '@/access/roles'
 import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
+import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
@@ -15,6 +16,8 @@ import config from '@/payload.config'
 import { choicesOf } from '@/star/StarCard'
 import { rankStars } from '@/star/ranking'
 import { KidThumb } from '@/star/KidThumb'
+import { PICTURE_PX, pictureUrl } from '@/star/pictureUrl'
+import { canSavePicture } from '@/star/pictures'
 import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
 
 import { VoteButton } from './VoteButton'
@@ -56,6 +59,7 @@ export default async function StarPage(props: { params: Promise<{ locale: string
   const canVote = phase === 'voting' && star.status === 'approved' && current
   const voted = canVote && user ? await myVotes(payload, user.id, current.id) : []
   const total = current?.votesPerAccount ?? 3
+  const picture = pictureUrl(locale, star)
 
   let place: number | null = null
   if (current && phase === 'results' && current.resultsPublished && star.status === 'approved') {
@@ -74,13 +78,18 @@ export default async function StarPage(props: { params: Promise<{ locale: string
     <>
       <SiteHeader locale={locale} path={`/star/${star.id}`} />
       <main id="main" tabIndex={-1} className="star-page">
+        <PageHead back={{ href: `/${locale}/star`, label: t.title }} overlap />
         <div className="wrap star-detail">
-          <p className="rollcall-back">
-            <Link href={`/${locale}/star`}>← {t.title}</Link>
-          </p>
           <div className="builder">
             <div className="builder-stage">
-              <KidThumb look={choicesOf(star)} className="builder-portrait" title={star.starName} px={560} />
+              <KidThumb
+                look={choicesOf(star)}
+                className="builder-portrait"
+                title={star.starName}
+                px={PICTURE_PX}
+                picture={picture}
+                saveTo={!picture && user && canSavePicture(user, star) ? `/${locale}/star/${star.id}/picture` : undefined}
+              />
               {star.catchphrase && (
                 <p className="builder-catch" aria-hidden="true">
                   “{star.catchphrase}”

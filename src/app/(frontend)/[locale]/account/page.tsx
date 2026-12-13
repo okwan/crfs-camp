@@ -138,7 +138,7 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
               <ul className="star-grid">
                 {stars.docs.map((s) => (
                   <li key={s.id}>
-                    <StarCard star={s} t={st} href={`/${locale}/star/${s.id}`} />
+                    <StarCard star={s} t={st} href={`/${locale}/star/${s.id}`} locale={locale} canSave />
                     <p className={`star-status status-${s.status}`}>
                       {s.status === 'approved'
                         ? st.statusApproved

@@ -77,6 +77,7 @@ export interface Config {
     performers: Performer;
     videos: Video;
     stars: Star;
+    'star-pictures': StarPicture;
     votes: Vote;
     contests: Contest;
     media: Media;
@@ -98,6 +99,7 @@ export interface Config {
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     stars: StarsSelect<false> | StarsSelect<true>;
+    'star-pictures': StarPicturesSelect<false> | StarPicturesSelect<true>;
     votes: VotesSelect<false> | VotesSelect<true>;
     contests: ContestsSelect<false> | ContestsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -521,6 +523,10 @@ export interface Star {
    */
   votes?: number | null;
   /**
+   * When the gallery picture was saved. Made automatically the first time the family or an organizer opens the star.
+   */
+  pictureAt?: string | null;
+  /**
    * Private. Not shown to the family.
    */
   moderatorNote?: string | null;
@@ -557,6 +563,18 @@ export interface Contest {
    * Tick after voting closes and you have checked the votes. Until then the site says the winners are coming soon.
    */
   resultsPublished?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-pictures".
+ */
+export interface StarPicture {
+  id: number;
+  star: number | Star;
+  type: 'image/webp' | 'image/png';
+  data: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -637,6 +655,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'stars';
         value: number | Star;
+      } | null)
+    | ({
+        relationTo: 'star-pictures';
+        value: number | StarPicture;
       } | null)
     | ({
         relationTo: 'votes';
@@ -918,7 +940,19 @@ export interface StarsSelect<T extends boolean = true> {
   parentConsentAt?: T;
   guardian?: T;
   votes?: T;
+  pictureAt?: T;
   moderatorNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-pictures_select".
+ */
+export interface StarPicturesSelect<T extends boolean = true> {
+  star?: T;
+  type?: T;
+  data?: T;
   updatedAt?: T;
   createdAt?: T;
 }

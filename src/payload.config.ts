@@ -19,6 +19,7 @@ import { Photos } from './collections/Photos'
 import { Performers } from './collections/Performers'
 import { Videos } from './collections/Videos'
 import { Contests } from './collections/Contests'
+import { StarPictures } from './collections/StarPictures'
 import { Stars } from './collections/Stars'
 import { Votes } from './collections/Votes'
 import { Seasons } from './collections/Seasons'
@@ -61,7 +62,7 @@ export default buildConfig({
     },
   },
   endpoints: [guideImagesEndpoint],
-  collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Performers, Videos, Stars, Votes, Contests, Media, Users],
+  collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Performers, Videos, Stars, StarPictures, Votes, Contests, Media, Users],
   globals: [SignupSettings, SiteSettings],
   // Content is written in English and Simplified Chinese.
   localization: {

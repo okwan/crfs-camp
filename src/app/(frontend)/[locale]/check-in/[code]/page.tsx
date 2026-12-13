@@ -6,6 +6,7 @@ import React from 'react'
 import { hasRole } from '@/access/roles'
 import { campDates, canTakeAttendance, todayLocal } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
+import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { isLocale } from '@/i18n/config'
@@ -35,22 +36,22 @@ export default async function CheckInPage(props: { params: Promise<{ locale: str
   const shell = (body: React.ReactNode) => (
     <>
       <SiteHeader locale={locale} path={`/check-in/${code}`} />
-      <main id="main" tabIndex={-1} className="checkin wrap">
-        <h1>{t.checkInTitle}</h1>
-        {body}
+      <main id="main" tabIndex={-1}>
+        <PageHead title={t.checkInTitle} overlap />
+        <div className="checkin wrap">{body}</div>
       </main>
     </>
   )
 
   if (!user) {
     return shell(
-      <>
+      <div className="checkin-card">
         <p className="auth-lead">{t.showLeader}</p>
         <p className="hint">{t.leaderSignIn}</p>
         <Link className="btn btn-primary checkin-signin" href={`/${locale}/sign-in`}>
           {t.signIn}
         </Link>
-      </>,
+      </div>,
     )
   }
 

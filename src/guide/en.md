@@ -290,6 +290,8 @@ Nothing a child makes is public until you approve it. The dashboard shows how ma
 
 You can fix a small problem yourself, such as removing a last name from **Made by**, before approving. Only the star's name, story, picture and the child's first name or nickname are ever shown publicly.
 
+After approving, open the star gallery on the site once. Your browser saves a picture of each new star, so families' phones show the gallery quickly instead of drawing every star in 3D. **Picture saved** on the star shows when that happened.
+
 ### Publish the winners
 
 Vote counts stay hidden while voting is open.

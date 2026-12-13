@@ -43,7 +43,7 @@ export default async function WatchPage(props: { params: Promise<{ locale: strin
 
         <div className="wrap promo-body">
           {videos.docs.length === 0 ? (
-            <p className="hint">{t.noVideos}</p>
+            <p className="empty-note">{t.noVideos}</p>
           ) : (
             <ul className="video-list">
               {videos.docs
