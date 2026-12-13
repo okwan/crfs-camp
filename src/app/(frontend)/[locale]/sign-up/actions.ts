@@ -5,12 +5,12 @@ import { getPayload } from 'payload'
 
 import { getCurrentUser } from '@/auth/currentUser'
 import { defaultLocale, isLocale } from '@/i18n/config'
-import { fill, getSignupDictionary } from '@/i18n/signup'
+import { getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import type { Camper } from '@/payload-types'
-import { ageOn } from '@/signup/dates'
 import { sendTicketEmail } from '@/signup/emails'
 import { campsWithSpots, getPublishedSeason, newTicketCode, signupWindow } from '@/signup/server'
+import { signupErrors } from '@/signup/validate'
 
 export type SignupState = {
   errors: Record<string, string>
@@ -54,16 +54,9 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
   const window = signupWindow(season)
   if (window.state !== 'open') redirect(`/${locale}/sign-up`)
 
-  const errors: Record<string, string> = {}
-  const need = (k: string) => {
-    if (!v[k]) errors[k] = t.errRequired
-  }
-
   // Camp
   const camps = await campsWithSpots(payload, window.season.id, locale)
-  const camp = camps.find((c) => String(c.id) === v.campId)
-  if (!camp) errors.campId = t.errCamp
-  else if (camp.spotsLeft === 0) errors.campId = t.errCampFull
+  const camp = camps.find((c) => String(c.id) === v.campId) ?? null
 
   // Camper: an existing child on this account, or a new one
   let existing: Camper | null = null
@@ -77,51 +70,22 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
     existing = found.docs[0] ?? null
     if (!existing) v.camper = 'new'
   }
-  if (!existing) {
-    need('firstName')
-    need('lastName')
-    need('dateOfBirth')
-  }
-  const dob = existing?.dateOfBirth ?? (v.dateOfBirth ? `${v.dateOfBirth}T00:00:00.000Z` : '')
-  if (!existing && v.dateOfBirth) {
-    const d = new Date(dob)
-    if (Number.isNaN(d.getTime()) || d.getTime() > Date.now() || d.getUTCFullYear() < 1990) {
-      errors.dateOfBirth = t.errDate
-    }
-  }
-  if (camp && dob && !errors.dateOfBirth) {
-    const age = ageOn(dob, camp.startDate)
-    const tooYoung = camp.minAge != null && age < camp.minAge
-    const tooOld = camp.maxAge != null && age > camp.maxAge
-    if (tooYoung || tooOld) {
-      errors[existing ? 'camper' : 'dateOfBirth'] = fill(t.errAge, {
-        min: camp.minAge ?? 0,
-        max: camp.maxAge ?? '',
-        age,
-      })
-    }
-  }
-  if (camp && existing) {
-    const dup = await payload.count({
-      collection: 'registrations',
-      where: {
-        camp: { equals: camp.id },
-        camper: { equals: existing.id },
-        status: { not_equals: 'cancelled' },
-      },
-      overrideAccess: true,
-    })
-    if (dup.totalDocs > 0) errors.camper = t.errDuplicate
-  }
-
-  // Contacts, consent, waiver
-  need('guardianName')
-  need('guardianPhone')
-  need('emergencyName')
-  need('emergencyPhone')
-  for (const k of ['photos', 'video']) if (v[k] !== 'yes' && v[k] !== 'no') errors[k] = t.errConsent
-  if (v.waiverAgree !== 'on') errors.waiverAgree = t.errWaiver
-  need('waiverName')
+  const alreadySignedUp =
+    camp && existing
+      ? (
+          await payload.count({
+            collection: 'registrations',
+            where: {
+              camp: { equals: camp.id },
+              camper: { equals: existing.id },
+              status: { not_equals: 'cancelled' },
+            },
+            overrideAccess: true,
+          })
+        ).totalDocs > 0
+      : false
+  const errors = signupErrors(v, t, { camp, existing, alreadySignedUp })
+  const dob = existing?.dateOfBirth ?? `${v.dateOfBirth}T00:00:00.000Z`
 
   const settings = await payload.findGlobal({ slug: 'signup-settings', locale })
   if (!settings.waiverText?.trim()) return { errors, values: v, formError: t.waiverMissing }

@@ -98,6 +98,53 @@ test.describe('Attendance', () => {
     expect((await markFor('Lily'))?.parentNotifiedAt ?? null).toBeNull()
   })
 
+  test('two leaders marking the same child at once both succeed', async ({ browser }) => {
+    // Day 2 and Sam, so no other test's marks are touched.
+    const phones = await Promise.all(
+      ['leader@crfs.test', 'organizer@crfs.test'].map(async (email) => {
+        const ctx = await browser.newContext()
+        const page = await ctx.newPage()
+        const login = await page.request.post('http://localhost:3000/api/users/login', {
+          data: { email, password: 'camp2027!' },
+        })
+        expect(login.ok()).toBe(true)
+        return { ctx, page, errors: [] as string[] }
+      }),
+    )
+    const camps = await phones[0].page.request.get('http://localhost:3000/api/camps?where[name][equals]=Junior%20Stars&depth=0')
+    const campId = (await camps.json()).docs[0].id
+    for (const p of phones) {
+      p.page.on('response', (r) => {
+        if (r.status() >= 500) p.errors.push(`${r.status()} ${r.url()}`)
+      })
+      await p.page.goto(`http://localhost:3000/en/attendance/${campId}?date=2027-07-06`)
+      await p.page.waitForLoadState('networkidle')
+    }
+    const here = (p: (typeof phones)[number]) =>
+      p.page.locator('.camper-row', { hasText: 'Sam Parent' }).getByRole('button', { name: 'Here', exact: true })
+    if ((await here(phones[0]).getAttribute('aria-pressed')) === 'true') {
+      await here(phones[0]).click()
+      await expect(phones[0].page.locator('.rollcall-sync')).toHaveText('All marks saved')
+      for (const p of phones) await p.page.reload()
+    }
+    // Both tap Here at the same moment: one creates the mark, the other must not fail.
+    await Promise.all(phones.map((p) => here(p).click()))
+    for (const p of phones) {
+      await expect(p.page.locator('.rollcall-sync')).toHaveText('All marks saved')
+      expect(p.errors).toEqual([])
+    }
+    await phones[0].page.reload()
+    await expect(here(phones[0])).toHaveAttribute('aria-pressed', 'true')
+    // And both clearing it at once.
+    for (const p of phones) await p.page.reload()
+    await Promise.all(phones.map((p) => here(p).click()))
+    for (const p of phones) {
+      await expect(p.page.locator('.rollcall-sync')).toHaveText('All marks saved')
+      expect(p.errors).toEqual([])
+    }
+    for (const p of phones) await p.ctx.close()
+  })
+
   test('parents cannot open the roll call', async ({ page }) => {
     await signIn(page, 'wei.zhang@crfs.test') // each spec uses its own family: sign-in links replace each other
     await expect(page.getByRole('link', { name: 'Take attendance' })).toHaveCount(0)

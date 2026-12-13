@@ -1532,6 +1532,16 @@ a.cta {
     font-size: 0.82rem;
     white-space: nowrap;
   }
+
+  /* Leaders and organizers also get Attendance: six links don't fit in one row, so use two. */
+  .mainnav-long {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .mainnav-long .nav-link {
+    justify-content: center;
+  }
 }
 
 /* Comfortable finger-size targets on phones. */

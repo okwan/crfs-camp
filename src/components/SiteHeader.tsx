@@ -36,7 +36,7 @@ export async function SiteHeader({ locale, path = '' }: { locale: Locale; path?:
           priority
         />
       </Link>
-      <nav aria-label={p.mainNav} className="mainnav">
+      <nav aria-label={p.mainNav} className={`mainnav${links.length > 5 ? ' mainnav-long' : ''}`}>
         {links.map(([href, label]) => {
           const current = path === href ? 'page' : path.startsWith(href + '/') ? 'true' : undefined
           return (

@@ -28,7 +28,7 @@ export const ageOn = (dateOfBirth: string, onIso: string) => {
   return age
 }
 
-/** '09:30' → '9:30 a.m.' / '上午9:30'. Schedule times are plain local clock times. */
+/** '14:30' → '2:30 p.m.' / '14:30' (24-hour in Chinese). Schedule times are plain local clock times. */
 export const formatTime = (hhmm: string, locale: Locale) => {
   const [h, m] = hhmm.split(':').map(Number)
   return new Date(Date.UTC(2000, 0, 1, h, m)).toLocaleTimeString(intl(locale), {

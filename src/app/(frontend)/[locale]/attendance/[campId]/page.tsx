@@ -5,6 +5,7 @@ import React from 'react'
 
 import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
+import { ScrollCurrentIntoView } from '@/components/ScrollCurrentIntoView'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
@@ -77,6 +78,7 @@ export default async function RollCallPage(props: {
                 </Link>
               ))}
             </nav>
+            <ScrollCurrentIntoView selector=".day-tabs [aria-current='page']" />
           </div>
         </div>
         <div className="wrap rollcall-body">
