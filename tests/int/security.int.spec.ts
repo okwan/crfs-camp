@@ -100,6 +100,7 @@ describe('account and data protection', () => {
     expect(await allowEmailRequest(payload, h, start + EMAIL_WINDOW_MS + 1)).toBe(true)
     // No address known (a local run): never limited.
     expect(await allowEmailRequest(payload, new Headers())).toBe(true)
+    for (let i = 0; i <= EMAIL_LIMIT; i++) expect(await allowEmailRequest(payload, new Headers({ 'x-forwarded-for': '::1' }))).toBe(true)
   })
 
   it('the sign-in form says "wait" instead of emailing once an address hits the limit', async () => {
