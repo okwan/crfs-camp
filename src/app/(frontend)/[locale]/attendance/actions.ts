@@ -12,7 +12,7 @@ import { isLocale, type Locale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { fill } from '@/i18n/signup'
 import config from '@/payload.config'
-import type { Camp } from '@/payload-types'
+import type { Attendance, Camp } from '@/payload-types'
 import { formatDate } from '@/signup/dates'
 
 const STATUSES: (AttendanceStatus | null)[] = ['present', 'late', 'absent', null]
@@ -47,18 +47,24 @@ export async function markAttendance(input: {
   if (!canTakeAttendance(user, camp)) return { ok: false, error: 'auth' }
   if (!campDates(camp).some((d) => d.date === input.date)) return { ok: false, error: 'invalid' }
 
-  const existing = await payload.find({
-    collection: 'attendance',
-    where: { and: [{ registration: { equals: reg.id } }, { date: { equals: input.date } }] },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const current = existing.docs[0]
+  const findMark = async () =>
+    (
+      await payload.find({
+        collection: 'attendance',
+        where: { and: [{ registration: { equals: reg.id } }, { date: { equals: input.date } }] },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+    ).docs[0]
 
   if (input.status === null) {
-    if (current)
-      await payload.delete({ collection: 'attendance', id: current.id, overrideAccess: true })
+    // A delete by query doesn't fail when another phone already cleared it.
+    await payload.delete({
+      collection: 'attendance',
+      where: { and: [{ registration: { equals: reg.id } }, { date: { equals: input.date } }] },
+      overrideAccess: true,
+    })
     return { ok: true, markedAt: null }
   }
 
@@ -66,19 +72,30 @@ export async function markAttendance(input: {
     status: input.status,
     markedBy: user.id,
   }
-  const saved = current
-    ? await payload.update({ collection: 'attendance', id: current.id, data, overrideAccess: true })
-    : await payload.create({
-        collection: 'attendance',
-        overrideAccess: true,
-        data: {
-          ...data,
-          date: input.date,
-          registration: reg.id,
-          camp: camp.id,
-          camper: typeof reg.camper === 'object' ? reg.camper.id : reg.camper,
-        },
-      })
+  // Two leaders (or one phone replaying its offline queue) can mark the same child at once:
+  // the other one may create the mark first (unique per child and day) or clear it in between.
+  // Look again and retry instead of failing.
+  let saved: Attendance | undefined
+  for (let attempt = 0; !saved; attempt++) {
+    const current = await findMark()
+    try {
+      saved = current
+        ? await payload.update({ collection: 'attendance', id: current.id, data, overrideAccess: true })
+        : await payload.create({
+            collection: 'attendance',
+            overrideAccess: true,
+            data: {
+              ...data,
+              date: input.date,
+              registration: reg.id,
+              camp: camp.id,
+              camper: typeof reg.camper === 'object' ? reg.camper.id : reg.camper,
+            },
+          })
+    } catch (err) {
+      if (attempt >= 2) throw err
+    }
+  }
   // Let the family know, unless the day is already over or the camp turned it off.
   if (
     input.status === 'absent' &&

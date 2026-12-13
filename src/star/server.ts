@@ -20,23 +20,7 @@ export async function getCurrentContest(payload: Payload, locale: 'en' | 'zh'): 
   return upcoming.docs[0] ?? null
 }
 
-export type ContestPhase = 'none' | 'soon' | 'entries' | 'judging' | 'voting' | 'results'
-
-export function contestPhase(c: Contest | null, now = Date.now()): ContestPhase {
-  if (!c) return 'none'
-  const t = (d?: string | null) => (d ? new Date(d).getTime() : null)
-  const open = t(c.entriesOpen)!
-  const close = t(c.entriesClose)!
-  const vOpen = t(c.votingOpens)
-  const vClose = t(c.votingCloses)
-  if (now < open) return 'soon'
-  if (now <= close) return 'entries'
-  if (vOpen && vClose) {
-    if (now < vOpen) return 'judging'
-    if (now <= vClose) return 'voting'
-  }
-  return 'results'
-}
+export { contestPhase, type ContestPhase } from './voting'
 
 /** Stories this account has already generated in this contest. */
 export async function generationsUsed(payload: Payload, userId: number, contestId: number) {

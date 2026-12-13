@@ -3,6 +3,7 @@ import React from 'react'
 
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { SubmitOnceForm } from '@/components/SubmitOnceForm'
 import { isLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMeta } from '@/i18n/titles'
@@ -33,14 +34,14 @@ export default async function CheckLinkPage(props: {
         <div className="auth-panel">
           <h1>{t.checkTitle}</h1>
           <p className="auth-lead">{t.checkIntro.replace('{email}', email)}</p>
-          <form action="/auth/verify" method="post" className="auth-form">
+          <SubmitOnceForm action="/auth/verify" method="post" className="auth-form">
             <input type="hidden" name="email" value={email} />
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="locale" value={locale} />
             <button type="submit" className="btn btn-primary" autoFocus>
               {t.checkButton}
             </button>
-          </form>
+          </SubmitOnceForm>
         </div>
       </main>
       <SiteFooter locale={locale} />

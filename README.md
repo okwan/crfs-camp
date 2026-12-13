@@ -71,6 +71,28 @@ CMS content fields marked as localized can be written in both languages; Chinese
 See [DEPLOY.md](DEPLOY.md): Docker image, Railway steps, sample data on a test site, and
 why collection changes now need a migration (`pnpm payload migrate:create <name>`).
 
+## Tests
+
+GitHub runs these on every pull request and every push to main (`.github/workflows/ci.yml`):
+
+- `pnpm typecheck`, `pnpm lint`
+- `pnpm test:unit`: plain logic, no database (camp days and ages, sign-up checks, voting rules and ties,
+  who can take roll call, the attendance spreadsheet). Files in `tests/unit/`.
+- `pnpm test:int`: talks to the database (needs Postgres).
+- `pnpm test:e2e`: Playwright in a browser against `pnpm dev` with the sample data (`pnpm seed` first).
+  Three projects: `chromium` (desktop), and `iphone` and `android` for `tests/e2e/phone.e2e.spec.ts`,
+  which walks the main pages and flows in English and Chinese on phone-sized screens and fails on
+  sideways scrolling, cut-off menu links, script errors or tap targets that are too small. Its
+  screenshots land in `test-results/` (and in the CI run's `playwright-report` download).
+  Run only the phones with `pnpm test:e2e --project=iphone --project=android`.
+
+`.github/workflows/live-phone-check.yml` runs the phone check's public pages against the live test site
+after each production deploy, every morning, and on demand (Actions > Live site phone check > Run workflow).
+Locally: `PHONE_BASE_URL=https://crfs-camp.vercel.app pnpm test:e2e --project=iphone --project=android`.
+
+The iPhone run uses Chromium with an iPhone's screen, touch and user agent, not real Safari, so
+check new screens on a real iPhone too.
+
 ## Scripts
 
 - `pnpm dev`, `pnpm build`, `pnpm start`

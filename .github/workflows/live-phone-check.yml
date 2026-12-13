@@ -1,0 +1,47 @@
+# Checks the public pages of the live test site on iPhone- and Android-sized screens,
+# in English and Chinese, after each Vercel production deploy, every morning, and on demand.
+# Read-only: nobody signs in and nothing is changed on the site.
+name: Live site phone check
+
+on:
+  deployment_status:
+  schedule:
+    - cron: '0 15 * * *' # 7 or 8 a.m. in Vancouver
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to check
+        default: https://crfs-camp.vercel.app
+
+jobs:
+  phones:
+    # For deploys, only successful production ones.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PHONE_BASE_URL: ${{ inputs.url || 'https://crfs-camp.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Phone checks against ${{ env.PHONE_BASE_URL }}
+        run: pnpm test:e2e --project=iphone --project=android
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-phone-check
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
