@@ -20,10 +20,12 @@ type Props = {
   ownIds: number[]
   total: number
   signedIn: boolean
+  /** Organizers save pictures for stars that have none. */
+  canSaveAll?: boolean
 }
 
 /** The gallery while voting is open: each card gets a vote button, and the count of votes left stays in step. */
-export function VoteGallery({ stars, t, locale, initialVoted, ownIds, total, signedIn }: Props) {
+export function VoteGallery({ stars, t, locale, initialVoted, ownIds, total, signedIn, canSaveAll = false }: Props) {
   const [voted, setVoted] = useState<number[]>(initialVoted)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<number | null>(null)
@@ -76,7 +78,7 @@ export function VoteGallery({ stars, t, locale, initialVoted, ownIds, total, sig
           const own = ownIds.includes(s.id)
           return (
             <li key={s.id} className={isVoted ? 'is-voted' : undefined}>
-              <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} />
+              <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} locale={locale} canSave={canSaveAll || own} />
               {signedIn &&
                 (own ? (
                   <p className="star-status">{t.ownStar}</p>

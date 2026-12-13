@@ -4,6 +4,7 @@
   --crfs-teal: #1d6b86;
   --crfs-stage: #0f3946;
   --crfs-sun: #fec96b;
+  --font-body: 'Nunito Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
 }
 
 .crfs-admin-logo {
@@ -263,5 +264,24 @@ html[data-theme='dark'] {
     &__toc {
       position: static;
     }
+  }
+}
+
+// Phones: the dashboard's collection cards were full-width blocks with a tall empty middle.
+// Two compact columns show the whole CMS on one or two screens.
+@media (max-width: 768px) {
+  .collections__card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .collections .card {
+    min-height: 0;
+    padding: 12px;
+    align-items: center;
+  }
+
+  .collections .card__title {
+    line-height: 1.25;
   }
 }

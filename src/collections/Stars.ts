@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
+import { sameLook } from '../star/pictures'
 
 /**
  * A child's Build-A-Star entry, made under a parent's account. Public only once an organizer
@@ -37,6 +38,15 @@ export const Stars: CollectionConfig = {
     beforeDelete: [
       async ({ id, req }) => {
         await req.payload.delete({ collection: 'votes', where: { star: { equals: id } }, overrideAccess: true, req })
+        await req.payload.delete({ collection: 'star-pictures', where: { star: { equals: id } }, overrideAccess: true, req })
+      },
+    ],
+    // A new look makes the saved picture out of date: forget it, and the next view makes a new one.
+    beforeChange: [
+      ({ data, originalDoc, operation, context }) => {
+        if (operation !== 'update' || context.pictureSaved || !originalDoc?.pictureAt || data.choices === undefined) return data
+        if (!sameLook(data.choices, originalDoc.choices)) data.pictureAt = null
+        return data
       },
     ],
   },
@@ -119,6 +129,16 @@ export const Stars: CollectionConfig = {
       // Hidden from the public API so nobody can follow the count while voting is open.
       access: { read: isOrganizerField },
       admin: { readOnly: true, description: 'Counted from the Votes list.' },
+    },
+    {
+      name: 'pictureAt',
+      type: 'date',
+      label: 'Picture saved',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'When the gallery picture was saved. Made automatically the first time the family or an organizer opens the star.',
+      },
     },
     {
       name: 'moderatorNote',

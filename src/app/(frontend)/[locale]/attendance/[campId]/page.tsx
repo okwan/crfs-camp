@@ -6,6 +6,7 @@ import React from 'react'
 import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
 import { ScrollCurrentIntoView } from '@/components/ScrollCurrentIntoView'
+import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
@@ -55,12 +56,7 @@ export default async function RollCallPage(props: {
     <>
       <SiteHeader locale={locale} path={`/attendance/${camp.id}`} />
       <main id="main" tabIndex={-1} className="rollcall">
-        <div className="rollcall-head">
-          <div className="wrap">
-            <p className="rollcall-back">
-              <Link href={`/${locale}/attendance`}>← {t.backToCamps}</Link>
-            </p>
-            <h1>{camp.name}</h1>
+        <PageHead className="rollcall-head" back={{ href: `/${locale}/attendance`, label: t.backToCamps }} title={camp.name}>
             <nav className="day-tabs" aria-label={t.title}>
               {dates.map((d) => (
                 <Link
@@ -79,8 +75,7 @@ export default async function RollCallPage(props: {
               ))}
             </nav>
             <ScrollCurrentIntoView selector=".day-tabs [aria-current='page']" />
-          </div>
-        </div>
+        </PageHead>
         <div className="wrap rollcall-body">
           <RollCall key={date} locale={locale} campId={camp.id} date={date} roster={roster} t={t} />
           <p className="rollcall-download">

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { hasRole } from '@/access/roles'
 import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -16,13 +17,14 @@ import type { Star } from '@/payload-types'
 import { dailyShuffle, rankStars } from '@/star/ranking'
 import { choicesOf, StarCard } from '@/star/StarCard'
 import { KidThumb } from '@/star/KidThumb'
+import { pictureUrl } from '@/star/pictureUrl'
 import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
 
 import { VoteGallery } from './VoteGallery'
 
 /** Only what the public may see: no family account, consent time, notes or live vote counts. */
 const publicStar = (s: Star) =>
-  ({ id: s.id, starName: s.starName, creatorName: s.creatorName, choices: s.choices, status: s.status }) as Star
+  ({ id: s.id, starName: s.starName, creatorName: s.creatorName, choices: s.choices, status: s.status, pictureAt: s.pictureAt }) as Star
 
 export const dynamic = 'force-dynamic'
 
@@ -64,6 +66,9 @@ export default async function StarHome(props: { params: Promise<{ locale: string
   ])
 
   const voted = phase === 'voting' && contest && user ? await myVotes(payload, user.id, contest.id) : []
+  // Organizers' and families' browsers save a picture of each star that has none yet.
+  const organizer = hasRole(user, 'organizer')
+  const mineIds = mine ? mine.docs.map((s) => s.id) : []
   const showResults = phase === 'results' && Boolean(contest?.resultsPublished)
   const winners = showResults && gallery ? rankStars(gallery.docs) : []
   const votesLabel = (n: number) => (n === 1 ? t.oneVote : fill(t.votesCount, { n }))
@@ -128,7 +133,7 @@ export default async function StarHome(props: { params: Promise<{ locale: string
               <ul className="star-grid">
                 {mine.docs.map((s) => (
                   <li key={s.id}>
-                    <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} />
+                    <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} locale={locale} canSave />
                     <p className={`star-status status-${s.status}`}>{statusLabel(s.status)}</p>
                     {phase === 'entries' && s.status !== 'approved' && (
                       <Link href={`/${locale}/star/build?edit=${s.id}`}>{t.edit}</Link>
@@ -147,7 +152,12 @@ export default async function StarHome(props: { params: Promise<{ locale: string
                   <li key={star.id} className={`podium-${place}`}>
                     <Link href={`/${locale}/star/${star.id}`} className="podium-card">
                       <span className="podium-place">{fill(t.place, { n: t.places[place - 1] })}</span>
-                      <KidThumb look={choicesOf(star)} className="star-card-portrait" px={320} />
+                      <KidThumb
+                        look={choicesOf(star)}
+                        className="star-card-portrait"
+                        px={320}
+                        picture={pictureUrl(locale, star)}
+                      />
                       <span className="star-card-name">{star.starName}</span>
                       <span className="star-card-by">{fill(t.madeBy, { name: star.creatorName })}</span>
                       <span className="podium-votes">{votesLabel(star.votes ?? 0)}</span>
@@ -166,15 +176,22 @@ export default async function StarHome(props: { params: Promise<{ locale: string
                 t={t}
                 locale={locale}
                 initialVoted={voted}
-                ownIds={mine ? mine.docs.map((s) => s.id) : []}
+                ownIds={mineIds}
                 total={contest.votesPerAccount ?? 3}
                 signedIn={Boolean(user)}
+                canSaveAll={organizer}
               />
             ) : gallery && gallery.docs.length > 0 ? (
               <ul className="star-grid">
                 {gallery.docs.map((s) => (
                   <li key={s.id}>
-                    <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} />
+                    <StarCard
+                      star={s}
+                      t={t}
+                      href={`/${locale}/star/${s.id}`}
+                      locale={locale}
+                      canSave={organizer || mineIds.includes(s.id)}
+                    />
                     {showResults && <p className="star-status">{votesLabel(s.votes ?? 0)}</p>}
                   </li>
                 ))}

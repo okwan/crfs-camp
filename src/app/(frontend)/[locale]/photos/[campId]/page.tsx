@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -6,6 +5,7 @@ import React from 'react'
 import { campDates, canTakeAttendance, localDate } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
 import { familyCampIds } from '@/collections/Photos'
+import { PageHead } from '@/components/PageHead'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
@@ -99,12 +99,13 @@ export default async function AlbumPage(props: { params: Promise<{ locale: strin
   return (
     <>
       <SiteHeader locale={locale} path={`/photos/${camp.id}`} />
-      <main id="main" tabIndex={-1} className="album wrap">
-        <p className="rollcall-back">
-          <Link href={`/${locale}/photos`}>← {t.backToAlbums}</Link>
-        </p>
-        <h1>{camp.name}</h1>
-        <p className="auth-lead">{formatRange(camp.startDate, camp.endDate, locale)}</p>
+      <main id="main" tabIndex={-1}>
+        <PageHead
+          back={{ href: `/${locale}/photos`, label: t.backToAlbums }}
+          title={camp.name}
+          sub={formatRange(camp.startDate, camp.endDate, locale)}
+        />
+        <div className="album wrap">
 
         {closed && (
           <p className="album-closed" role="status">
@@ -116,6 +117,7 @@ export default async function AlbumPage(props: { params: Promise<{ locale: strin
         {isStaff && <PhotoUploader campId={camp.id} noConsent={noConsent} t={t} />}
 
         {closed && !isStaff ? null : grid.length === 0 ? <p className="hint">{t.empty}</p> : <PhotoGrid photos={grid} canHide={isStaff} t={t} />}
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </>

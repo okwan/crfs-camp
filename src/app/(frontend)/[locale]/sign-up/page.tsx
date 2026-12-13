@@ -5,6 +5,7 @@ import React from 'react'
 
 import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
+import { PageHead } from '@/components/PageHead'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { fill, getSignupDictionary } from '@/i18n/signup'
@@ -111,12 +112,7 @@ export default async function SignUpPage(props: {
     <>
       <SiteHeader locale={locale} path="/sign-up" />
       <main id="main" tabIndex={-1} className="signup-page">
-        <div className="signup-head">
-          <div className="wrap">
-            <h1>{t.title}</h1>
-            <p>{t.intro}</p>
-          </div>
-        </div>
+        <PageHead title={t.title} sub={t.intro} overlap />
         <div className="wrap signup-wrap">{body}</div>
       </main>
       <SiteFooter locale={locale} />
