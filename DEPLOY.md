@@ -31,6 +31,11 @@ old Render test service is suspended.
    Supabase's **Transaction pooler** string (port 6543) for `DATABASE_URL`, plus:
    - `CRON_SECRET`: a long random string. It guards `/jobs/absence-emails`.
    - `NEXT_PUBLIC_SERVER_URL`: the `https://….vercel.app` address.
+   - The five `S3_…` variables (required): Vercel has no lasting disk, so without them photos
+     and images would be lost. The site refuses uploads until `S3_BUCKET` is set. Supabase
+     Storage: a **private** bucket (`camp-files`), and keys from Storage, Settings, *S3 access keys*.
+   - Uploads through the site are capped at about 4.5 MB per file by Vercel. The family album
+     shrinks phone photos before sending; in `/admin`, very large originals may need shrinking first.
 2. Absence emails: Vercel has no long-running server, so instead of a 10-minute timer the app
    sends due emails after every roll-call tap, from Vercel's daily cron, and from any scheduler
    that calls `GET /jobs/absence-emails` with `Authorization: Bearer <CRON_SECRET>`. For a call

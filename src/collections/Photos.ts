@@ -2,6 +2,7 @@ import type { Access, CollectionConfig, Payload, Where } from 'payload'
 import { APIError } from 'payload'
 
 import { hasRole } from '../access/roles'
+import { requireStorage } from '../storage/requireStorage'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
@@ -82,7 +83,7 @@ export const Photos: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   upload: {
-    // On a hosted site, point PHOTOS_DIR at a persistent disk (for example /data/photos).
+    // On a hosted site, keep files in the S3 bucket (S3_BUCKET) or point PHOTOS_DIR at a persistent disk.
     staticDir: process.env.PHOTOS_DIR || 'photos',
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     // Re-encoding the original drops EXIF data, including GPS location.
@@ -112,6 +113,7 @@ export const Photos: CollectionConfig = {
     { name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true } },
   ],
   hooks: {
+    beforeOperation: [requireStorage],
     beforeChange: [
       async ({ data, req, operation }) => {
         const { user } = req

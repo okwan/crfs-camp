@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { requireStorage } from '../storage/requireStorage'
 
 // Public images such as the camp poster and performer photos.
-// Camp photo albums for families get their own private collection later.
+// Camp photo albums for families are in the private Photos collection.
 export const Media: CollectionConfig = {
   slug: 'media',
   access: {
@@ -20,6 +21,7 @@ export const Media: CollectionConfig = {
       localized: true,
     },
   ],
-  // On a hosted site, point MEDIA_DIR at a persistent disk (for example /data/media).
+  hooks: { beforeOperation: [requireStorage] },
+  // On a hosted site, keep files in the S3 bucket (S3_BUCKET) or point MEDIA_DIR at a persistent disk.
   upload: { staticDir: process.env.MEDIA_DIR || 'media' },
 }

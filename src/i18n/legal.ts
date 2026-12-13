@@ -34,7 +34,7 @@ const en: { privacy: LegalPage; terms: LegalPage; privacyLink: string; termsLink
         heading: 'Who can see it',
         body: [
           'Camp organizers, and camp leaders for their own camps. Camp photo albums are private to staff and families with a child in that camp. Build-A-Star characters show publicly only after an organizer approves them, with a first name or nickname only.',
-          'Services that help us run the site: Render (hosting), Supabase (database and file storage), Resend (email) and Google (sign-in). Their servers may be outside Canada.',
+          'Services that help us run the site: Vercel (hosting), Supabase (database and file storage), Resend (email) and Google (sign-in). Their servers may be outside Canada.',
         ],
       },
       {
@@ -112,7 +112,7 @@ const zh: typeof en = {
         heading: '谁可以查看',
         body: [
           '营会组织者，以及负责该营会的领袖。相册只对工作人员和该营会的家庭开放。Build-A-Star 角色须经组织者批准后才会公开，只显示名字或昵称。',
-          '协助我们运营网站的服务：Render（托管）、Supabase（数据库与文件存储）、Resend（电邮）和 Google（登录）。其服务器可能位于加拿大境外。',
+          '协助我们运营网站的服务：Vercel（托管）、Supabase（数据库与文件存储）、Resend（电邮）和 Google（登录）。其服务器可能位于加拿大境外。',
         ],
       },
       {
