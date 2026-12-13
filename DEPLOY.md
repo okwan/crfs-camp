@@ -5,6 +5,9 @@ disk for uploaded photos. It runs from the `Dockerfile` in this repo, so any hos
 Docker image with a persistent disk works. These steps use [Railway](https://railway.com),
 which reads `railway.json`.
 
+The current test site is **https://crfs-camp.vercel.app** (Vercel + Supabase, below). The
+old Render test service is suspended.
+
 ## What the server needs
 
 | Variable | What to set |

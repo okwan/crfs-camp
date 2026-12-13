@@ -2,7 +2,7 @@
 
 ## 入门
 
-组织者的所有工作都在 **管理后台** 完成：网站地址后面加 **/admin**。目前是测试网站 [crfs-camp.onrender.com/admin](https://crfs-camp.onrender.com/admin)。不需要写任何代码。
+组织者的所有工作都在 **管理后台** 完成：网站地址后面加 **/admin**。目前是测试网站 [crfs-camp.vercel.app/admin](https://crfs-camp.vercel.app/admin)。不需要写任何代码。
 
 **测试网站提示：** 15 分钟没人访问时网站会休眠，第一次打开可能要等大约一分钟，之后就很快。
 
