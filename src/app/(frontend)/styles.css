@@ -1463,13 +1463,10 @@ a.cta {
   min-width: 0;
 }
 
-.nav-link[aria-current='true'] {
-  background: rgb(255 255 255 / 0.1);
-  color: #fff;
-}
-
+/* The page you're on: the same soft pill as the language switch, no underline. */
 .nav-link[aria-current] {
-  box-shadow: inset 0 -2px 0 var(--sun);
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
 }
 
 .account-link[aria-current='page'] {
