@@ -2,7 +2,7 @@
 
 ## Getting started
 
-Everything organizers change on the camp website happens in one place: the **admin area**, at your site's address followed by **/admin**. For now that's the test site, [crfs-camp.onrender.com/admin](https://crfs-camp.onrender.com/admin). You never need to touch code.
+Everything organizers change on the camp website happens in one place: the **admin area**, at your site's address followed by **/admin**. For now that's the test site, [crfs-camp.vercel.app/admin](https://crfs-camp.vercel.app/admin). You never need to touch code.
 
 **Test site note:** the test site goes to sleep after 15 minutes with no visitors, so the first visit can take about a minute to load. After that it's quick.
 
