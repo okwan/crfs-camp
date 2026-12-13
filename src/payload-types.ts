@@ -175,6 +175,9 @@ export interface Registration {
     version?: string | null;
   };
   language?: ('en' | 'zh') | null;
+  /**
+   * Private to staff. Families never see this.
+   */
   organizerNotes?: string | null;
   updatedAt: string;
   createdAt: string;

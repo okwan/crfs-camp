@@ -23,5 +23,15 @@ export const Media: CollectionConfig = {
   ],
   hooks: { beforeOperation: [requireStorage] },
   // On a hosted site, keep files in the S3 bucket (S3_BUCKET) or point MEDIA_DIR at a persistent disk.
-  upload: { staticDir: process.env.MEDIA_DIR || 'media' },
+  upload: {
+    staticDir: process.env.MEDIA_DIR || 'media',
+    // Pictures only. Files are served from the site's own address, so an HTML or SVG file here
+    // could run scripts for anyone who opens it.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],
+    // Public pictures: let browsers and the CDN keep them for a day.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+      return headers
+    },
+  },
 }

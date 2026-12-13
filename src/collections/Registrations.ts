@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isOrganizer, organizerLeaderOrGuardian } from '../access/roles'
+import { hasRole, isOrganizer, organizerLeaderOrGuardian } from '../access/roles'
 import { sendPaidEmail } from '../signup/emails'
 
 export const REGISTRATION_STATUSES = ['awaiting_payment', 'paid', 'cancelled'] as const
@@ -86,7 +86,13 @@ export const Registrations: CollectionConfig = {
       ],
     },
     { name: 'language', type: 'select', options: ['en', 'zh'], defaultValue: 'en', admin: { readOnly: true } },
-    { name: 'organizerNotes', type: 'textarea' },
+    {
+      name: 'organizerNotes',
+      type: 'textarea',
+      // Staff notes stay out of the family's view of their own sign-up.
+      access: { read: ({ req: { user } }) => hasRole(user, 'organizer', 'leader') },
+      admin: { description: 'Private to staff. Families never see this.' },
+    },
   ],
   hooks: {
     // Attendance marks belong to a sign-up, so they go with it.

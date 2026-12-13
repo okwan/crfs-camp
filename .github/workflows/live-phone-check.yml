@@ -38,6 +38,24 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Phone checks against ${{ env.PHONE_BASE_URL }}
         run: pnpm test:e2e --project=iphone --project=android
+      - name: Server response times and Lighthouse phone scores
+        if: always()
+        continue-on-error: true
+        run: |
+          export CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())")
+          {
+            echo '### Live site speed (phone)'
+            echo
+            echo '| Page | Server time (1st / 2nd) | Score | First paint | Largest paint | Blocking | Layout shift |'
+            echo '|---|---|---|---|---|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for p in en en/schedule en/star en/sign-up en/watch en/sign-in; do
+            a=$(curl -s -o /dev/null -w '%{time_starttransfer}' "$PHONE_BASE_URL/$p")
+            b=$(curl -s -o /dev/null -w '%{time_starttransfer}' "$PHONE_BASE_URL/$p")
+            npx --yes lighthouse@12 "$PHONE_BASE_URL/$p" --quiet --only-categories=performance \
+              --chrome-flags='--headless=new --no-sandbox' --output=json --output-path=/tmp/lh.json || continue
+            node -e "const j=require('/tmp/lh.json'),a=j.audits,v=k=>a[k].displayValue;console.log('| /$p | ${a}s / ${b}s | '+Math.round(j.categories.performance.score*100)+' | '+v('first-contentful-paint')+' | '+v('largest-contentful-paint')+' | '+v('total-blocking-time')+' | '+v('cumulative-layout-shift')+' |')" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Keep the report and screenshots
         if: always()
         uses: actions/upload-artifact@v4

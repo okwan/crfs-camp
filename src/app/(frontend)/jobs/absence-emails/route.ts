@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { getPayload } from 'payload'
 
 import { sendDueParentNotices } from '@/attendance/notifyParent'
@@ -11,7 +12,10 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+  const given = Buffer.from(request.headers.get('authorization') ?? '')
+  const expected = Buffer.from(`Bearer ${secret}`)
+  // Constant-time compare, so the secret can't be worked out from response times.
+  if (!secret || given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
     return new Response('Not found', { status: 404 })
   }
   const payload = await getPayload({ config: await config })
