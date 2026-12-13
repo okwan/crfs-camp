@@ -1,10 +1,12 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
 import { siteOrigin } from '@/auth/google'
 import { sendMagicLink } from '@/auth/magicLink'
+import { allowEmailRequest } from '@/auth/rateLimit'
 import { isValidEmail, normalizeEmail } from '@/auth/users'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import config from '@/payload.config'
@@ -19,7 +21,10 @@ export async function requestSignInLink(formData: FormData) {
   }
 
   const payload = await getPayload({ config: await config })
-  const result = await sendMagicLink(payload, { email, locale, origin: siteOrigin() })
+  // Too many requests from one place: say "wait a minute", the same as a repeat request.
+  const result = (await allowEmailRequest(payload, await headers()))
+    ? await sendMagicLink(payload, { email, locale, origin: siteOrigin() })
+    : { throttled: true, devLink: undefined }
 
   const params = new URLSearchParams({ sent: '1', email })
   if (result.throttled) params.set('throttled', '1')

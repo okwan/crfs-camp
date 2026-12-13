@@ -1,6 +1,25 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { APIError, Forbidden } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
+import { allowEmailRequest } from '../auth/rateLimit'
+
+/** True when the site runs on HTTPS, so the sign-in cookie is marked Secure. */
+export const secureCookies = (url = process.env.NEXT_PUBLIC_SERVER_URL || '', vercel = process.env.VERCEL) =>
+  Boolean(vercel) || url.startsWith('https://')
+
+/**
+ * Only organizers can change an account's email address. Sign-in (Google or an emailed link) finds
+ * accounts by email, so a parent who could set their address to someone else's would be handed that
+ * person's sign-in later, with their own session still open on the account.
+ */
+export const keepOwnEmail: CollectionBeforeChangeHook = ({ data, operation, originalDoc, req }) => {
+  if (operation !== 'update' || !req.user || hasRole(req.user, 'organizer')) return data
+  if (typeof data.email === 'string' && data.email.trim().toLowerCase() !== String(originalDoc?.email ?? '').toLowerCase()) {
+    throw new Forbidden(req.t)
+  }
+  return data
+}
 
 // Everyone who signs in: organizers (run the CMS), leaders (take attendance)
 // and parents (sign up campers). Kids never have accounts.
@@ -14,12 +33,17 @@ export const Users: CollectionConfig = {
   auth: {
     // Stay signed in for 30 days.
     tokenExpiration: 60 * 60 * 24 * 30,
+    // Session cookie only over HTTPS on a hosted site (local http://localhost keeps working).
+    cookies: { secure: secureCookies() },
   },
   access: {
     // Only organizers and leaders can open the CMS at /admin.
     admin: ({ req: { user } }) => hasRole(user, 'organizer', 'leader'),
     create: isOrganizer,
     delete: isOrganizer,
+    // Unlocking an account after too many wrong passwords is for organizers only. By default any
+    // signed-in person could, which would let someone keep guessing a password without limit.
+    unlock: isOrganizer,
     read: ({ req: { user } }) => {
       if (hasRole(user, 'organizer')) return true
       if (user) return { id: { equals: user.id } }
@@ -69,6 +93,15 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    // Payload's "forgot password" email gets the same per-address limit as sign-in links.
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if (operation === 'forgotPassword' && !(await allowEmailRequest(req.payload, req.headers))) {
+          throw new APIError('Too many requests. Please try again in a few minutes.', 429)
+        }
+        return args
+      },
+    ],
     beforeChange: [
       // The very first account made in the CMS becomes an organizer so someone can run it.
       // Accounts made by public sign-in (Google, email link) always stay parents.
@@ -79,6 +112,7 @@ export const Users: CollectionConfig = {
         }
         return data
       },
+      keepOwnEmail,
     ],
   },
 }

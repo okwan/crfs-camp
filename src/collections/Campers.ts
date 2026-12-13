@@ -1,6 +1,6 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isOrganizer } from '../access/roles'
+import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 
 // A child, owned by their parent or guardian's account. Kids never sign in.
 export const Campers: CollectionConfig = {
@@ -39,7 +39,15 @@ export const Campers: CollectionConfig = {
     delete: isOrganizer,
   },
   fields: [
-    { name: 'guardian', type: 'relationship', relationTo: 'users', required: true, index: true },
+    // Parents can edit their child's details but not move the child to another account.
+    {
+      name: 'guardian',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      index: true,
+      access: { update: isOrganizerField },
+    },
     {
       type: 'row',
       fields: [

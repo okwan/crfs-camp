@@ -93,6 +93,12 @@ export const Photos: CollectionConfig = {
       { name: 'thumb', width: 600, height: 600, fit: 'cover', formatOptions: { format: 'jpeg', options: { quality: 78 } } },
     ],
     adminThumbnail: 'thumb',
+    // Private: only the signed-in browser may keep a copy (for an hour), never a shared cache.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'private, max-age=3600')
+      headers.set('Vary', 'Cookie')
+      return headers
+    },
   },
   fields: [
     { name: 'camp', type: 'relationship', relationTo: 'camps', required: true, index: true },
