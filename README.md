@@ -78,7 +78,12 @@ GitHub runs these on every pull request and every push to main (`.github/workflo
 - `pnpm typecheck`, `pnpm lint`
 - `pnpm test:unit`: plain logic, no database (camp days and ages, sign-up checks, voting rules and ties,
   who can take roll call, the attendance spreadsheet). Files in `tests/unit/`.
-- `pnpm test:int`: talks to the database (needs Postgres).
+- `pnpm test:int`: talks to the database (needs Postgres and `pnpm seed`): sign-in, sign-up, tickets,
+  roll call and absence emails, voting, photo privacy, schedule emails, server actions and routes.
+  Files in `tests/int/`; emails are captured, never sent, and every test account starts with `int-test-`.
+- `pnpm test:coverage`: both of the above with coverage of the app's logic (everything except screens
+  and the 3D star, which the browser tests cover). CI fails if lines, statements, functions or
+  branches drop below 85%. The report is in `coverage/index.html`.
 - `pnpm test:e2e`: Playwright in a browser against `pnpm dev` with the sample data (`pnpm seed` first).
   Three projects: `chromium` (desktop), and `iphone` and `android` for `tests/e2e/phone.e2e.spec.ts`,
   which walks the main pages and flows in English and Chinese on phone-sized screens and fails on

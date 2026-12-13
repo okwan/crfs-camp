@@ -63,7 +63,11 @@ test.describe('Photo album', () => {
     const setClose = (albumClosesOn: string | null) =>
       org.request.patch(`http://localhost:3000/api/camps/${camp.id}`, { data: { albumClosesOn } })
 
-    await signIn(page, 'grace.lee@crfs.test')
+    // By password: the first test already emailed Grace a link, and another can't be sent within a minute.
+    const family = await page.request.post('http://localhost:3000/api/users/login', {
+      data: { email: 'grace.lee@crfs.test', password: 'camp2027!' },
+    })
+    expect(family.ok()).toBeTruthy()
     try {
       expect((await setClose(new Date(Date.now() - 60_000).toISOString())).ok()).toBeTruthy()
       await page.goto(`http://localhost:3000/en/photos/${camp.id}`)
