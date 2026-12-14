@@ -42,11 +42,11 @@ export default async function Dashboard({ initPageResult }: AdminViewServerProps
     : []
 
   const actions = [
-    organizer && { href: '/admin/collections/updates/create', label: t.postUpdate, icon: '📣' },
-    { href: '/admin/collections/photos', label: t.addPhotos, icon: '📷' },
-    { href: `/${lang}/attendance`, label: t.attendance, icon: '✅' },
-    organizer && { href: '/admin/collections/camps/create', label: t.addCamp, icon: '➕' },
-  ].filter(Boolean) as { href: string; label: string; icon: string }[]
+    organizer && { href: '/admin/collections/updates/create', label: t.postUpdate },
+    { href: '/admin/collections/photos', label: t.addPhotos },
+    { href: `/${lang}/attendance`, label: t.attendance },
+    organizer && { href: '/admin/collections/camps/create', label: t.addCamp },
+  ].filter(Boolean) as { href: string; label: string }[]
 
   const more = organizer
     ? [
@@ -130,7 +130,7 @@ export default async function Dashboard({ initPageResult }: AdminViewServerProps
         <section aria-label={t.quick} className="crfs-home__actions">
           {actions.map((a) => (
             <Link key={a.href} href={a.href} className="crfs-action">
-              <span aria-hidden="true">{a.icon}</span> {a.label}
+              {a.label}
             </Link>
           ))}
         </section>

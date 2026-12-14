@@ -39,7 +39,7 @@ export function PhotoDrop({
   if (!camps.length) {
     return (
       <section className="crfs-upload" aria-labelledby={`${id}-h`}>
-        <h2 id={`${id}-h`}>📷 {t.title}</h2>
+        <h2 id={`${id}-h`}>{t.title}</h2>
         <p className="crfs-upload__hint">{t.noCamps}</p>
       </section>
     )
@@ -79,7 +79,7 @@ export function PhotoDrop({
 
   return (
     <section className="crfs-upload" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`}>📷 {t.title}</h2>
+      <h2 id={`${id}-h`}>{t.title}</h2>
       <div className="crfs-upload__row">
         <label className="crfs-upload__field">
           <span>{t.camp}</span>

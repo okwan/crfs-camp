@@ -406,7 +406,7 @@ export function StarBuilder({
               </>
             ) : (
               <p className="entered" role="status">
-                {t.entered} <Link href={`/${locale}/star`}>{t.title} →</Link>
+                {t.entered} <Link href={`/${locale}/star`}>{t.title}</Link>
               </p>
             )}
             {error && (
@@ -524,7 +524,7 @@ export function StarBuilder({
           {nextTab ? (
             <>
               <button type="button" className="studio-next" onClick={() => setTab(nextTab)}>
-                {fill(t.nextTab, { tab: tabLabel[nextTab] })} →
+                {fill(t.nextTab, { tab: tabLabel[nextTab] })}
               </button>
               <button
                 type="button"

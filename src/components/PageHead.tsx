@@ -27,7 +27,7 @@ export function PageHead({
       <div className="wrap">
         {back && (
           <p className="page-back">
-            <Link href={back.href}>← {back.label}</Link>
+            <Link href={back.href}>{back.label}</Link>
           </p>
         )}
         {title && <h1>{title}</h1>}

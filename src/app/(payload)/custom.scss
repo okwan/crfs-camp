@@ -1,10 +1,46 @@
-// CRFS look for the CMS: brand teal for actions, the site's font, and the logo on the sign-in page.
+// Hallmark · checked: 2026-12-14 · scope: app · theme: Overprint, brand inks (the site's palette and faces, never its layout)
+// floor: colours through tokens, square edges, no soft shadows · built: the project · redesign: restyle
+// CRFS look for the CMS: the site's two inks (teal for the main action, sun for what needs you),
+// charcoal ink, square edges, Nunito for everything and the site's wide face for page titles only.
 
 :root {
-  --crfs-teal: #1d6b86;
-  --crfs-stage: #0f3946;
+  --crfs-ink: #292929;
+  --crfs-pass: #3fa9cc; // CRFS teal, a fill under ink type
+  --crfs-teal: #1b6680; // the same teal, dark enough for text and borders
+  --crfs-teal-ink: #1b6680;
+  --crfs-stage: #292929;
   --crfs-sun: #fec96b;
+  --crfs-sun-hover: #ffd88f;
+  --crfs-on-dark: #f3efe6;
+  --crfs-warn-soft: #fbedc9;
+  --crfs-warn-soft-hover: #f8e1a6;
+  --crfs-warn-ink: #4d3a12;
+  --crfs-ok: #24613a;
+  --crfs-ok-hover: #1a4a2b;
+  --crfs-ok-soft: #dcebd9;
+  --crfs-ok-line: #9fc9a6;
+  --crfs-danger: #a3261d;
+  --crfs-danger-soft: #f6e1dc;
+  --crfs-danger-ink: #6e1a14;
+  --crfs-alert: #c2410c;
   --font-body: 'Nunito Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Anybody Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  // Payload's own corner sizes: square, like the site.
+  --style-radius-s: 0;
+  --style-radius-m: 0;
+  --style-radius-l: 0;
+}
+
+html[data-theme='dark'] {
+  --crfs-teal: #7fcbe4;
+  --crfs-teal-ink: #7fcbe4;
+  --crfs-warn-soft: #3a3020;
+  --crfs-warn-soft-hover: #4a3d27;
+  --crfs-warn-ink: #fbe7c0;
+  --crfs-ok-soft: #183a26;
+  --crfs-ok-line: #2f6b45;
+  --crfs-danger-soft: #3d1f1c;
+  --crfs-danger-ink: #f3c9c3;
 }
 
 .crfs-admin-logo {
@@ -21,7 +57,6 @@
     margin: 0;
     font-weight: 600;
     color: var(--theme-elevation-600);
-    letter-spacing: 0.04em;
   }
 }
 
@@ -40,12 +75,14 @@ html[data-theme='dark'] {
 }
 
 .btn--style-primary:not(:disabled) {
-  background-color: var(--crfs-teal);
-  color: #fff;
+  background-color: var(--crfs-pass);
+  color: var(--crfs-ink);
+  box-shadow: inset 0 0 0 2px var(--crfs-ink);
 
   &:hover,
   &:focus-visible {
-    background-color: var(--crfs-stage);
+    background-color: var(--crfs-sun);
+    color: var(--crfs-ink);
   }
 }
 
@@ -58,6 +95,14 @@ html[data-theme='dark'] {
     margin: 0 0 calc(var(--base) * 0.75);
     font-size: 1.35rem;
   }
+}
+
+.crfs-home__head h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  line-height: 1.04;
 }
 
 .crfs-home__head {
@@ -97,7 +142,7 @@ html[data-theme='dark'] {
   gap: 0.75rem;
   min-height: 64px;
   padding: 0.75rem 1.1rem;
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-50);
   color: var(--theme-elevation-600);
   text-decoration: none;
@@ -111,22 +156,22 @@ html[data-theme='dark'] {
 }
 
 .crfs-todo--on {
-  background: #fff4dc;
+  background: var(--crfs-warn-soft);
   border: 2px solid var(--crfs-sun);
-  color: #3d3220;
+  color: var(--crfs-warn-ink);
 
   &:hover,
   &:focus-visible {
-    background: #ffe9b8;
+    background: var(--crfs-warn-soft-hover);
   }
 }
 
 html[data-theme='dark'] .crfs-todo--on {
-  background: #3a3020;
-  color: #fbe7c0;
+  background: var(--crfs-warn-soft);
+  color: var(--crfs-warn-ink);
 
   strong {
-    color: #fff;
+    color: var(--crfs-on-dark);
   }
 }
 
@@ -143,16 +188,17 @@ html[data-theme='dark'] .crfs-todo--on {
   gap: 0.4rem;
   min-height: 44px;
   padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  background: var(--crfs-teal);
-  color: #fff;
+  border-radius: 0;
+  background: var(--crfs-pass);
+  color: var(--crfs-ink);
+  box-shadow: inset 0 0 0 2px var(--crfs-ink);
   font-weight: 700;
   text-decoration: none;
 
   &:hover,
   &:focus-visible {
-    background: var(--crfs-stage);
-    color: #fff;
+    background: var(--crfs-sun);
+    color: var(--crfs-ink);
   }
 }
 
@@ -169,7 +215,7 @@ html[data-theme='dark'] .crfs-todo--on {
 .crfs-camp-card {
   padding: 1rem 1.1rem;
   border: 1px solid var(--theme-elevation-150);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-0);
 
   h3 {
@@ -212,13 +258,13 @@ html[data-theme='dark'] .crfs-todo--on {
 
 html[data-theme='dark'] .crfs-camp-card__links a,
 html[data-theme='dark'] .crfs-home__site {
-  color: #7fcbe4;
+  color: var(--crfs-teal-ink);
 }
 
 .crfs-bar {
   height: 8px;
   margin-top: 0.4rem;
-  border-radius: 99px;
+  border-radius: 0;
   background: var(--theme-elevation-100);
   overflow: hidden;
 
@@ -229,7 +275,7 @@ html[data-theme='dark'] .crfs-home__site {
   }
 
   .crfs-bar--full {
-    background: #c2410c;
+    background: var(--crfs-alert);
   }
 }
 
@@ -237,7 +283,7 @@ html[data-theme='dark'] .crfs-home__site {
 .crfs-pill {
   display: inline-block;
   padding: 0.1rem 0.6rem;
-  border-radius: 99px;
+  border-radius: 0;
   font-size: 0.85rem;
   font-weight: 700;
   white-space: nowrap;
@@ -247,20 +293,20 @@ html[data-theme='dark'] .crfs-home__site {
 
 .crfs-pill--paid,
 .crfs-pill--approved {
-  background: #d9f2e1;
-  color: #1c5c31;
+  background: var(--crfs-ok-soft);
+  color: var(--crfs-ok);
 }
 
 .crfs-pill--waiting,
 .crfs-pill--submitted {
-  background: #fff0cc;
-  color: #6b4a00;
+  background: var(--crfs-warn-soft);
+  color: var(--crfs-warn-ink);
 }
 
 .crfs-pill--cancelled,
 .crfs-pill--rejected {
-  background: #f6dcdc;
-  color: #7a2020;
+  background: var(--crfs-danger-soft);
+  color: var(--crfs-danger-ink);
 }
 
 .crfs-pill--draft {
@@ -270,7 +316,7 @@ html[data-theme='dark'] .crfs-home__site {
 .crfs-empty {
   padding: 1.25rem;
   border: 2px dashed var(--theme-elevation-150);
-  border-radius: 14px;
+  border-radius: 0;
 
   p {
     margin: 0 0 0.75rem;
@@ -340,7 +386,7 @@ html[data-theme='dark'] .crfs-home__site {
   &__lang {
     padding: 0.4rem 0.9rem;
     border: 1px solid var(--theme-elevation-200);
-    border-radius: 999px;
+    border-radius: 0;
     text-decoration: none;
     font-weight: 600;
 
@@ -362,7 +408,7 @@ html[data-theme='dark'] .crfs-home__site {
     position: sticky;
     top: calc(var(--base) * 1);
     padding: calc(var(--base) * 0.75) calc(var(--base) * 1);
-    border-radius: 12px;
+    border-radius: 0;
     border-left: 6px solid var(--crfs-sun);
     background: var(--theme-elevation-50);
 
@@ -440,7 +486,7 @@ html[data-theme='dark'] .crfs-home__site {
 
     code {
       padding: 0.1rem 0.35rem;
-      border-radius: 4px;
+      border-radius: 0;
       background: var(--theme-elevation-100);
       font-size: 0.9em;
     }
@@ -474,8 +520,9 @@ html[data-theme='dark'] .crfs-home__site {
       height: auto;
       max-height: 80vh;
       border: 1px solid var(--theme-elevation-150);
-      border-radius: 10px;
-      box-shadow: 0 4px 18px rgb(0 0 0 / 8%);
+      border-radius: 0;
+      box-shadow: none;
+      outline: 2px solid var(--theme-elevation-800);
     }
 
     figure.is-phone {
@@ -544,7 +591,7 @@ html[data-theme='dark'] .crfs-home__site {
   min-height: 36px;
   padding: 0.3rem 0.9rem;
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--theme-text);
   font-weight: 600;
   text-decoration: none;
@@ -554,9 +601,9 @@ html[data-theme='dark'] .crfs-home__site {
   }
 
   &.is-on {
-    background: var(--crfs-teal);
-    border-color: var(--crfs-teal);
-    color: #fff;
+    background: var(--crfs-pass);
+    border-color: var(--crfs-ink);
+    color: var(--crfs-ink);
   }
 }
 
@@ -567,7 +614,7 @@ html[data-theme='dark'] .crfs-home__site {
 .crfs-chip__n {
   min-width: 1.4em;
   padding: 0 0.35rem;
-  border-radius: 99px;
+  border-radius: 0;
   background: var(--theme-elevation-100);
   color: var(--theme-text);
   font-size: 0.8rem;
@@ -593,7 +640,7 @@ html[data-theme='dark'] .crfs-home__site {
   min-height: 32px;
   padding: 0.2rem 0.8rem;
   border: 1px solid var(--crfs-teal);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--crfs-teal);
   font: inherit;
@@ -602,19 +649,20 @@ html[data-theme='dark'] .crfs-home__site {
 
   &:hover,
   &:focus-visible {
-    background: var(--crfs-teal);
-    color: #fff;
+    background: var(--crfs-pass);
+    border-color: var(--crfs-ink);
+    color: var(--crfs-ink);
   }
 }
 
 .crfs-mini-btn--go {
-  background: #1c7c3e;
-  border-color: #1c7c3e;
-  color: #fff;
+  background: var(--crfs-ok);
+  border-color: var(--crfs-ok);
+  color: var(--crfs-on-dark);
 
   &:hover,
   &:focus-visible {
-    background: #135c2d;
+    background: var(--crfs-ok-hover);
   }
 }
 
@@ -626,13 +674,14 @@ html[data-theme='dark'] .crfs-home__site {
 .crfs-mini-btn--big {
   min-height: 44px;
   padding: 0.4rem 1.3rem;
-  background: var(--crfs-teal);
-  color: #fff;
+  background: var(--crfs-pass);
+  border-color: var(--crfs-ink);
+  color: var(--crfs-ink);
 }
 
 html[data-theme='dark'] .crfs-mini-btn:not(.crfs-mini-btn--go, .crfs-mini-btn--big, .crfs-mini-btn--plain) {
-  border-color: #7fcbe4;
-  color: #7fcbe4;
+  border-color: var(--crfs-teal-ink);
+  color: var(--crfs-teal-ink);
 }
 
 .crfs-paybox {
@@ -642,9 +691,9 @@ html[data-theme='dark'] .crfs-mini-btn:not(.crfs-mini-btn--go, .crfs-mini-btn--b
   margin-bottom: calc(var(--base) * 1);
   padding: 0.9rem 1.1rem;
   border: 2px solid var(--crfs-sun);
-  border-radius: 14px;
-  background: #fff8e8;
-  color: #3d3220;
+  border-radius: 0;
+  background: var(--crfs-warn-soft);
+  color: var(--crfs-warn-ink);
 
   p {
     margin: 0;
@@ -653,20 +702,20 @@ html[data-theme='dark'] .crfs-mini-btn:not(.crfs-mini-btn--go, .crfs-mini-btn--b
 }
 
 .crfs-paybox--paid {
-  border-color: #9fd8b2;
-  background: #eefaf2;
-  color: #1c5c31;
+  border-color: var(--crfs-ok-line);
+  background: var(--crfs-ok-soft);
+  color: var(--crfs-ok);
   font-weight: 600;
 }
 
 html[data-theme='dark'] .crfs-paybox {
-  background: #3a3020;
-  color: #fbe7c0;
+  background: var(--crfs-warn-soft);
+  color: var(--crfs-warn-ink);
 }
 
 html[data-theme='dark'] .crfs-paybox--paid {
-  background: #183a26;
-  color: #c9f0d6;
+  background: var(--crfs-ok-soft);
+  color: var(--crfs-on-dark);
 }
 
 // Posting an update (src/components/admin/updates).
@@ -676,7 +725,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
   margin: calc(var(--base) * 0.5) 0 calc(var(--base) * 1);
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--theme-elevation-150);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-50);
 
   p {
@@ -708,9 +757,10 @@ html[data-theme='dark'] .crfs-paybox--paid {
   width: min(360px, 90vw);
   padding: 1rem;
   border: 2px solid var(--crfs-sun);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-0);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  box-shadow: none;
+      outline: 2px solid var(--theme-elevation-800);
 
   p {
     margin: 0 0 0.5rem;
@@ -731,7 +781,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
   margin-bottom: calc(var(--base) * 1.25);
   padding: 1.1rem;
   border: 2px solid var(--crfs-sun);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--theme-elevation-50);
 
   h2 {
@@ -758,7 +808,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
   width: 100%;
   max-width: 260px;
   align-self: start;
-  border-radius: 14px;
+  border-radius: 0;
   overflow: hidden;
 
   // The star picture (src/star/KidThumb), styled like on the site.
@@ -852,7 +902,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
       margin-bottom: 0.6rem;
       padding: 0.8rem 0.9rem;
       border: 1px solid var(--theme-elevation-100);
-      border-radius: 14px;
+      border-radius: 0;
       background: var(--theme-elevation-50);
     }
 
@@ -892,7 +942,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
   justify-items: start;
   padding: 1rem;
   border: 2px solid var(--crfs-sun);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-50);
 
   h3,
@@ -912,7 +962,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
   margin: 0 0 calc(var(--base) * 1);
   padding: 1rem 1.1rem 1.1rem;
   border: 1px solid var(--theme-elevation-100);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--theme-elevation-50);
 
   h2 {
@@ -938,7 +988,7 @@ html[data-theme='dark'] .crfs-paybox--paid {
     min-height: 44px;
     padding: 0 0.7rem;
     border: 1px solid var(--theme-elevation-200);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--theme-input-bg, var(--theme-elevation-0));
     color: var(--theme-text);
     font: inherit;
@@ -958,9 +1008,9 @@ html[data-theme='dark'] .crfs-paybox--paid {
 
 .crfs-upload__noconsent {
   padding: 0.7rem 0.9rem;
-  border-left: 4px solid #c0392b;
-  border-radius: 10px;
-  background: rgba(192, 57, 43, 0.08);
+  border-left: 4px solid var(--crfs-danger);
+  border-radius: 0;
+  background: var(--crfs-danger-soft);
 
   p {
     margin: 0 0 0.3rem;
@@ -993,14 +1043,14 @@ html[data-theme='dark'] .crfs-paybox--paid {
   gap: 0.5rem;
   padding: 1.4rem 1rem;
   border: 2px dashed var(--theme-elevation-250);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--theme-elevation-0);
   text-align: center;
   transition: border-color 0.15s, background 0.15s;
 
   &.is-over {
     border-color: var(--crfs-teal);
-    background: rgba(63, 169, 204, 0.08);
+    background: color-mix(in srgb, var(--crfs-teal) 10%, transparent);
   }
 
   &.is-busy {

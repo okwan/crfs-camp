@@ -99,10 +99,8 @@ export function SignupForm({ locale, t, camps, campers, guardian, waiverParagrap
                 />
                 <span className="camp-option-body">
                   <span className="camp-option-name">{c.name}</span>
-                  <span className="camp-option-meta">
-                    {c.dates}
-                    {c.ages && <> · {c.ages}</>}
-                  </span>
+                  <span className="camp-option-meta">{c.dates}</span>
+                  {c.ages && <span className="camp-option-meta">{c.ages}</span>}
                 </span>
                 <span className="camp-option-side">
                   {c.fee != null && <span className="camp-option-fee">${c.fee}</span>}

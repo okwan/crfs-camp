@@ -23,8 +23,8 @@ export function PerformerCard({ p, t }: { p: Performer; t: PromoDictionary }) {
           </span>
         )}
       </div>
-      <p className="performer-role">{roleLabel(t, p.role)}</p>
       <h3>{p.name}</h3>
+      <p className="performer-role">{roleLabel(t, p.role)}</p>
       {p.bio && <p className="performer-bio">{p.bio}</p>}
     </li>
   )
