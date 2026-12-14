@@ -73,9 +73,8 @@ export const Photos: CollectionConfig = {
     defaultColumns: ['filename', 'camp', 'caption', 'hidden', 'createdAt'],
     group: GROUPS.camps,
     description:
-      'Private camp albums. Only families with a child in that camp, and staff, can see them. ' +
-      'Before you upload, check that everyone in the photo has photo consent (shown on the roll call).',
-    components: { beforeListTable: ['/components/admin/photos/AlbumShortcuts'] },
+      'Private camp albums. Only families with a child in that camp, and staff, can see them.',
+    components: { beforeListTable: ['/components/admin/photos/PhotoUpload'] },
   },
   access: {
     read: canRead,
@@ -88,6 +87,9 @@ export const Photos: CollectionConfig = {
     // On a hosted site, keep files in the S3 bucket (S3_BUCKET) or point PHOTOS_DIR at a persistent disk.
     staticDir: process.env.PHOTOS_DIR || 'photos',
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    // Our "Add photos" box above the list does many at once (shrunk in the browser, under the host's
+    // upload size limit), so Payload's own Bulk Upload button would only be a second, worse way.
+    bulkUpload: false,
     // Re-encoding the original drops EXIF data, including GPS location.
     resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
     formatOptions: { format: 'jpeg', options: { quality: 85 } },

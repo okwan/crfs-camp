@@ -21,7 +21,7 @@ test.describe('Organizer guide', () => {
     await expect(page).toHaveURL(/\/admin\/guide$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/How-To Guide for Organizers/)
     await expect(page.locator('.crfs-guide__toc li')).toHaveCount(9)
-    await expect(page.locator('.crfs-guide__body img')).toHaveCount(16)
+    await expect(page.locator('.crfs-guide__body img')).toHaveCount(17)
     const img = await ctx.request.get(`${B}/api/guide-images/admin-camp.webp`)
     expect(img.status()).toBe(200)
 

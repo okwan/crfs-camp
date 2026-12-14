@@ -377,7 +377,7 @@ export interface Update {
   createdAt: string;
 }
 /**
- * Private camp albums. Only families with a child in that camp, and staff, can see them. Before you upload, check that everyone in the photo has photo consent (shown on the roll call).
+ * Private camp albums. Only families with a child in that camp, and staff, can see them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photos".

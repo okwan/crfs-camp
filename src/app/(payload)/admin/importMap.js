@@ -28,7 +28,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { default as default_016e17a3d8436266c7ddc204bd866897 } from '../../../components/admin/updates/EmailFamiliesField'
 import { default as default_0d47a500f273bb0800a6c13298757a84 } from '../../../components/admin/updates/SaveWithConfirm'
 import { default as default_25dacb8c457e61533b1323828e037835 } from '../../../components/admin/photos/HiddenCell'
-import { default as default_23d5b7995edab90d4ff69b01c067e523 } from '../../../components/admin/photos/AlbumShortcuts'
+import { default as default_a50d1a3883130fc8b5912703d90a0b09 } from '../../../components/admin/photos/PhotoUpload'
 import { default as default_fb93e258ad4a196b6a68384cf85eb68c } from '../../../components/admin/stars/StarReview'
 import { default as default_eb02f8ad5678d4740e5509fe6af0b794 } from '../../../components/admin/stars/StarStatusCell'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
@@ -71,7 +71,7 @@ export const importMap = {
   "/components/admin/updates/EmailFamiliesField#default": default_016e17a3d8436266c7ddc204bd866897,
   "/components/admin/updates/SaveWithConfirm#default": default_0d47a500f273bb0800a6c13298757a84,
   "/components/admin/photos/HiddenCell#default": default_25dacb8c457e61533b1323828e037835,
-  "/components/admin/photos/AlbumShortcuts#default": default_23d5b7995edab90d4ff69b01c067e523,
+  "/components/admin/photos/PhotoUpload#default": default_a50d1a3883130fc8b5912703d90a0b09,
   "/components/admin/stars/StarReview#default": default_fb93e258ad4a196b6a68384cf85eb68c,
   "/components/admin/stars/StarStatusCell#default": default_eb02f8ad5678d4740e5509fe6af0b794,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,

@@ -198,23 +198,29 @@ Saving never emails anyone unless that box is ticked. Afterwards, **Emailed at**
 
 Each camp has a private photo album. Only families with a child in that camp, plus staff, can see it. Photos are grouped by camp day automatically.
 
-**Before you upload, check consent.** Some parents say no to photos. The album page lists any campers without photo consent, and the roll call marks them too. Leave those children out of every photo you share.
+**Before you upload, check consent.** Some parents say no to photos. The **Add photos** box and the album page list any campers without photo consent, and the roll call marks them too. Leave those children out of every photo you share.
 
-### Add photos from your phone (easiest)
+### Add photos in the admin area (easiest)
 
-1. Press **Add photos** on the admin home page (or go to **My account → Camp photos** on the site) and open the camp's album.
-2. Read the list of campers without photo consent.
-3. Tap **Choose photos** and pick as many as you like.
-4. Add a caption if you want, then tick **Everyone in these photos has photo consent**.
-5. Photos upload one by one. If some fail, choose those again.
+1. Press **Add photos** on the admin home page, or open **Camps → Photos**.
+2. In the **Add photos** box at the top, choose the **Camp**. The box lists any children in that camp who said no to photos.
+3. Add a caption if you like (it goes on every photo in this batch), then tick **Everyone in these photos has photo consent**.
+4. Drag the photos onto the box, or press **Choose photos** and pick as many as you like. On a phone this opens your photo library.
+5. A bar shows how far it's got. When it says the photos are added, they're in the list below and in the camp's album. If some fail, choose those again.
+
+![The Add photos box: choose the camp, see who said no to photos, tick consent, then drop in or choose many photos](/api/guide-images/admin-photos.webp)
+
+Photos are resized and their location data is removed before they're uploaded. Leaders see only the camps they lead.
+
+### At camp: from the album on the site
+
+Leaders can also add photos straight from a camp's album on the site, which is handy on a phone at camp: go to **My account → Camp photos**, open the album, and follow the same steps.
 
 ![A leader's view of a camp album: the no-consent list, the consent box and Choose photos, then photos grouped by day](/api/guide-images/phone-photos.webp)
 
-Photos are resized and their location data is removed before they're shared. Leaders can add photos only to the camps they lead.
+### Hide or delete a photo
 
-### Add or manage photos in the admin area
-
-Open **Camps → Photos**. The top of the list has a link to each camp's album on the site, the quickest way to add many photos at once. **Create New** adds one photo here: choose the **Camp** and tick the consent box (it won't save without it). The list shows which photos are hidden from families. From the list you can also:
+Open **Camps → Photos**. The list shows which photos are hidden from families.
 
 - **Hide a photo**: open it and tick **Hide from families**. Use this for a photo that shouldn't be shared after all. Staff still see it.
 - **Delete a photo**: open it and choose **Delete** from the menu at the top right.

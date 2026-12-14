@@ -158,4 +158,34 @@ test.describe('CMS for organizers', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await ctx.close()
   })
+
+  test('adds many photos to a camp from the Photos page, after the consent check', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const page = await ctx.newPage()
+    await page.goto(`${B}/admin/collections/photos`)
+    const box = page.locator('.crfs-upload')
+    await expect(box.getByRole('heading', { name: /Add photos/ })).toBeVisible()
+    await box.getByLabel('Camp').selectOption({ label: 'Junior Stars' })
+    const stamp = `${Date.now()}`.slice(-6)
+    await box.getByLabel(/Caption/).fill(`e2e drop ${stamp}`)
+    // A tiny but real PNG, twice.
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    const files = [1, 2].map((i) => ({ name: `e2e-${stamp}-${i}.png`, mimeType: 'image/png', buffer: png }))
+    const input = box.locator('input[type=file]')
+    // Without the consent tick nothing goes up.
+    await input.setInputFiles(files)
+    await expect(box.getByRole('status')).toHaveText(/Tick the photo consent box first/)
+    await box.getByLabel('Everyone in these photos has photo consent').check()
+    await input.setInputFiles(files)
+    await expect(box.getByRole('status')).toContainText('2 photos added.', { timeout: 30_000 })
+    await expect(box.getByRole('link', { name: /See the album/ })).toBeVisible()
+
+    const made = await (await ctx.request.get(`${B}/api/photos?where[caption][equals]=e2e drop ${stamp}&depth=0`)).json()
+    expect(made.docs).toHaveLength(2)
+    for (const p of made.docs) await ctx.request.delete(`${B}/api/photos/${p.id}`)
+    await ctx.close()
+  })
 })
