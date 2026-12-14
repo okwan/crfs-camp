@@ -668,3 +668,161 @@ html[data-theme='dark'] .crfs-paybox--paid {
   background: #183a26;
   color: #c9f0d6;
 }
+
+// Posting an update (src/components/admin/updates).
+.crfs-emailbox {
+  display: grid;
+  gap: 0.5rem;
+  margin: calc(var(--base) * 0.5) 0 calc(var(--base) * 1);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+
+  p {
+    margin: 0;
+  }
+}
+
+.crfs-emailbox__who {
+  font-weight: 600;
+}
+
+.crfs-emailbox__test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.crfs-savewrap {
+  position: relative;
+  display: inline-block;
+}
+
+.crfs-ask {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(360px, 90vw);
+  padding: 1rem;
+  border: 2px solid var(--crfs-sun);
+  border-radius: 14px;
+  background: var(--theme-elevation-0);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+.crfs-ask__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+// Reviewing a Build-A-Star entry (src/components/admin/stars).
+.crfs-review {
+  display: grid;
+  grid-template-columns: minmax(160px, 260px) 1fr;
+  gap: calc(var(--base) * 1.25);
+  margin-bottom: calc(var(--base) * 1.25);
+  padding: 1.1rem;
+  border: 2px solid var(--crfs-sun);
+  border-radius: 16px;
+  background: var(--theme-elevation-50);
+
+  h2 {
+    margin: 0.4rem 0 0;
+  }
+
+  h3 {
+    margin: 0.9rem 0 0.2rem;
+    font-size: 0.9rem;
+    color: var(--theme-elevation-600);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.crfs-review__pic {
+  width: 100%;
+  max-width: 260px;
+  align-self: start;
+  border-radius: 14px;
+  overflow: hidden;
+
+  // The star picture (src/star/KidThumb), styled like on the site.
+  .kid-thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .kid-thumb-space,
+  .kid-thumb .kid-thumb-art {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .kid-thumb-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.crfs-review__text {
+  width: 100%;
+}
+
+.crfs-review__by {
+  color: var(--theme-elevation-600);
+  font-weight: 600;
+}
+
+.crfs-review__quote {
+  margin-top: 0.4rem !important;
+  font-style: italic;
+}
+
+.crfs-review__check {
+  margin-top: 1rem !important;
+  font-weight: 600;
+}
+
+.crfs-review__btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.crfs-review__open {
+  font-weight: 600;
+  color: var(--crfs-teal);
+}
+
+.crfs-review__next {
+  margin-top: 0.9rem !important;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.crfs-mini-btn--lg {
+  min-height: 44px;
+  padding: 0.4rem 1.2rem;
+}

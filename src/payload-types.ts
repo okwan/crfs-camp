@@ -352,7 +352,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.
+ * Posts on the schedule page. To email families too, tick “Email these families” before you save. Send yourself a test first if you like.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "updates".
@@ -370,9 +370,6 @@ export interface Update {
    */
   camps?: (number | Camp)[] | null;
   urgent?: boolean | null;
-  /**
-   * Sends when you save. Editing later won’t send it again.
-   */
   emailFamilies?: boolean | null;
   notifiedAt?: string | null;
   notifiedCount?: number | null;
@@ -420,7 +417,7 @@ export interface Photo {
   };
 }
 /**
- * Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.
+ * Open a star waiting for approval, check its picture and story, then press Approve or Not approved.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "stars".
@@ -434,9 +431,6 @@ export interface Star {
   bioEn?: string | null;
   bioZh?: string | null;
   catchphrase?: string | null;
-  /**
-   * What the child picked. The portrait is drawn from these.
-   */
   choices:
     | {
         [k: string]: unknown;

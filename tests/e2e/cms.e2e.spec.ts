@@ -89,4 +89,57 @@ test.describe('CMS for organizers', () => {
       await ctx.close()
     }
   })
+
+  test('asks with the number of families before an update emails them', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const page = await ctx.newPage()
+    let id: string | undefined
+    try {
+      await page.goto(`${B}/admin/collections/updates/create`)
+      await page.fill('#field-title', 'E2E CMS bus is late')
+      await page.fill('#field-body', 'The bus will be 10 minutes late.')
+      // Off until ticked: a plain save never emails anyone.
+      await expect(page.locator('#field-emailFamilies')).not.toBeChecked()
+      await page.getByText('Email these families when I save').click()
+      await expect(page.locator('.crfs-emailbox__who')).toContainText(/This reaches \d+ famil/)
+      await page.getByRole('button', { name: 'Save', exact: true }).click()
+      await expect(page.locator('.crfs-ask')).toContainText(/Email \d+ famil(y|ies) now\?/)
+      await page.getByRole('button', { name: 'Save and send' }).click()
+      await expect(page).toHaveURL(/\/admin\/collections\/updates\/\d+/)
+      id = page.url().split('/').pop()
+      await expect.poll(async () => (await (await ctx.request.get(`${B}/api/updates/${id}?depth=0`)).json()).notifiedAt).toBeTruthy()
+    } finally {
+      if (id) await ctx.request.delete(`${B}/api/updates/${id}`)
+      await ctx.close()
+    }
+  })
+
+  test('approves a Build-A-Star entry after seeing its picture and story, then offers the next', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const req = ctx.request
+    const contests = await (await req.get(`${B}/api/contests?limit=1&depth=0`)).json()
+    const me = (await (await req.get(`${B}/api/users/me`)).json()).user
+    const make = (name: string) =>
+      api(req, 'post', '/stars', { status: 'submitted', contest: contests.docs[0].id, starName: name, creatorName: 'Tess', bioEn: `${name} sings.`, choices: {}, guardian: me.id })
+    const first = await make('E2E Nova')
+    const second = await make('E2E Comet')
+    try {
+      const page = await ctx.newPage()
+      await page.goto(`${B}/admin/collections/stars/${first.id}`)
+      const review = page.locator('.crfs-review')
+      await expect(review.getByRole('heading', { name: 'E2E Nova' })).toBeVisible()
+      await expect(review).toContainText('E2E Nova sings.')
+      await expect(review.locator('.kid-thumb')).toBeVisible()
+      await review.getByRole('button', { name: /Approve/ }).click()
+      await expect(review.locator('.crfs-pill')).toHaveText('Approved (public)')
+      await expect.poll(async () => (await (await req.get(`${B}/api/stars/${first.id}?depth=0`)).json()).status).toBe('approved')
+      await review.getByRole('link', { name: /Next star waiting/ }).click()
+      await expect(page).toHaveURL(/\/admin\/collections\/stars\/\d+$/)
+      await expect(page.locator('.crfs-review h2')).toBeVisible()
+    } finally {
+      await req.delete(`${B}/api/stars/${first.id}`)
+      await req.delete(`${B}/api/stars/${second.id}`)
+      await ctx.close()
+    }
+  })
 })

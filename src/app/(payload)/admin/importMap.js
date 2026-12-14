@@ -24,6 +24,10 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { default as default_016e17a3d8436266c7ddc204bd866897 } from '../../../components/admin/updates/EmailFamiliesField'
+import { default as default_0d47a500f273bb0800a6c13298757a84 } from '../../../components/admin/updates/SaveWithConfirm'
+import { default as default_fb93e258ad4a196b6a68384cf85eb68c } from '../../../components/admin/stars/StarReview'
+import { default as default_eb02f8ad5678d4740e5509fe6af0b794 } from '../../../components/admin/stars/StarStatusCell'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { default as default_35d4791f67b857eac6a33d97c1c56128 } from '../../../components/admin/guide/GuideNavLink'
@@ -60,6 +64,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/updates/EmailFamiliesField#default": default_016e17a3d8436266c7ddc204bd866897,
+  "/components/admin/updates/SaveWithConfirm#default": default_0d47a500f273bb0800a6c13298757a84,
+  "/components/admin/stars/StarReview#default": default_fb93e258ad4a196b6a68384cf85eb68c,
+  "/components/admin/stars/StarStatusCell#default": default_eb02f8ad5678d4740e5509fe6af0b794,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/guide/GuideNavLink#default": default_35d4791f67b857eac6a33d97c1c56128,
