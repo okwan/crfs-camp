@@ -352,7 +352,7 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.
+ * Posts on the schedule page. To email families too, tick “Email these families” before you save. Send yourself a test first if you like.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "updates".
@@ -370,9 +370,6 @@ export interface Update {
    */
   camps?: (number | Camp)[] | null;
   urgent?: boolean | null;
-  /**
-   * Sends when you save. Editing later won’t send it again.
-   */
   emailFamilies?: boolean | null;
   notifiedAt?: string | null;
   notifiedCount?: number | null;

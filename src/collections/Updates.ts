@@ -4,6 +4,7 @@ import { anyone, isOrganizer } from '../access/roles'
 import { notifyFamilies } from '../schedule/notify'
 import { runInBackground } from '../server/background'
 import { GROUPS } from '../admin/groups'
+import { updateAudience, updateTestEmail } from '../admin/updateTools'
 
 /** Schedule changes and news for families. Saving with "Email families" ticked sends it once. */
 export const Updates: CollectionConfig = {
@@ -14,8 +15,13 @@ export const Updates: CollectionConfig = {
     defaultColumns: ['title', 'camps', 'urgent', 'notifiedAt', 'createdAt'],
     group: GROUPS.camps,
     description:
-      'Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.',
+      'Posts on the schedule page. To email families too, tick “Email these families” before you save. Send yourself a test first if you like.',
+    components: { edit: { SaveButton: '/components/admin/updates/SaveWithConfirm' } },
   },
+  endpoints: [
+    { path: '/audience', method: 'post', handler: updateAudience },
+    { path: '/test-email', method: 'post', handler: updateTestEmail },
+  ],
   access: {
     read: anyone,
     create: isOrganizer,
@@ -76,11 +82,13 @@ export const Updates: CollectionConfig = {
     {
       name: 'emailFamilies',
       type: 'checkbox',
-      label: 'Email families',
-      defaultValue: true,
+      label: 'Email these families when I save',
+      // Off until the organizer chooses: a save should never email families by surprise.
+      defaultValue: false,
       admin: {
-        description: 'Sends when you save. Editing later won’t send it again.',
         condition: (data) => !data?.notifiedAt,
+        // Shows who it reaches, and a "Send a test to me" button (src/components/admin/updates).
+        components: { Field: '/components/admin/updates/EmailFamiliesField' },
       },
     },
     {

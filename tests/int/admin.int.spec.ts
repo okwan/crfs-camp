@@ -163,3 +163,57 @@ describe('finding a sign-up by name, email or ticket', () => {
     expect(await searchTextFor(payload, { ticketCode: 'CRFS-X', camper: 999999, guardian: null })).toBe('CRFS-X')
   })
 })
+
+describe('posting an update safely', () => {
+  let camp: Camp
+  let emails: Awaited<ReturnType<typeof import('./helpers').captureEmails>>
+  beforeAll(async () => {
+    camp = await seededCamp('Musical Theatre')
+    emails = await (await import('./helpers')).captureEmails()
+  })
+  afterAll(async () => {
+    emails.restore()
+    await cleanUp()
+  })
+
+  const call = async (handler: any, user: unknown, body: unknown) => {
+    const payload = await testPayload()
+    return handler({ user, payload, json: async () => body } as any) as Promise<Response>
+  }
+
+  it('does not email families unless the organizer ticks the box', async () => {
+    const { Updates } = await import('@/collections/Updates')
+    const field = Updates.fields.find((f: any) => f.name === 'emailFamilies') as any
+    expect(field.defaultValue).toBe(false)
+  })
+
+  it('says how many families an update would reach, and how many read Chinese', async () => {
+    const { updateAudience } = await import('@/admin/updateTools')
+    const organizer = await makeUser('organizer')
+    const before = await (await call(updateAudience, organizer, { season: camp.season, camps: [camp.id] })).json()
+    await makeFamily(camp, { language: 'zh' })
+    await makeFamily(camp, { status: 'cancelled' })
+    const after = await (await call(updateAudience, organizer, { season: camp.season, camps: [camp.id] })).json()
+    expect(after.families - before.families).toBe(1)
+    expect(after.chinese - before.chinese).toBe(1)
+    expect(await (await call(updateAudience, organizer, { camps: [camp.id] })).json()).toEqual({ families: 0, chinese: 0 })
+    expect(await (await call(updateAudience, organizer, null)).json()).toEqual({ families: 0, chinese: 0 })
+    expect((await call(updateAudience, await makeUser('leader'), {})).status).toBe(403)
+  })
+
+  it('sends a test only to the organizer, marked as a test', async () => {
+    const { updateTestEmail } = await import('@/admin/updateTools')
+    const organizer = await makeUser('organizer')
+    const res = await call(updateTestEmail, organizer, { title: 'Rain', body: 'Indoors.\n\nBring shoes.', urgent: true, locale: 'zh' })
+    expect(res.status).toBe(200)
+    expect((await res.json()).to).toBe(organizer.email)
+    const mail = emails.sent.find((m) => m.to === organizer.email)!
+    expect(mail.subject).toMatch(/^\[TEST\] CRFS 营会重要通知/)
+    expect(mail.html).toContain('<p>Bring shoes.</p>')
+
+    expect((await call(updateTestEmail, organizer, { title: 'No body' })).status).toBe(400)
+    expect((await call(updateTestEmail, await makeUser('parent'), { title: 'x', body: 'y' })).status).toBe(403)
+    const bad = await updateTestEmail({ user: organizer, payload: await testPayload(), json: async () => { throw new Error('bad json') } } as any)
+    expect(bad.status).toBe(400)
+  })
+})

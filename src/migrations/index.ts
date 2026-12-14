@@ -2,6 +2,7 @@ import * as migration_20261211_232556_initial from './20261211_232556_initial';
 import * as migration_20261212_031146_storage_fields from './20261212_031146_storage_fields';
 import * as migration_20261213_230814_star_pictures from './20261213_230814_star_pictures';
 import * as migration_20261214_170436_signup_search from './20261214_170436_signup_search';
+import * as migration_20261214_170901_update_email_default from './20261214_170901_update_email_default';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261214_170436_signup_search.up,
     down: migration_20261214_170436_signup_search.down,
-    name: '20261214_170436_signup_search'
+    name: '20261214_170436_signup_search',
+  },
+  {
+    up: migration_20261214_170901_update_email_default.up,
+    down: migration_20261214_170901_update_email_default.down,
+    name: '20261214_170901_update_email_default'
   },
 ];
