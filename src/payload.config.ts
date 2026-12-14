@@ -28,6 +28,7 @@ import { migrations } from './migrations'
 import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { guideImagesEndpoint } from './guide/imagesEndpoint'
+import { localizeCollection, localizeGlobal } from './admin/localizeAdmin'
 
 // Local testing only: with DEV_AUTO_LOGIN=true in .env, `pnpm dev` signs you into
 // the CMS as the seeded organizer (see src/scripts/seed.ts). Never active in production.
@@ -64,8 +65,11 @@ export default buildConfig({
   },
   endpoints: [guideImagesEndpoint],
   // Menu order: what organizers use most comes first.
-  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, Votes, Performers, Videos, Users, Media, Attendance, StarPictures],
-  globals: [SignupSettings, SiteSettings],
+  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, Votes, Performers, Videos, Users, Media, Attendance, StarPictures].map(
+    // Every label and help line in English and Chinese (src/admin/zh.ts).
+    localizeCollection,
+  ),
+  globals: [SignupSettings, SiteSettings].map(localizeGlobal),
   // Content is written in English and Simplified Chinese.
   localization: {
     locales: [
@@ -79,6 +83,8 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { en, zh },
     fallbackLanguage: 'en',
+    // The content-language switch at the top right, in plainer words than "Locale".
+    translations: { en: { general: { locale: 'Writing in' } }, zh: { general: { locale: '编辑语言' } } },
   },
   // Without RESEND_API_KEY, emails (such as sign-in links) are printed to the server console.
   email: process.env.RESEND_API_KEY

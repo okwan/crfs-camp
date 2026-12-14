@@ -291,3 +291,26 @@ describe('copying a season to next year', () => {
     }
   })
 })
+
+describe('the CMS in Chinese', () => {
+  it('has Chinese for every label, choice and help line', async () => {
+    const { missing, both } = await import('@/admin/localizeAdmin')
+    await import('@/payload.config')
+    expect([...missing]).toEqual([])
+    // Words without Chinese stay English and are noted, so this test catches them.
+    expect(both('Zzz not translated')).toBe('Zzz not translated')
+    expect(missing.has('Zzz not translated')).toBe(true)
+    expect(both({ en: 'A', zh: '甲' })).toEqual({ en: 'A', zh: '甲' })
+    expect(both('Signup Opens')).toEqual({ en: 'Sign-up opens', zh: '开始报名' })
+    missing.clear()
+  })
+
+  it('labels the plain lists in both languages', async () => {
+    const config = await (await import('@/payload.config')).default
+    const users = config.collections.find((c) => c.slug === 'users')!
+    expect(users.labels.plural).toEqual({ en: 'People', zh: '人员' })
+    const camps = config.collections.find((c) => c.slug === 'camps')!
+    const start = camps.fields.flatMap((f: any) => (f.type === 'row' ? f.fields : [f])).find((f: any) => f.name === 'startDate') as any
+    expect(start.label).toEqual({ en: 'Start date', zh: '开始日期' })
+  })
+})
