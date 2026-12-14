@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { adminOverview, currentSeason, fullness } from '@/admin/overview'
+import { uploadCamps } from '@/admin/photoUpload'
 import { exportSignups, fileSlug, SHEET_HEADER, signupSheet } from '@/admin/signupSheet'
 import { adminText } from '@/admin/text'
 import type { Camp, User } from '@/payload-types'
@@ -78,6 +79,47 @@ describe('CMS home page numbers', () => {
     expect(zh.waiting(2)).toContain('报名')
     expect(zh.stars(2)).toContain('审核')
     expect(en.paid(2) + en.waitingShort(1) + zh.paid(2) + zh.waitingShort(1)).toContain('2')
+  })
+})
+
+describe('adding photos in the CMS', () => {
+  let camp: Camp
+  beforeAll(async () => {
+    camp = await seededCamp('Musical Theatre')
+  })
+  afterAll(cleanUp)
+
+  it('offers organizers every camp this season, each with who must stay out of photos', async () => {
+    const payload = await testPayload()
+    const organizer = await makeUser('organizer')
+    const { reg, camper } = await makeFamily(camp)
+    await makeFamily(camp, { status: 'cancelled' }).then(({ reg: r }) =>
+      payload.update({ collection: 'registrations', id: r.id, data: { consent: { photos: false } }, overrideAccess: true }),
+    )
+    await payload.update({ collection: 'registrations', id: reg.id, data: { consent: { photos: false } }, overrideAccess: true })
+    const camps = await uploadCamps(payload, organizer)
+    const season = await currentSeason(payload)
+    const all = await payload.find({ collection: 'camps', where: { season: { equals: season!.id } }, pagination: false, depth: 0, overrideAccess: true })
+    expect(camps.map((c) => c.id).sort()).toEqual(all.docs.map((c) => c.id).sort())
+    const mine = camps.find((c) => c.id === camp.id)!
+    const name = `${camper.firstName} ${camper.lastName}`
+    // The cancelled sign-up's child doesn't count; this one does, once.
+    expect(mine.noConsent.filter((n) => n === name)).toHaveLength(1)
+  })
+
+  it('offers leaders only the camps they lead, and parents nothing', async () => {
+    const payload = await testPayload()
+    const leader = await makeUser('leader')
+    expect(await uploadCamps(payload, leader)).toEqual([])
+    expect(await uploadCamps(payload, await makeUser('parent'))).toEqual([])
+    await payload.update({ collection: 'camps', id: camp.id, data: { leaders: [...(camp.leaders ?? []), leader.id] as never }, overrideAccess: true })
+    try {
+      const camps = await uploadCamps(payload, leader, 'zh')
+      expect(camps.map((c) => c.id)).toEqual([camp.id])
+      expect(camps[0].name).toBeTruthy()
+    } finally {
+      await payload.update({ collection: 'camps', id: camp.id, data: { leaders: camp.leaders as never }, overrideAccess: true })
+    }
   })
 })
 

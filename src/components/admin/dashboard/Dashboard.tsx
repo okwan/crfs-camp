@@ -43,7 +43,7 @@ export default async function Dashboard({ initPageResult }: AdminViewServerProps
 
   const actions = [
     organizer && { href: '/admin/collections/updates/create', label: t.postUpdate, icon: '📣' },
-    { href: `/${lang}/photos`, label: t.addPhotos, icon: '📷' },
+    { href: '/admin/collections/photos', label: t.addPhotos, icon: '📷' },
     { href: `/${lang}/attendance`, label: t.attendance, icon: '✅' },
     organizer && { href: '/admin/collections/camps/create', label: t.addCamp, icon: '➕' },
   ].filter(Boolean) as { href: string; label: string; icon: string }[]

@@ -5,25 +5,7 @@ import React, { useId, useState } from 'react'
 
 import type { PhotosDictionary } from '@/i18n/photos'
 import { fill } from '@/i18n/signup'
-
-const MAX_SIDE = 2400
-
-/** Shrinks a phone photo and re-encodes it, which also drops EXIF (including GPS). */
-async function prepare(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bitmap.width * scale)
-    canvas.height = Math.round(bitmap.height * scale)
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-    bitmap.close()
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.88))
-    return blob ?? file
-  } catch {
-    return file // the server re-encodes it anyway
-  }
-}
+import { jpegName, preparePhoto } from '@/photos/preparePhoto'
 
 type Status = { done: number; total: number; failed: number } | null
 
@@ -57,9 +39,9 @@ export function PhotoUploader({
     setStatus({ done, total: list.length, failed })
     for (const file of list) {
       try {
-        const blob = await prepare(file)
+        const blob = await preparePhoto(file)
         const body = new FormData()
-        body.append('file', blob, file.name.replace(/\.[^.]+$/, '') + '.jpg')
+        body.append('file', blob, jpegName(file.name))
         body.append('_payload', JSON.stringify({ camp: campId, caption: caption.trim(), consentConfirmed: true }))
         const res = await fetch('/api/photos', { method: 'POST', body, credentials: 'include' })
         if (!res.ok) throw new Error(String(res.status))

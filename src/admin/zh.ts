@@ -251,8 +251,8 @@ export const ZH: Record<string, string> = {
   'Paste a YouTube link. Turn on captions on YouTube so everyone can follow along.': '贴上 YouTube 链接。请在 YouTube 上打开字幕，方便大家观看。',
   'Posts on the schedule page. To email families too, tick “Email these families” before you save. Send yourself a test first if you like.':
     '发布在日程页面。如要同时发邮件给家长，保存前勾选“保存时给这些家庭发邮件”。可以先给自己发一封测试邮件。',
-  'Private camp albums. Only families with a child in that camp, and staff, can see them. Before you upload, check that everyone in the photo has photo consent (shown on the roll call).':
-    '营队私人相册。只有孩子在该营队的家庭和工作人员能看到。上传前请确认照片里的每个人都同意拍照（点名页面有显示）。',
+  'Private camp albums. Only families with a child in that camp, and staff, can see them.':
+    '营队私人相册。只有孩子在该营队的家庭和工作人员能看到。',
   'Private to staff. Families never see this.': '仅工作人员可见，家长看不到。',
   'Private. Not shown to the family.': '私人备注，家长看不到。',
   'Sent once per child per day, 10 minutes after a leader marks them absent (so a wrong tap can be fixed first). Not sent for days already past.':
