@@ -826,3 +826,102 @@ html[data-theme='dark'] .crfs-paybox--paid {
   min-height: 44px;
   padding: 0.4rem 1.2rem;
 }
+
+// Lists on a phone: each row becomes a card, so nothing hides off the right edge.
+@media (max-width: 700px) {
+  .collection-list .table {
+    overflow: visible;
+
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.75rem;
+      margin-bottom: 0.6rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--theme-elevation-100);
+      border-radius: 14px;
+      background: var(--theme-elevation-50);
+    }
+
+    td {
+      width: auto;
+      padding: 0 !important;
+      font-size: 0.95rem;
+      color: var(--theme-elevation-700);
+    }
+
+    // Selecting rows for bulk changes is a desktop job.
+    td.cell-_select {
+      display: none;
+    }
+
+    // The first column (the link to open it) reads as the card's title.
+    td:nth-child(2) {
+      flex-basis: 100%;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--theme-text);
+    }
+
+    td.cell-createdAt,
+    td.cell-updatedAt {
+      flex-basis: 100%;
+      font-size: 0.8rem;
+      color: var(--theme-elevation-500);
+    }
+  }
+}
+
+// "Copy to next year" on a season (src/components/admin/seasons).
+.crfs-copybox {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 2px solid var(--crfs-sun);
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+  }
+}
+
+// Photos list: shortcuts to each album (src/components/admin/photos).
+.crfs-albums {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 calc(var(--base) * 0.75);
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+
+  p {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+}

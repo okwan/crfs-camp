@@ -1,6 +1,7 @@
 import { default as default_b9811411aa77226d279077619a98b2d7 } from '../../../components/admin/signups/PaymentBox'
 import { default as default_291452c21cad57ae52784c7c2404a7b3 } from '../../../components/admin/signups/StatusCell'
 import { default as default_9f4d779c3d49a76b4cbc857c27a86dad } from '../../../components/admin/signups/StatusChips'
+import { default as default_3d5eda2564ff8fb22d3ba2cc7a24be96 } from '../../../components/admin/seasons/CopyToNextYear'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -26,6 +27,8 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_016e17a3d8436266c7ddc204bd866897 } from '../../../components/admin/updates/EmailFamiliesField'
 import { default as default_0d47a500f273bb0800a6c13298757a84 } from '../../../components/admin/updates/SaveWithConfirm'
+import { default as default_25dacb8c457e61533b1323828e037835 } from '../../../components/admin/photos/HiddenCell'
+import { default as default_23d5b7995edab90d4ff69b01c067e523 } from '../../../components/admin/photos/AlbumShortcuts'
 import { default as default_fb93e258ad4a196b6a68384cf85eb68c } from '../../../components/admin/stars/StarReview'
 import { default as default_eb02f8ad5678d4740e5509fe6af0b794 } from '../../../components/admin/stars/StarStatusCell'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
@@ -41,6 +44,7 @@ export const importMap = {
   "/components/admin/signups/PaymentBox#default": default_b9811411aa77226d279077619a98b2d7,
   "/components/admin/signups/StatusCell#default": default_291452c21cad57ae52784c7c2404a7b3,
   "/components/admin/signups/StatusChips#default": default_9f4d779c3d49a76b4cbc857c27a86dad,
+  "/components/admin/seasons/CopyToNextYear#default": default_3d5eda2564ff8fb22d3ba2cc7a24be96,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -66,6 +70,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/updates/EmailFamiliesField#default": default_016e17a3d8436266c7ddc204bd866897,
   "/components/admin/updates/SaveWithConfirm#default": default_0d47a500f273bb0800a6c13298757a84,
+  "/components/admin/photos/HiddenCell#default": default_25dacb8c457e61533b1323828e037835,
+  "/components/admin/photos/AlbumShortcuts#default": default_23d5b7995edab90d4ff69b01c067e523,
   "/components/admin/stars/StarReview#default": default_fb93e258ad4a196b6a68384cf85eb68c,
   "/components/admin/stars/StarStatusCell#default": default_eb02f8ad5678d4740e5509fe6af0b794,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,

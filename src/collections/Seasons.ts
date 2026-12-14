@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 import { GROUPS } from '../admin/groups'
+import { copySeasonHandler } from '../admin/copySeason'
 
 // One season per summer (2027, 2028, ...), so the app is reused every year.
 export const Seasons: CollectionConfig = {
@@ -11,6 +12,7 @@ export const Seasons: CollectionConfig = {
     defaultColumns: ['name', 'year', 'status'],
     group: GROUPS.camps,
   },
+  endpoints: [{ path: '/:id/copy-to-next-year', method: 'post', handler: copySeasonHandler }],
   access: {
     read: anyone,
     create: isOrganizer,
@@ -39,5 +41,11 @@ export const Seasons: CollectionConfig = {
       ],
     },
     { name: 'poster', type: 'upload', relationTo: 'media' },
+    // "Copy to next year" (src/components/admin/seasons).
+    {
+      name: 'copyToNextYear',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/seasons/CopyToNextYear' } },
+    },
   ],
 }

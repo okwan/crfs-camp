@@ -75,6 +75,7 @@ export const Photos: CollectionConfig = {
     description:
       'Private camp albums. Only families with a child in that camp, and staff, can see them. ' +
       'Before you upload, check that everyone in the photo has photo consent (shown on the roll call).',
+    components: { beforeListTable: ['/components/admin/photos/AlbumShortcuts'] },
   },
   access: {
     read: canRead,
@@ -115,7 +116,10 @@ export const Photos: CollectionConfig = {
       name: 'hidden',
       type: 'checkbox',
       label: 'Hide from families',
-      admin: { description: 'For a photo that shouldn’t be shared after all.' },
+      admin: {
+        description: 'For a photo that shouldn’t be shared after all.',
+        components: { Cell: '/components/admin/photos/HiddenCell' },
+      },
     },
     { name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true } },
   ],

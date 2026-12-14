@@ -31,7 +31,7 @@ test.describe('Admin Panel', () => {
     await page.goto('http://localhost:3000/admin/collections/users')
     // The list may add its saved settings to the address (?depth=1&limit=10).
     await expect(page).toHaveURL(/\/admin\/collections\/users(\?|$)/)
-    const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
+    const listViewArtifact = page.locator('h1', { hasText: 'People' }).first()
     await expect(listViewArtifact).toBeVisible()
   })
 

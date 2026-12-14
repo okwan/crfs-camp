@@ -35,7 +35,7 @@ const en = {
     signupSettings: 'Sign-up settings (waiver, e-transfer)',
     groupCamps: 'Camps',
     camps: 'Camps & schedules',
-    seasons: 'Seasons',
+    seasons: 'Seasons (copy to next year)',
     updates: 'Updates to families',
     photos: 'Photos',
     groupStar: 'Build-A-Star',
@@ -90,7 +90,7 @@ const zh: Text = {
     signupSettings: '报名设置（免责声明、电子转账）',
     groupCamps: '营队',
     camps: '营队和日程',
-    seasons: '营期季',
+    seasons: '营期季（复制到明年）',
     updates: '给家长的通知',
     photos: '照片',
     groupStar: 'Build-A-Star',
@@ -145,7 +145,7 @@ export const updateText = (lang: string) =>
     ? {
         checkbox: '保存时给这些家庭发邮件',
         reaches: (n: number) => (n ? `会发给 ${n} 个家庭。` : '目前没有家庭会收到（这些营队还没有人报名）。'),
-        chinese: (n: number) => `其中 ${n} 个家庭看中文：在右上角把“语言环境”换成“简体中文”来写中文版，否则他们会收到英文版。`,
+        chinese: (n: number) => `其中 ${n} 个家庭看中文：在右上角把“编辑语言”换成“简体中文”来写中文版，否则他们会收到英文版。`,
         test: '先发一封测试邮件给我',
         testing: '发送中…',
         testSent: (to: string) => `测试邮件已发到 ${to}。`,
@@ -160,7 +160,7 @@ export const updateText = (lang: string) =>
     : {
         checkbox: 'Email these families when I save',
         reaches: (n: number) => (n ? `This reaches ${n} ${n === 1 ? 'family' : 'families'}.` : 'Nobody would get it yet (no sign-ups in these camps).'),
-        chinese: (n: number) => `${n} of them read Chinese: switch Locale (top right) to 简体中文 to write their version, or they’ll get this one.`,
+        chinese: (n: number) => `${n} of them read Chinese: switch “Writing in” (top right) to 简体中文 to write their version, or they’ll get this one.`,
         test: 'Send a test to me first',
         testing: 'Sending…',
         testSent: (to: string) => `Test sent to ${to}.`,
@@ -203,4 +203,44 @@ export const starText = (lang: string) =>
         next: (n: number) => `Next star waiting (${n} left) →`,
         done: 'All caught up 🎉 Back to the home page',
         open: 'Open on the site ↗',
+      }
+
+/** Words for copying a season to next year. */
+export const seasonText = (lang: string) =>
+  lang === 'zh'
+    ? {
+        title: '准备明年',
+        explain: '把这个营期季和所有营队（日程、价格、领袖、中英文内容）复制到明年，作为草稿。日期往后推 52 周（同一个星期几）。报名、照片和通知不会复制。',
+        button: '复制到明年',
+        working: '复制中…',
+        done: (n: number, year: number) => `已建立 ${year} 草稿，包含 ${n} 个营队。请检查日期后再发布。`,
+        open: '打开新的营期季 →',
+        exists: (year: number) => `${year} 年的营期季已经存在。`,
+        failed: '没有复制成功，请再试一次。',
+      }
+    : {
+        title: 'Get ready for next year',
+        explain: 'Copies this season and all its camps (schedules, prices, leaders, English and Chinese) to next year as a draft. Dates move 52 weeks on, so camps keep their weekday. Sign-ups, photos and updates stay here.',
+        button: 'Copy to next year',
+        working: 'Copying…',
+        done: (n: number, year: number) => `${year} is ready as a draft with ${n} ${n === 1 ? 'camp' : 'camps'}. Check the dates, then publish.`,
+        open: 'Open the new season →',
+        exists: (year: number) => `There’s already a ${year} season.`,
+        failed: 'That didn’t copy. Please try again.',
+      }
+
+/** Words for the Photos list. */
+export const photoText = (lang: string) =>
+  lang === 'zh'
+    ? {
+        quick: '最快的上传方式：打开营队的相册，一次拖进很多张照片。',
+        album: (name: string) => `打开 ${name} 相册 ↗`,
+        hidden: '对家长隐藏',
+        shown: '家长可见',
+      }
+    : {
+        quick: 'Quickest way to add photos: open the camp’s album and drop in many at once.',
+        album: (name: string) => `Open the ${name} album ↗`,
+        hidden: 'Hidden from families',
+        shown: 'Families can see',
       }

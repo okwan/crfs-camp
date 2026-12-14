@@ -217,3 +217,100 @@ describe('posting an update safely', () => {
     expect(bad.status).toBe(400)
   })
 })
+
+describe('copying a season to next year', () => {
+  afterAll(cleanUp)
+
+  it('copies the season and its camps in both languages as a draft, dates 52 weeks on', async () => {
+    const payload = await testPayload()
+    const { copySeasonHandler, nextYear } = await import('@/admin/copySeason')
+    // A throwaway season far in the future, so the seeded one is left alone.
+    const year = 2090 + Math.floor(Math.random() * 5)
+    const src = await payload.create({ collection: 'seasons', locale: 'en', overrideAccess: true, data: { name: `Summer ${year}`, year, status: 'published', signupOpens: `${year}-03-01T08:00:00.000Z` } })
+    await payload.update({ collection: 'seasons', id: src.id, locale: 'zh', data: { name: `${year} 夏季` }, overrideAccess: true })
+    const camp = await payload.create({
+      collection: 'camps',
+      locale: 'en',
+      overrideAccess: true,
+      data: { season: src.id, name: 'Copy Camp', startDate: `${year}-07-05T00:00:00.000Z`, endDate: `${year}-07-09T00:00:00.000Z`, price: 99, schedule: [{ day: 1, theme: 'Hello', items: [{ start: '09:00', activity: 'Games' }] }] },
+    })
+    await payload.update({ collection: 'camps', id: camp.id, locale: 'zh', data: { name: '复制营', schedule: [{ id: camp.schedule![0].id, day: 1, theme: '你好', items: [{ id: camp.schedule![0].items![0].id, start: '09:00', activity: '游戏' }] }] }, overrideAccess: true })
+
+    const organizer = await makeUser('organizer')
+    const call = (id: number, user: unknown = organizer) => copySeasonHandler({ user, payload, routeParams: { id: String(id) } } as any) as Promise<Response>
+    const created: number[] = []
+    try {
+      const res = await call(src.id)
+      expect(res.status).toBe(201)
+      const out = await res.json()
+      created.push(out.id)
+      expect(out).toMatchObject({ year: year + 1, camps: 1 })
+
+      const en = await payload.findByID({ collection: 'seasons', id: out.id, locale: 'en', overrideAccess: true })
+      const zh = await payload.findByID({ collection: 'seasons', id: out.id, locale: 'zh', overrideAccess: true })
+      expect(en.name).toBe(`Summer ${year + 1}`)
+      expect(zh.name).toBe(`${year + 1} 夏季`)
+      expect(en.status).toBe('draft')
+      expect(en.signupOpens).toBe(nextYear(src.signupOpens))
+
+      const copies = await payload.find({ collection: 'camps', where: { season: { equals: out.id } }, locale: 'zh', overrideAccess: true })
+      expect(copies.docs).toHaveLength(1)
+      const c = copies.docs[0]
+      expect(c.name).toBe('复制营')
+      expect(c.schedule?.[0].theme).toBe('你好')
+      expect(c.schedule?.[0].items?.[0].activity).toBe('游戏')
+      expect(c.price).toBe(99)
+      expect(new Date(c.startDate).getUTCDay()).toBe(new Date(camp.startDate).getUTCDay())
+      expect(c.startDate).toBe(nextYear(camp.startDate))
+
+      // A second copy would clash with the one just made.
+      expect((await call(src.id)).status).toBe(409)
+      expect((await call(999999)).status).toBe(404)
+      expect((await call(src.id, await makeUser('leader'))).status).toBe(403)
+      expect(nextYear(null)).toBeNull()
+    } finally {
+      for (const id of [src.id, ...created]) {
+        await payload.delete({ collection: 'camps', where: { season: { equals: id } }, overrideAccess: true })
+        await payload.delete({ collection: 'seasons', id, overrideAccess: true })
+      }
+    }
+  })
+
+  it('names a season with no year in it by adding the year', async () => {
+    const payload = await testPayload()
+    const { copySeasonToNextYear } = await import('@/admin/copySeason')
+    const year = 2080 + Math.floor(Math.random() * 5)
+    const src = await payload.create({ collection: 'seasons', locale: 'en', overrideAccess: true, data: { name: 'Summer camps', year, status: 'draft' } })
+    const out = await copySeasonToNextYear(payload, src.id)
+    try {
+      const en = await payload.findByID({ collection: 'seasons', id: (out as { id: number }).id, locale: 'en', overrideAccess: true })
+      expect(en.name).toBe(`Summer camps ${year + 1}`)
+    } finally {
+      await payload.delete({ collection: 'seasons', id: (out as { id: number }).id, overrideAccess: true })
+      await payload.delete({ collection: 'seasons', id: src.id, overrideAccess: true })
+    }
+  })
+})
+
+describe('the CMS in Chinese', () => {
+  it('has Chinese for every label, choice and help line', async () => {
+    const { missing, both } = await import('@/admin/localizeAdmin')
+    await import('@/payload.config')
+    expect([...missing]).toEqual([])
+    // Words without Chinese stay English and are noted, so this test catches them.
+    expect(both('Zzz not translated')).toBe('Zzz not translated')
+    expect(missing.has('Zzz not translated')).toBe(true)
+    expect(both({ en: 'A', zh: '甲' })).toEqual({ en: 'A', zh: '甲' })
+    expect(both('Signup Opens')).toEqual({ en: 'Sign-up opens', zh: '开始报名' })
+    missing.clear()
+  })
+
+  it('labels the plain lists in both languages', async () => {
+    const config = await (await import('@/payload.config')).default
+    const users = config.collections.find((c) => c.slug === 'users')!
+    expect(users.labels.plural).toEqual({ en: 'People', zh: '人员' })
+    const camps = config.collections.find((c) => c.slug === 'camps')!
+    const start = camps.fields.flatMap((f: any) => (f.type === 'row' ? f.fields : [f])).find((f: any) => f.name === 'startDate') as any
+    expect(start.label).toEqual({ en: 'Start date', zh: '开始日期' })
+  })
+})
