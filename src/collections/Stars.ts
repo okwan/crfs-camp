@@ -15,8 +15,7 @@ export const Stars: CollectionConfig = {
     useAsTitle: 'starName',
     defaultColumns: ['starName', 'creatorName', 'status', 'votes', 'contest', 'updatedAt'],
     group: GROUPS.star,
-    description:
-      'Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.',
+    description: 'Open a star waiting for approval, check its picture and story, then press Approve or Not approved.',
     listSearchableFields: ['starName', 'creatorName'],
   },
   access: {
@@ -53,6 +52,8 @@ export const Stars: CollectionConfig = {
   },
   defaultSort: '-updatedAt',
   fields: [
+    // Picture, story and Approve / Not approved (src/components/admin/stars).
+    { name: 'review', type: 'ui', admin: { components: { Field: '/components/admin/stars/StarReview' } } },
     {
       type: 'row',
       fields: [
@@ -67,6 +68,7 @@ export const Stars: CollectionConfig = {
             { label: 'Approved (public)', value: 'approved' },
             { label: 'Not approved', value: 'rejected' },
           ],
+          admin: { components: { Cell: '/components/admin/stars/StarStatusCell' } },
         },
         { name: 'contest', type: 'relationship', relationTo: 'contests', required: true, index: true },
       ],
@@ -85,28 +87,25 @@ export const Stars: CollectionConfig = {
       name: 'choices',
       type: 'json',
       required: true,
-      admin: { description: 'What the child picked. The portrait is drawn from these.' },
+      // What the child picked; the picture is drawn from it. Raw data, so kept out of sight.
+      admin: { hidden: true },
     },
+    // Details organizers rarely need sit in the side column.
+    { name: 'generations', type: 'number', defaultValue: 0, admin: { readOnly: true, position: 'sidebar' } },
     {
-      type: 'row',
-      fields: [
-        { name: 'generations', type: 'number', defaultValue: 0, admin: { readOnly: true } },
-        {
-          name: 'writtenBy',
-          type: 'select',
-          options: [
-            { label: 'Claude (AI)', value: 'ai' },
-            { label: 'Built-in story maker', value: 'builtin' },
-          ],
-          admin: { readOnly: true },
-        },
+      name: 'writtenBy',
+      type: 'select',
+      options: [
+        { label: 'Claude (AI)', value: 'ai' },
+        { label: 'Built-in story maker', value: 'builtin' },
       ],
+      admin: { readOnly: true, position: 'sidebar' },
     },
     {
       name: 'parentConsentAt',
       type: 'date',
       access: { read: isOrganizerField },
-      admin: { readOnly: true, description: 'When the parent agreed to enter the star in the contest.' },
+      admin: { readOnly: true, position: 'sidebar', description: 'When the parent agreed to enter the star in the contest.' },
     },
     {
       name: 'guardian',
@@ -114,7 +113,7 @@ export const Stars: CollectionConfig = {
       relationTo: 'users',
       required: true,
       index: true,
-      admin: { readOnly: true },
+      admin: { readOnly: true, position: 'sidebar' },
       // Never shown publicly: only organizers and the family itself.
       access: {
         read: ({ req: { user }, doc }) =>
@@ -129,7 +128,7 @@ export const Stars: CollectionConfig = {
       index: true,
       // Hidden from the public API so nobody can follow the count while voting is open.
       access: { read: isOrganizerField },
-      admin: { readOnly: true, description: 'Counted from the Votes list.' },
+      admin: { readOnly: true, position: 'sidebar', description: 'Counted from the Votes list.' },
     },
     {
       name: 'pictureAt',

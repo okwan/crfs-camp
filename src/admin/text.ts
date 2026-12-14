@@ -172,3 +172,35 @@ export const updateText = (lang: string) =>
         cancel: 'Cancel',
         save: 'Save',
       }
+
+/** Words for reviewing a Build-A-Star entry. */
+export const starText = (lang: string) =>
+  lang === 'zh'
+    ? {
+        by: (name: string) => `作者：${name}`,
+        storyEn: '故事（英文）',
+        storyZh: '故事（中文）',
+        noStory: '（还没有故事）',
+        check: '请先看看名字、故事和图片，确认适合公开。',
+        approve: '✓ 通过，放进展览',
+        reject: '✗ 不通过',
+        saving: '保存中…',
+        status: { draft: '草稿（还在玩）', submitted: '等待审核', approved: '已通过（公开）', rejected: '未通过' } as Record<string, string>,
+        next: (n: number) => `下一个待审核（还有 ${n} 个）→`,
+        done: '全部审核完了 🎉 回到首页',
+        open: '在网站上打开 ↗',
+      }
+    : {
+        by: (name: string) => `by ${name}`,
+        storyEn: 'Story (English)',
+        storyZh: 'Story (Chinese)',
+        noStory: '(no story yet)',
+        check: 'Check the name, story and picture are fine to show publicly.',
+        approve: '✓ Approve: show in the gallery',
+        reject: '✗ Not approved',
+        saving: 'Saving…',
+        status: { draft: 'Draft (still playing)', submitted: 'Waiting for approval', approved: 'Approved (public)', rejected: 'Not approved' } as Record<string, string>,
+        next: (n: number) => `Next star waiting (${n} left) →`,
+        done: 'All caught up 🎉 Back to the home page',
+        open: 'Open on the site ↗',
+      }
