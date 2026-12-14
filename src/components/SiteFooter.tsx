@@ -35,7 +35,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p>{t.footer}</p>
           <p className="footer-legal">
             <Link href={`/${locale}/privacy`}>{getLegalDictionary(locale).privacyLink}</Link>
-            {' · '}
             <Link href={`/${locale}/terms`}>{getLegalDictionary(locale).termsLink}</Link>
           </p>
         </div>

@@ -1,8 +1,8 @@
 /** Words on the CMS's own screens (home page, buttons), in English and Simplified Chinese. */
 const en = {
   home: {
-    hi: (name: string) => `Hi ${name} 👋`,
-    hiThere: 'Hi there 👋',
+    hi: (name: string) => `Hi ${name}`,
+    hiThere: 'Hi there',
     draft: 'Draft: families can’t see it yet',
     noSeason: 'No season yet',
     openSite: 'Open the site',
@@ -56,8 +56,8 @@ type Text = typeof en
 
 const zh: Text = {
   home: {
-    hi: (name: string) => `${name}，你好 👋`,
-    hiThere: '你好 👋',
+    hi: (name: string) => `${name}，你好`,
+    hiThere: '你好',
     draft: '草稿：家长还看不到',
     noSeason: '还没有营期季',
     openSite: '打开网站',
@@ -187,7 +187,7 @@ export const starText = (lang: string) =>
         saving: '保存中…',
         status: { draft: '草稿（还在玩）', submitted: '等待审核', approved: '已通过（公开）', rejected: '未通过' } as Record<string, string>,
         next: (n: number) => `下一个待审核（还有 ${n} 个）→`,
-        done: '全部审核完了 🎉 回到首页',
+        done: '全部审核完了，回到首页',
         open: '在网站上打开 ↗',
       }
     : {
@@ -201,7 +201,7 @@ export const starText = (lang: string) =>
         saving: 'Saving…',
         status: { draft: 'Draft (still playing)', submitted: 'Waiting for approval', approved: 'Approved (public)', rejected: 'Not approved' } as Record<string, string>,
         next: (n: number) => `Next star waiting (${n} left) →`,
-        done: 'All caught up 🎉 Back to the home page',
+        done: 'All caught up. Back to the home page',
         open: 'Open on the site ↗',
       }
 

@@ -58,7 +58,7 @@ export default async function BuildPage(props: {
       <main id="main" tabIndex={-1} className="star-page star-build">
         <div className="wrap">
           <p className="rollcall-back">
-            <Link href={`/${locale}/star`}>← {t.title}</Link>
+            <Link href={`/${locale}/star`}>{t.title}</Link>
           </p>
           <h1 className="visually-hidden">{t.title}</h1>
           <StarBuilder

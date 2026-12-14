@@ -120,10 +120,10 @@ export function PhotoGrid({ photos, canHide, t }: { photos: GridPhoto[]; canHide
               {photos.length > 1 && (
                 <>
                   <button type="button" className="btn btn-quiet" onClick={() => step(-1)}>
-                    ← {t.previous}
+                    {t.previous}
                   </button>
                   <button type="button" className="btn btn-quiet" onClick={() => step(1)}>
-                    {t.next} →
+                    {t.next}
                   </button>
                 </>
               )}

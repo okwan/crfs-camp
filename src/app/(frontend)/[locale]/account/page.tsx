@@ -108,11 +108,13 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
                         <span className="mini-name">
                           {camper ? `${camper.firstName} ${camper.lastName}` : r.ticketCode}
                         </span>
-                        <span className="mini-camp">
-                          {camp
-                            ? `${camp.name} · ${formatRange(camp.startDate, camp.endDate, locale)}`
-                            : ''}
-                        </span>
+                        {camp && (
+                          <span className="mini-camp">
+                            {camp.name}
+                            <br />
+                            {formatRange(camp.startDate, camp.endDate, locale)}
+                          </span>
+                        )}
                         <span className="mini-status">{statusLabel(r.status)}</span>
                       </Link>
                     </li>
