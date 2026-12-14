@@ -26,6 +26,9 @@ old Render test service is suspended.
 ## Vercel + Supabase (free, doesn't sleep)
 
 `vercel.json` runs the database migrations before each build (`pnpm payload migrate && pnpm build`).
+It also skips preview builds (pull requests and other branches) with `ignoreCommand`: only
+`main` deploys. Previews would otherwise fail for lack of settings, or run migrations from an
+unmerged branch against the live database. Pull requests are checked by GitHub Actions instead.
 
 1. Import `okwan/crfs-camp` in Vercel (framework Next.js). Add the variables above, using
    Supabase's **Transaction pooler** string (port 6543) for `DATABASE_URL`, plus:

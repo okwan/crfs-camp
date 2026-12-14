@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "pnpm payload migrate && pnpm build",
+  "ignoreCommand": "[ \"$VERCEL_ENV\" != \"production\" ] && echo 'Preview builds are off: only main deploys.' && exit 0 || exit 1",
   "crons": [{ "path": "/jobs/absence-emails", "schedule": "0 1 * * *" }]
 }
