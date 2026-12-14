@@ -69,19 +69,19 @@ export interface Config {
   collections: {
     registrations: Registration;
     campers: Camper;
-    attendance: Attendance;
     seasons: Season;
     camps: Camp;
     updates: Update;
     photos: Photo;
+    stars: Star;
+    contests: Contest;
+    votes: Vote;
     performers: Performer;
     videos: Video;
-    stars: Star;
-    'star-pictures': StarPicture;
-    votes: Vote;
-    contests: Contest;
-    media: Media;
     users: User;
+    media: Media;
+    attendance: Attendance;
+    'star-pictures': StarPicture;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -91,19 +91,19 @@ export interface Config {
   collectionsSelect: {
     registrations: RegistrationsSelect<false> | RegistrationsSelect<true>;
     campers: CampersSelect<false> | CampersSelect<true>;
-    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
     seasons: SeasonsSelect<false> | SeasonsSelect<true>;
     camps: CampsSelect<false> | CampsSelect<true>;
     updates: UpdatesSelect<false> | UpdatesSelect<true>;
     photos: PhotosSelect<false> | PhotosSelect<true>;
+    stars: StarsSelect<false> | StarsSelect<true>;
+    contests: ContestsSelect<false> | ContestsSelect<true>;
+    votes: VotesSelect<false> | VotesSelect<true>;
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
-    stars: StarsSelect<false> | StarsSelect<true>;
-    'star-pictures': StarPicturesSelect<false> | StarPicturesSelect<true>;
-    votes: VotesSelect<false> | VotesSelect<true>;
-    contests: ContestsSelect<false> | ContestsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    attendance: AttendanceSelect<false> | AttendanceSelect<true>;
+    'star-pictures': StarPicturesSelect<false> | StarPicturesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -351,31 +351,6 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * Leaders take attendance on the site under My account → Take attendance.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attendance".
- */
-export interface Attendance {
-  id: number;
-  /**
-   * Camp day, YYYY-MM-DD (Vancouver time).
-   */
-  date: string;
-  status: 'present' | 'late' | 'absent';
-  registration: number | Registration;
-  camp: number | Camp;
-  camper: number | Camper;
-  note?: string | null;
-  /**
-   * When the family was emailed that their child was absent.
-   */
-  parentNotifiedAt?: string | null;
-  markedBy?: (number | null) | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -442,47 +417,6 @@ export interface Photo {
       filename?: string | null;
     };
   };
-}
-/**
- * The performance team on the home and Watch pages. Untick “Show on the site” to keep someone for later years.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "performers".
- */
-export interface Performer {
-  id: number;
-  name: string;
-  role: 'dancer' | 'singer' | 'actor' | 'musician' | 'director';
-  bio?: string | null;
-  photo?: (number | null) | Media;
-  /**
-   * Lower numbers come first.
-   */
-  order?: number | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Paste a YouTube link. Turn on captions on YouTube so everyone can follow along.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "videos".
- */
-export interface Video {
-  id: number;
-  title: string;
-  url: string;
-  youtubeId?: string | null;
-  kind: 'trailer' | 'music' | 'bts';
-  order?: number | null;
-  /**
-   * The first featured video shows on the home page.
-   */
-  featured?: boolean | null;
-  description?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.
@@ -567,18 +501,6 @@ export interface Contest {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "star-pictures".
- */
-export interface StarPicture {
-  id: number;
-  star: number | Star;
-  type: 'image/webp' | 'image/png';
-  data: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Votes from the community. Delete a vote here if it breaks the rules; the star’s total updates by itself.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -589,6 +511,84 @@ export interface Vote {
   contest: number | Contest;
   star: number | Star;
   voter: number | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The performance team on the home and Watch pages. Untick “Show on the site” to keep someone for later years.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "performers".
+ */
+export interface Performer {
+  id: number;
+  name: string;
+  role: 'dancer' | 'singer' | 'actor' | 'musician' | 'director';
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Paste a YouTube link. Turn on captions on YouTube so everyone can follow along.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  title: string;
+  url: string;
+  youtubeId?: string | null;
+  kind: 'trailer' | 'music' | 'bts';
+  order?: number | null;
+  /**
+   * The first featured video shows on the home page.
+   */
+  featured?: boolean | null;
+  description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Leaders take attendance on the site under My account → Take attendance.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance".
+ */
+export interface Attendance {
+  id: number;
+  /**
+   * Camp day, YYYY-MM-DD (Vancouver time).
+   */
+  date: string;
+  status: 'present' | 'late' | 'absent';
+  registration: number | Registration;
+  camp: number | Camp;
+  camper: number | Camper;
+  note?: string | null;
+  /**
+   * When the family was emailed that their child was absent.
+   */
+  parentNotifiedAt?: string | null;
+  markedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-pictures".
+ */
+export interface StarPicture {
+  id: number;
+  star: number | Star;
+  type: 'image/webp' | 'image/png';
+  data: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -625,10 +625,6 @@ export interface PayloadLockedDocument {
         value: number | Camper;
       } | null)
     | ({
-        relationTo: 'attendance';
-        value: number | Attendance;
-      } | null)
-    | ({
         relationTo: 'seasons';
         value: number | Season;
       } | null)
@@ -645,6 +641,18 @@ export interface PayloadLockedDocument {
         value: number | Photo;
       } | null)
     | ({
+        relationTo: 'stars';
+        value: number | Star;
+      } | null)
+    | ({
+        relationTo: 'contests';
+        value: number | Contest;
+      } | null)
+    | ({
+        relationTo: 'votes';
+        value: number | Vote;
+      } | null)
+    | ({
         relationTo: 'performers';
         value: number | Performer;
       } | null)
@@ -653,28 +661,20 @@ export interface PayloadLockedDocument {
         value: number | Video;
       } | null)
     | ({
-        relationTo: 'stars';
-        value: number | Star;
-      } | null)
-    | ({
-        relationTo: 'star-pictures';
-        value: number | StarPicture;
-      } | null)
-    | ({
-        relationTo: 'votes';
-        value: number | Vote;
-      } | null)
-    | ({
-        relationTo: 'contests';
-        value: number | Contest;
+        relationTo: 'users';
+        value: number | User;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'attendance';
+        value: number | Attendance;
+      } | null)
+    | ({
+        relationTo: 'star-pictures';
+        value: number | StarPicture;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -768,22 +768,6 @@ export interface CampersSelect<T extends boolean = true> {
         relationship?: T;
         phone?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attendance_select".
- */
-export interface AttendanceSelect<T extends boolean = true> {
-  date?: T;
-  status?: T;
-  registration?: T;
-  camp?: T;
-  camper?: T;
-  note?: T;
-  parentNotifiedAt?: T;
-  markedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -895,6 +879,58 @@ export interface PhotosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stars_select".
+ */
+export interface StarsSelect<T extends boolean = true> {
+  status?: T;
+  contest?: T;
+  starName?: T;
+  creatorName?: T;
+  bioEn?: T;
+  bioZh?: T;
+  catchphrase?: T;
+  choices?: T;
+  generations?: T;
+  writtenBy?: T;
+  parentConsentAt?: T;
+  guardian?: T;
+  votes?: T;
+  pictureAt?: T;
+  moderatorNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contests_select".
+ */
+export interface ContestsSelect<T extends boolean = true> {
+  name?: T;
+  year?: T;
+  theme?: T;
+  entriesOpen?: T;
+  entriesClose?: T;
+  votingOpens?: T;
+  votingCloses?: T;
+  generationsPerAccount?: T;
+  votesPerAccount?: T;
+  resultsPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "votes_select".
+ */
+export interface VotesSelect<T extends boolean = true> {
+  contest?: T;
+  star?: T;
+  voter?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "performers_select".
  */
 export interface PerformersSelect<T extends boolean = true> {
@@ -921,89 +957,6 @@ export interface VideosSelect<T extends boolean = true> {
   description?: T;
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stars_select".
- */
-export interface StarsSelect<T extends boolean = true> {
-  status?: T;
-  contest?: T;
-  starName?: T;
-  creatorName?: T;
-  bioEn?: T;
-  bioZh?: T;
-  catchphrase?: T;
-  choices?: T;
-  generations?: T;
-  writtenBy?: T;
-  parentConsentAt?: T;
-  guardian?: T;
-  votes?: T;
-  pictureAt?: T;
-  moderatorNote?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "star-pictures_select".
- */
-export interface StarPicturesSelect<T extends boolean = true> {
-  star?: T;
-  type?: T;
-  data?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "votes_select".
- */
-export interface VotesSelect<T extends boolean = true> {
-  contest?: T;
-  star?: T;
-  voter?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contests_select".
- */
-export interface ContestsSelect<T extends boolean = true> {
-  name?: T;
-  year?: T;
-  theme?: T;
-  entriesOpen?: T;
-  entriesClose?: T;
-  votingOpens?: T;
-  votingCloses?: T;
-  generationsPerAccount?: T;
-  votesPerAccount?: T;
-  resultsPublished?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  prefix?: T;
-  _objectKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1035,6 +988,53 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance_select".
+ */
+export interface AttendanceSelect<T extends boolean = true> {
+  date?: T;
+  status?: T;
+  registration?: T;
+  camp?: T;
+  camper?: T;
+  note?: T;
+  parentNotifiedAt?: T;
+  markedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "star-pictures_select".
+ */
+export interface StarPicturesSelect<T extends boolean = true> {
+  star?: T;
+  type?: T;
+  data?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

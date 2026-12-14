@@ -1,12 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // Waiver wording and payment instructions shown in the sign-up form.
 export const SignupSettings: GlobalConfig = {
   slug: 'signup-settings',
   label: 'Sign-up settings',
-  admin: { group: 'Sign-ups' },
+  admin: { group: GROUPS.signups },
   access: { read: anyone, update: isOrganizer },
   fields: [
     {

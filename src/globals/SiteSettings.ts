@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // Contact and donation details shown in the app. Defaults come from the 2027 brief.
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Contact and donations',
+  admin: { group: GROUPS.site },
   access: { read: anyone, update: isOrganizer },
   fields: [
     {

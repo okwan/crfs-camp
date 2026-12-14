@@ -3,6 +3,7 @@ import { APIError, Forbidden } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 import { allowEmailRequest } from '../auth/rateLimit'
+import { GROUPS } from '../admin/groups'
 
 /** True when the site runs on HTTPS, so the sign-in cookie is marked Secure. */
 export const secureCookies = (url = process.env.NEXT_PUBLIC_SERVER_URL || '', vercel = process.env.VERCEL) =>
@@ -28,6 +29,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
     useAsTitle: 'email',
+    group: GROUPS.site,
     defaultColumns: ['email', 'name', 'role'],
   },
   auth: {

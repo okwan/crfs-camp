@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isOrganizer } from '../access/roles'
 import { notifyFamilies } from '../schedule/notify'
 import { runInBackground } from '../server/background'
+import { GROUPS } from '../admin/groups'
 
 /** Schedule changes and news for families. Saving with "Email families" ticked sends it once. */
 export const Updates: CollectionConfig = {
@@ -11,7 +12,7 @@ export const Updates: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'camps', 'urgent', 'notifiedAt', 'createdAt'],
-    group: 'Camps',
+    group: GROUPS.camps,
     description:
       'Posts on the schedule page. With “Email families” ticked, every family signed up for these camps gets an email once, in their language.',
   },

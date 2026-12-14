@@ -1,0 +1,133 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { adminOverview, currentSeason, fullness } from '@/admin/overview'
+import { exportSignups, fileSlug, SHEET_HEADER, signupSheet } from '@/admin/signupSheet'
+import { adminText } from '@/admin/text'
+import type { Camp, User } from '@/payload-types'
+
+import { cleanUp, makeFamily, makeUser, seededCamp, testPayload } from './helpers'
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const exportReq = async (user: unknown, camp: string | number | null) => {
+  const payload = await testPayload()
+  const url = camp == null ? 'http://localhost/api/registrations/export' : `http://localhost/api/registrations/export?camp=${camp}`
+  return exportSignups({ user, payload, url } as any)
+}
+
+describe('CMS home page numbers', () => {
+  let camp: Camp
+  let organizer: User
+  beforeAll(async () => {
+    camp = await seededCamp('Musical Theatre')
+    organizer = await makeUser('organizer')
+  })
+  afterAll(cleanUp)
+
+  it('uses the newest published season', async () => {
+    const payload = await testPayload()
+    const season = await currentSeason(payload)
+    expect(season?.status).toBe('published')
+  })
+
+  it('counts paid and waiting sign-ups per camp, leaving out cancelled ones', async () => {
+    const payload = await testPayload()
+    const before = (await adminOverview(payload, organizer)).camps.find((c) => c.id === camp.id)!
+    await makeFamily(camp, { status: 'paid' })
+    await makeFamily(camp)
+    await makeFamily(camp, { status: 'cancelled' })
+    const o = await adminOverview(payload, organizer)
+    const card = o.camps.find((c) => c.id === camp.id)!
+    expect(card.paid - before.paid).toBe(1)
+    expect(card.waiting - before.waiting).toBe(1)
+    expect(card.signedUp - before.signedUp).toBe(2)
+    expect(o.waitingTotal).toBeGreaterThanOrEqual(1)
+    expect(o.season?.name).toBeTruthy()
+  })
+
+  it('shows leaders only the camps they lead, and no organizer to-dos', async () => {
+    const payload = await testPayload()
+    const leader = await makeUser('leader')
+    expect((await adminOverview(payload, leader)).camps).toHaveLength(0)
+    await payload.update({ collection: 'camps', id: camp.id, data: { leaders: [...(camp.leaders ?? []), leader.id] as never }, overrideAccess: true })
+    try {
+      const o = await adminOverview(payload, leader, 'zh')
+      expect(o.camps.map((c) => c.id)).toEqual([camp.id])
+      expect(o.waitingTotal).toBe(0)
+      expect(o.starsToApprove).toBe(0)
+    } finally {
+      await payload.update({ collection: 'camps', id: camp.id, data: { leaders: camp.leaders as never }, overrideAccess: true })
+    }
+  })
+
+  it('works out how full a camp is', () => {
+    expect(fullness({ signedUp: 15, capacity: 30 })).toBe(50)
+    expect(fullness({ signedUp: 40, capacity: 30 })).toBe(100)
+    expect(fullness({ signedUp: 4, capacity: null })).toBe(0)
+  })
+
+  it('has every home page word in both languages', () => {
+    const en = adminText('en').home
+    const zh = adminText('zh').home
+    expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort())
+    expect(en.hi('Ann')).toContain('Ann')
+    expect(zh.hi('Ann')).toContain('Ann')
+    expect(en.waiting(1)).toMatch(/^sign-up /)
+    expect(en.waiting(2)).toMatch(/^sign-ups /)
+    expect(en.stars(1)).toMatch(/entry/)
+    expect(en.stars(3)).toMatch(/entries/)
+    expect(zh.waiting(2)).toContain('报名')
+    expect(zh.stars(2)).toContain('审核')
+    expect(en.paid(2) + en.waitingShort(1) + zh.paid(2) + zh.waitingShort(1)).toContain('2')
+  })
+})
+
+describe('sign-up list download', () => {
+  let camp: Camp
+  beforeAll(async () => {
+    camp = await seededCamp('Teen Performance Lab')
+  })
+  afterAll(cleanUp)
+
+  it('lists each child with what staff need, cancelled sign-ups last', async () => {
+    const payload = await testPayload()
+    const paid = await makeFamily(camp, { status: 'paid', dob: '2012-01-01T00:00:00.000Z', language: 'zh' })
+    await makeFamily(camp, { status: 'cancelled', dob: '2012-01-01T00:00:00.000Z' })
+    const rows = await signupSheet({ payload } as any, camp)
+    expect(rows[0]).toEqual(SHEET_HEADER)
+    const mine = rows.find((r) => r[0] === paid.reg.ticketCode)!
+    expect(mine[1]).toBe('Paid')
+    expect(mine[12]).toBe(paid.parent.email)
+    expect(mine[14]).toBe('中文')
+    expect(mine[15]).toBe('Yes')
+    expect(mine[16]).toBe('No')
+    expect(rows.at(-1)![1]).toBe('Cancelled')
+  })
+
+  it('downloads as a CSV file for organizers and the camp’s leaders only', async () => {
+    const payload = await testPayload()
+    const organizer = await makeUser('organizer')
+    const res = await exportReq(organizer, camp.id)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Disposition')).toContain('signups-teen-performance-lab.csv')
+    expect(await res.text()).toContain('Ticket,Status')
+
+    expect((await exportReq(await makeUser('parent'), camp.id)).status).toBe(403)
+    expect((await exportReq(null, camp.id)).status).toBe(403)
+    expect((await exportReq(organizer, null)).status).toBe(404)
+    expect((await exportReq(organizer, 999999)).status).toBe(404)
+
+    const stranger = await makeUser('leader')
+    expect((await exportReq(stranger, camp.id)).status).toBe(404)
+    await payload.update({ collection: 'camps', id: camp.id, data: { leaders: [...(camp.leaders ?? []), stranger.id] as never }, overrideAccess: true })
+    try {
+      expect((await exportReq(stranger, camp.id)).status).toBe(200)
+    } finally {
+      await payload.update({ collection: 'camps', id: camp.id, data: { leaders: camp.leaders as never }, overrideAccess: true })
+    }
+  })
+
+  it('makes a safe file name', () => {
+    expect(fileSlug('Junior Stars!', 3)).toBe('junior-stars')
+    expect(fileSlug('少年明星', 3)).toBe('camp-3')
+  })
+})

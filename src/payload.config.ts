@@ -53,16 +53,18 @@ export default buildConfig({
     },
     components: {
       graphics: { Logo: '/components/admin/Logo', Icon: '/components/admin/Icon' },
-      beforeDashboard: ['/components/admin/Welcome'],
       afterNavLinks: ['/components/admin/guide/GuideNavLink'],
       views: {
         // The organizer how-to guide (src/guide), at /admin/guide.
+        // The home page: what needs doing, this season's camps and one-click actions.
+        dashboard: { Component: '/components/admin/dashboard/Dashboard' },
         guide: { Component: '/components/admin/guide/GuideView', path: '/guide' },
       },
     },
   },
   endpoints: [guideImagesEndpoint],
-  collections: [Registrations, Campers, Attendance, Seasons, Camps, Updates, Photos, Performers, Videos, Stars, StarPictures, Votes, Contests, Media, Users],
+  // Menu order: what organizers use most comes first.
+  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, Votes, Performers, Videos, Users, Media, Attendance, StarPictures],
   globals: [SignupSettings, SiteSettings],
   // Content is written in English and Simplified Chinese.
   localization: {

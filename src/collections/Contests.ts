@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // One Build-A-Star contest per year, each with its own theme and dates.
 export const Contests: CollectionConfig = {
@@ -9,7 +10,7 @@ export const Contests: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'year', 'entriesOpen', 'entriesClose', 'votingOpens', 'votingCloses'],
-    group: 'Build-A-Star',
+    group: GROUPS.star,
     description: 'The newest contest whose entry dates have started is the one kids play.',
   },
   access: { read: anyone, create: isOrganizer, update: isOrganizer, delete: isOrganizer },

@@ -2,6 +2,7 @@ import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 import { sameLook } from '../star/pictures'
+import { GROUPS } from '../admin/groups'
 
 /**
  * A child's Build-A-Star entry, made under a parent's account. Public only once an organizer
@@ -13,7 +14,7 @@ export const Stars: CollectionConfig = {
   admin: {
     useAsTitle: 'starName',
     defaultColumns: ['starName', 'creatorName', 'status', 'votes', 'contest', 'updatedAt'],
-    group: 'Build-A-Star',
+    group: GROUPS.star,
     description:
       'Approve a star to show it in the public gallery. Read the name and story first. Open it on the site with /star/<id>.',
     listSearchableFields: ['starName', 'creatorName'],

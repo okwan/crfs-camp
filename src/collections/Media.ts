@@ -2,11 +2,14 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 import { requireStorage } from '../storage/requireStorage'
+import { GROUPS } from '../admin/groups'
 
 // Public images such as the camp poster and performer photos.
 // Camp photo albums for families are in the private Photos collection.
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Picture', plural: 'Pictures (posters, team photos)' },
+  admin: { group: GROUPS.site },
   access: {
     read: anyone,
     create: isOrganizer,

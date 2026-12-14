@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // One season per summer (2027, 2028, ...), so the app is reused every year.
 export const Seasons: CollectionConfig = {
@@ -8,7 +9,7 @@ export const Seasons: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'year', 'status'],
-    group: 'Camps',
+    group: GROUPS.camps,
   },
   access: {
     read: anyone,

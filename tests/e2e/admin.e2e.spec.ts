@@ -21,8 +21,10 @@ test.describe('Admin Panel', () => {
   test('can navigate to dashboard', async () => {
     await page.goto('http://localhost:3000/admin')
     await expect(page).toHaveURL('http://localhost:3000/admin')
-    const dashboardArtifact = page.locator('span[title="Dashboard"]').first()
-    await expect(dashboardArtifact).toBeVisible()
+    // The CMS home page: what needs doing, quick actions and this season's camps.
+    await expect(page.getByRole('heading', { name: 'Camps this season' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Post an update/ })).toBeVisible()
+    await expect(page.locator('.crfs-camp-card').first()).toContainText('signed up')
   })
 
   test('can navigate to list view', async () => {

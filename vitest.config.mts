@@ -40,6 +40,7 @@ export default defineConfig({
       // Screens (.tsx) and the 3D star are checked by the Playwright tests instead.
       include: [
         'src/access/**/*.ts',
+        'src/admin/**/*.ts',
         'src/attendance/**/*.ts',
         'src/auth/**/*.ts',
         'src/collections/**/*.ts',
