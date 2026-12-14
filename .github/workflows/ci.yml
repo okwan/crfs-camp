@@ -66,7 +66,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Install Chromium for Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        # The runner image lists Microsoft's apt repo, which sometimes answers 403 and fails
+        # apt-get update for the whole install. Chromium's libraries don't come from it, so drop it.
+        run: |
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+          pnpm exec playwright install --with-deps chromium
       - name: Sample data
         run: pnpm seed
       - name: Unit + database tests, with coverage (fails under 85%)

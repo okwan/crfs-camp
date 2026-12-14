@@ -35,7 +35,11 @@ jobs:
           node-version: 22.23.5
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium for Playwright
+        # Microsoft's apt repo on the runner sometimes answers 403 and breaks apt-get update; not needed here.
+        run: |
+          sudo grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+          pnpm exec playwright install --with-deps chromium
       - name: Phone checks against ${{ env.PHONE_BASE_URL }}
         run: pnpm test:e2e --project=iphone --project=android
       - name: Server response times and Lighthouse phone scores
