@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { hasRole, isOrganizer, organizerLeaderOrGuardian } from '../access/roles'
 import { sendPaidEmail } from '../signup/emails'
+import { GROUPS } from '../admin/groups'
+import { exportSignups } from '../admin/signupSheet'
 
 export const REGISTRATION_STATUSES = ['awaiting_payment', 'paid', 'cancelled'] as const
 
@@ -11,7 +13,7 @@ export const Registrations: CollectionConfig = {
   admin: {
     useAsTitle: 'ticketCode',
     defaultColumns: ['ticketCode', 'camper', 'camp', 'status', 'fee', 'createdAt'],
-    group: 'Sign-ups',
+    group: GROUPS.signups,
     listSearchableFields: ['ticketCode'],
     description:
       'Each sign-up is one camper in one camp. When a family’s e-transfer arrives, find the reference code and set the status to Paid.',
@@ -23,6 +25,7 @@ export const Registrations: CollectionConfig = {
     update: isOrganizer,
     delete: isOrganizer,
   },
+  endpoints: [{ path: '/export', method: 'get', handler: exportSignups }],
   defaultSort: '-createdAt',
   fields: [
     {

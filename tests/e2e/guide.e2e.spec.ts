@@ -17,7 +17,7 @@ test.describe('Organizer guide', () => {
     const ctx = await signedIn(browser, 'organizer@crfs.test')
     const page = await ctx.newPage()
     await page.goto(`${B}/admin`)
-    await page.locator('.crfs-welcome').getByRole('link', { name: 'Organizer guide' }).click()
+    await page.getByRole('link', { name: 'Open the organizer guide' }).click()
     await expect(page).toHaveURL(/\/admin\/guide$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/How-To Guide for Organizers/)
     await expect(page.locator('.crfs-guide__toc li')).toHaveCount(9)

@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, PayloadRequest } from 'payload'
 
 import { isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 const idOf = (v: unknown) => (typeof v === 'object' && v ? (v as { id: number }).id : (v as number))
 
@@ -41,7 +42,7 @@ export const Votes: CollectionConfig = {
   labels: { singular: 'Vote', plural: 'Votes' },
   admin: {
     defaultColumns: ['star', 'voter', 'createdAt'],
-    group: 'Build-A-Star',
+    group: GROUPS.star,
     description: 'Votes from the community. Delete a vote here if it breaks the rules; the star’s total updates by itself.',
   },
   access: { read: isOrganizer, create: isOrganizer, update: isOrganizer, delete: isOrganizer },

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 const TIME = /^([01]?\d|2[0-3]):[0-5]\d$/
 const timeField = (value: unknown, required: boolean) => {
@@ -13,7 +14,7 @@ export const Camps: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'season', 'startDate', 'endDate', 'price'],
-    group: 'Camps',
+    group: GROUPS.camps,
   },
   access: {
     read: anyone,

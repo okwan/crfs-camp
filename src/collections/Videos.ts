@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 import { youtubeId } from '../promo/youtube'
+import { GROUPS } from '../admin/groups'
 
 // Trailer, music videos and behind-the-scenes clips, embedded from YouTube.
 export const Videos: CollectionConfig = {
@@ -10,7 +11,7 @@ export const Videos: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'kind', 'featured', 'order'],
-    group: 'Stage',
+    group: GROUPS.site,
     description: 'Paste a YouTube link. Turn on captions on YouTube so everyone can follow along.',
   },
   access: { read: anyone, create: isOrganizer, update: isOrganizer, delete: isOrganizer },

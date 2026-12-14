@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 export const ATTENDANCE_STATUSES = ['present', 'late', 'absent'] as const
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
@@ -15,7 +16,9 @@ export const Attendance: CollectionConfig = {
   admin: {
     useAsTitle: 'date',
     defaultColumns: ['date', 'camper', 'camp', 'status', 'markedBy', 'updatedAt'],
-    group: 'Sign-ups',
+    group: GROUPS.signups,
+    // Leaders take attendance on the site; the raw marks stay out of the menu.
+    hidden: true,
     description: 'Leaders take attendance on the site under My account → Take attendance.',
   },
   access: {

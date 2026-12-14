@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 
 import { hasRole } from '../access/roles'
 import { requireStorage } from '../storage/requireStorage'
+import { GROUPS } from '../admin/groups'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
@@ -70,7 +71,7 @@ export const Photos: CollectionConfig = {
   admin: {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'camp', 'caption', 'hidden', 'createdAt'],
-    group: 'Camps',
+    group: GROUPS.camps,
     description:
       'Private camp albums. Only families with a child in that camp, and staff, can see them. ' +
       'Before you upload, check that everyone in the photo has photo consent (shown on the roll call).',

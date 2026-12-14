@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // The performance team shown on the home and Watch pages.
 export const Performers: CollectionConfig = {
@@ -9,7 +10,7 @@ export const Performers: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'role', 'order', 'active'],
-    group: 'Stage',
+    group: GROUPS.site,
     description: 'The performance team on the home and Watch pages. Untick “Show on the site” to keep someone for later years.',
   },
   access: { read: anyone, create: isOrganizer, update: isOrganizer, delete: isOrganizer },

@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
+import { GROUPS } from '../admin/groups'
 
 // A child, owned by their parent or guardian's account. Kids never sign in.
 export const Campers: CollectionConfig = {
@@ -8,7 +9,7 @@ export const Campers: CollectionConfig = {
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'dateOfBirth', 'guardian'],
-    group: 'Sign-ups',
+    group: GROUPS.signups,
   },
   access: {
     // Leaders can read campers in camps they lead (see Registrations), via the CMS.
