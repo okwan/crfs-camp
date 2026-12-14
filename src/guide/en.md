@@ -4,8 +4,6 @@
 
 Everything organizers change on the camp website happens in one place: the **admin area**, at your site's address followed by **/admin**. For now that's the test site, [crfs-camp.vercel.app/admin](https://crfs-camp.vercel.app/admin). You never need to touch code.
 
-**Test site note:** the test site goes to sleep after 15 minutes with no visitors, so the first visit can take about a minute to load. After that it's quick.
-
 Shorter handouts to share, each in English and Chinese: the [Leader Quick Guide](https://claude.ai/artifact/VQa3DxYdx8tDMVzhkEXx1m) and [How to Sign Up (for Parents)](https://claude.ai/artifact/LQcimvfpvtbFu7J1sWAJNu).
 
 The website has two sides:
