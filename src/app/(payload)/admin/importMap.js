@@ -1,3 +1,6 @@
+import { default as default_b9811411aa77226d279077619a98b2d7 } from '../../../components/admin/signups/PaymentBox'
+import { default as default_291452c21cad57ae52784c7c2404a7b3 } from '../../../components/admin/signups/StatusCell'
+import { default as default_9f4d779c3d49a76b4cbc857c27a86dad } from '../../../components/admin/signups/StatusChips'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -31,6 +34,9 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/signups/PaymentBox#default": default_b9811411aa77226d279077619a98b2d7,
+  "/components/admin/signups/StatusCell#default": default_291452c21cad57ae52784c7c2404a7b3,
+  "/components/admin/signups/StatusChips#default": default_9f4d779c3d49a76b4cbc857c27a86dad,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

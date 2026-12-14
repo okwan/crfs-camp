@@ -1,0 +1,92 @@
+import { test, expect, type APIRequestContext, type Browser } from '@playwright/test'
+
+// The organizer's CMS shortcuts. Needs the sample data from `pnpm seed`.
+// Signs in by password (no sign-in link races) and makes its own family, removed afterwards.
+
+const B = 'http://localhost:3000'
+
+async function organizer(browser: Browser) {
+  const ctx = await browser.newContext()
+  const login = await ctx.request.post(`${B}/api/users/login`, { data: { email: 'organizer@crfs.test', password: 'camp2027!' } })
+  expect(login.ok()).toBeTruthy()
+  return ctx
+}
+
+const api = async (req: APIRequestContext, method: 'post' | 'delete', path: string, data?: object) => {
+  const res = await req[method](`${B}/api${path}`, data ? { data } : undefined)
+  expect(res.ok(), `${method} ${path}: ${await res.text()}`).toBeTruthy()
+  return (await res.json()).doc
+}
+
+/** A parent, child and sign-up waiting for payment in the first seeded camp. */
+async function makeFamily(req: APIRequestContext, tag: string) {
+  const camps = await (await req.get(`${B}/api/camps?where[name][equals]=Junior%20Stars&depth=0`)).json()
+  const stamp = `${Date.now()}`.slice(-6)
+  const parent = await api(req, 'post', '/users', { email: `e2e-cms-${tag}-${stamp}@example.test`, password: 'camp2027!', name: `Quinn Payer${stamp}`, role: 'parent' })
+  const camper = await api(req, 'post', '/campers', {
+    guardian: parent.id,
+    firstName: 'Rory',
+    lastName: `Payer${stamp}`,
+    dateOfBirth: '2018-03-03T00:00:00.000Z',
+    emergencyContact: { name: 'Alex', phone: '604-555-0100' },
+  })
+  const reg = await api(req, 'post', '/registrations', {
+    ticketCode: `CRFS-E${stamp}`,
+    camper: camper.id,
+    camp: camps.docs[0].id,
+    guardian: parent.id,
+    fee: 150,
+  })
+  const remove = async () => {
+    await req.delete(`${B}/api/registrations/${reg.id}`)
+    await req.delete(`${B}/api/campers/${camper.id}`)
+    await req.delete(`${B}/api/users/${parent.id}`)
+  }
+  return { parent, camper, reg, stamp, remove }
+}
+
+test.describe('CMS for organizers', () => {
+  test('marks a sign-up paid right from the list, found by the parent’s name', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const fam = await makeFamily(ctx.request, 'list')
+    try {
+      const page = await ctx.newPage()
+      await page.goto(`${B}/admin/collections/registrations`)
+      await page.getByPlaceholder(/Search by name, email or ticket/).fill(`Quinn Payer${fam.stamp}`)
+      const row = page.locator('tbody tr', { hasText: `Payer${fam.stamp}` })
+      await expect(row).toHaveCount(1)
+      await row.getByRole('button', { name: 'Mark paid' }).click()
+      await row.getByRole('button', { name: 'Yes, paid' }).click()
+      await expect(row.locator('.crfs-pill')).toHaveText('Paid')
+      const saved = await (await ctx.request.get(`${B}/api/registrations/${fam.reg.id}?depth=0`)).json()
+      expect(saved.status).toBe('paid')
+      expect(saved.paidAt).toBeTruthy()
+    } finally {
+      await fam.remove()
+      await ctx.close()
+    }
+  })
+
+  test('marks a sign-up paid from its page, and filters the list in one click', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const fam = await makeFamily(ctx.request, 'page')
+    try {
+      const page = await ctx.newPage()
+      await page.goto(`${B}/admin/collections/registrations/${fam.reg.id}`)
+      await expect(page.locator('.crfs-paybox')).toContainText(`CRFS-E${fam.stamp}`)
+      await page.locator('.crfs-paybox').getByRole('button', { name: 'Mark paid' }).click()
+      await page.locator('.crfs-paybox').getByRole('button', { name: 'Yes, paid' }).click()
+      await expect(page.locator('.crfs-paybox--paid')).toBeVisible()
+      await expect.poll(async () => (await (await ctx.request.get(`${B}/api/registrations/${fam.reg.id}?depth=0`)).json()).status).toBe('paid')
+
+      await page.goto(`${B}/admin/collections/registrations`)
+      await page.locator('.crfs-chips').getByRole('link', { name: /^Paid/ }).click()
+      await expect(page).toHaveURL(/where%5Bstatus%5D%5Bequals%5D=paid|where\[status\]\[equals\]=paid/)
+      await expect(page.locator('tbody .crfs-pill').first()).toHaveText('Paid')
+      await expect(page.locator('tbody .crfs-pill', { hasText: 'Waiting for payment' })).toHaveCount(0)
+    } finally {
+      await fam.remove()
+      await ctx.close()
+    }
+  })
+})

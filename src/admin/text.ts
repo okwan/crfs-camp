@@ -108,3 +108,33 @@ const zh: Text = {
 }
 
 export const adminText = (lang: string): Text => (lang === 'zh' ? zh : en)
+
+/** Words for the sign-up list and page (status pills, Mark paid, search). */
+export const signupText = (lang: string) =>
+  lang === 'zh'
+    ? {
+        status: { awaiting_payment: '待付款', paid: '已付款', cancelled: '已取消' } as Record<string, string>,
+        markPaid: '标记为已付款',
+        confirm: '确认已收到款项？会给家长发邮件',
+        yes: '是，已付款',
+        cancel: '取消',
+        saving: '保存中…',
+        failed: '没有保存成功，请再试一次。',
+        all: '全部',
+        allCamps: '所有营队',
+        waitingBox: (fee: string, code: string) => `等待电子转账 ${fee}，参考号 ${code}。收到后点下面的按钮。`,
+        paidBox: (when: string) => `已于 ${when} 付款。家长已收到确认邮件。`,
+      }
+    : {
+        status: { awaiting_payment: 'Waiting for payment', paid: 'Paid', cancelled: 'Cancelled' } as Record<string, string>,
+        markPaid: 'Mark paid',
+        confirm: 'Money received? This emails the family.',
+        yes: 'Yes, paid',
+        cancel: 'Cancel',
+        saving: 'Saving…',
+        failed: 'That didn’t save. Please try again.',
+        all: 'All',
+        allCamps: 'All camps',
+        waitingBox: (fee: string, code: string) => `Waiting for an e-transfer of ${fee} with reference ${code}. When it arrives, press the button.`,
+        paidBox: (when: string) => `Paid on ${when}. The family got a confirmation email.`,
+      }

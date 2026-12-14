@@ -2,6 +2,7 @@ import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 import { GROUPS } from '../admin/groups'
+import { refreshSearchAfter } from '../admin/signupSearch'
 
 // A child, owned by their parent or guardian's account. Kids never sign in.
 export const Campers: CollectionConfig = {
@@ -85,4 +86,8 @@ export const Campers: CollectionConfig = {
       ],
     },
   ],
+  hooks: {
+    // Keep this child's sign-ups findable by their current name.
+    afterChange: [refreshSearchAfter('camper', ['firstName', 'lastName'])],
+  },
 }

@@ -4,6 +4,7 @@ import { APIError, Forbidden } from 'payload'
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 import { allowEmailRequest } from '../auth/rateLimit'
 import { GROUPS } from '../admin/groups'
+import { refreshSearchAfter } from '../admin/signupSearch'
 
 /** True when the site runs on HTTPS, so the sign-in cookie is marked Secure. */
 export const secureCookies = (url = process.env.NEXT_PUBLIC_SERVER_URL || '', vercel = process.env.VERCEL) =>
@@ -95,6 +96,8 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    // Keep this person's sign-ups findable by their current name, email and phone.
+    afterChange: [refreshSearchAfter('guardian', ['name', 'email', 'phone'])],
     // Payload's "forgot password" email gets the same per-address limit as sign-in links.
     beforeOperation: [
       async ({ args, operation, req }) => {
