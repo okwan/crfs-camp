@@ -142,4 +142,20 @@ test.describe('CMS for organizers', () => {
       await ctx.close()
     }
   })
+
+  test('lists fit a phone screen: each sign-up is a card with its status in view', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const page = await ctx.newPage()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${B}/admin/collections/registrations`)
+    const row = page.locator('tbody tr').first()
+    await expect(row).toBeVisible()
+    await expect(page.locator('thead')).toBeHidden()
+    const pill = row.locator('.crfs-pill')
+    await expect(pill).toBeInViewport()
+    const box = await pill.boundingBox()
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await ctx.close()
+  })
 })
