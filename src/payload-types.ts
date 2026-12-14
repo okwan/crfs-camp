@@ -150,7 +150,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Each sign-up is one camper in one camp. When a family’s e-transfer arrives, find the reference code and set the status to Paid.
+ * Each sign-up is one child in one camp. When an e-transfer arrives, search for the parent’s name or the reference code and press Mark paid.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "registrations".
@@ -177,6 +177,7 @@ export interface Registration {
     version?: string | null;
   };
   language?: ('en' | 'zh') | null;
+  searchText?: string | null;
   /**
    * Private to staff. Families never see this.
    */
@@ -744,6 +745,7 @@ export interface RegistrationsSelect<T extends boolean = true> {
         version?: T;
       };
   language?: T;
+  searchText?: T;
   organizerNotes?: T;
   updatedAt?: T;
   createdAt?: T;

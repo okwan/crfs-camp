@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { hasRole, isOrganizer, organizerLeaderOrGuardian } from '../access/roles'
 import { sendPaidEmail } from '../signup/emails'
 import { GROUPS } from '../admin/groups'
+import { searchTextFor } from '../admin/signupSearch'
 import { exportSignups } from '../admin/signupSheet'
 
 export const REGISTRATION_STATUSES = ['awaiting_payment', 'paid', 'cancelled'] as const
@@ -10,13 +11,17 @@ export const REGISTRATION_STATUSES = ['awaiting_payment', 'paid', 'cancelled'] a
 // One camper in one camp. Created by the public sign-up form; organizers mark it paid here.
 export const Registrations: CollectionConfig = {
   slug: 'registrations',
+  labels: { singular: { en: 'Sign-up', zh: '报名' }, plural: { en: 'Sign-ups', zh: '报名' } },
   admin: {
     useAsTitle: 'ticketCode',
-    defaultColumns: ['ticketCode', 'camper', 'camp', 'status', 'fee', 'createdAt'],
+    defaultColumns: ['camper', 'guardian', 'camp', 'status', 'ticketCode', 'createdAt'],
     group: GROUPS.signups,
-    listSearchableFields: ['ticketCode'],
+    listSearchableFields: ['searchText'],
     description:
-      'Each sign-up is one camper in one camp. When a family’s e-transfer arrives, find the reference code and set the status to Paid.',
+      'Each sign-up is one child in one camp. When an e-transfer arrives, search for the parent’s name or the reference code and press Mark paid.',
+    components: {
+      beforeListTable: ['/components/admin/signups/StatusChips'],
+    },
   },
   access: {
     read: organizerLeaderOrGuardian((id) => ({ 'camp.leaders': { contains: id } })),
@@ -28,6 +33,8 @@ export const Registrations: CollectionConfig = {
   endpoints: [{ path: '/export', method: 'get', handler: exportSignups }],
   defaultSort: '-createdAt',
   fields: [
+    // What to look for, and a one-press Mark paid (src/components/admin/signups/PaymentBox).
+    { name: 'paymentBox', type: 'ui', admin: { components: { Field: '/components/admin/signups/PaymentBox' } } },
     {
       type: 'row',
       fields: [
@@ -42,17 +49,18 @@ export const Registrations: CollectionConfig = {
             { label: 'Paid', value: 'paid' },
             { label: 'Cancelled', value: 'cancelled' },
           ],
+          admin: { components: { Cell: '/components/admin/signups/StatusCell' } },
         },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'camper', type: 'relationship', relationTo: 'campers', required: true, index: true },
+        { name: 'camper', label: { en: 'Child', zh: '孩子' }, type: 'relationship', relationTo: 'campers', required: true, index: true },
         { name: 'camp', type: 'relationship', relationTo: 'camps', required: true, index: true },
       ],
     },
-    { name: 'guardian', type: 'relationship', relationTo: 'users', required: true, index: true },
+    { name: 'guardian', label: { en: 'Parent', zh: '家长' }, type: 'relationship', relationTo: 'users', required: true, index: true },
     {
       type: 'row',
       fields: [
@@ -90,6 +98,14 @@ export const Registrations: CollectionConfig = {
     },
     { name: 'language', type: 'select', options: ['en', 'zh'], defaultValue: 'en', admin: { readOnly: true } },
     {
+      // Filled in automatically so the list's search finds a sign-up by any of these.
+      name: 'searchText',
+      type: 'text',
+      label: { en: 'name, email or ticket', zh: '姓名、邮箱或票号' },
+      admin: { hidden: true },
+      access: { read: ({ req: { user } }) => hasRole(user, 'organizer', 'leader') },
+    },
+    {
       name: 'organizerNotes',
       type: 'textarea',
       // Staff notes stay out of the family's view of their own sign-up.
@@ -105,7 +121,8 @@ export const Registrations: CollectionConfig = {
       },
     ],
     beforeChange: [
-      ({ data, originalDoc }) => {
+      async ({ data, originalDoc, req }) => {
+        data.searchText = await searchTextFor(req.payload, { ...originalDoc, ...data }, req)
         if (data.status === 'paid' && originalDoc?.status !== 'paid') data.paidAt = new Date().toISOString()
         if (data.status !== 'paid') data.paidAt = null
         return data

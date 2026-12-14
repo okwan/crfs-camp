@@ -131,3 +131,35 @@ describe('sign-up list download', () => {
     expect(fileSlug('少年明星', 3)).toBe('camp-3')
   })
 })
+
+describe('finding a sign-up by name, email or ticket', () => {
+  afterAll(cleanUp)
+
+  it('stores the words and keeps them current when the child or parent changes', async () => {
+    const payload = await testPayload()
+    const camp = await seededCamp('Junior Stars')
+    const fam = await makeFamily(camp)
+    const read = async () =>
+      (await payload.findByID({ collection: 'registrations', id: fam.reg.id, depth: 0, overrideAccess: true })).searchText
+    expect(await read()).toContain(fam.reg.ticketCode)
+    expect(await read()).toContain(fam.parent.email)
+    expect(await read()).toContain('Kit Tester')
+
+    await payload.update({ collection: 'campers', id: fam.camper.id, data: { firstName: 'Marlowe' }, overrideAccess: true })
+    expect(await read()).toContain('Marlowe Tester')
+    await payload.update({ collection: 'users', id: fam.parent.id, data: { name: 'Jordan Zed' }, overrideAccess: true })
+    expect(await read()).toContain('Jordan Zed')
+    // A change that doesn't touch names leaves the sign-ups alone.
+    await payload.update({ collection: 'users', id: fam.parent.id, data: { preferredLanguage: 'zh' }, overrideAccess: true })
+    expect(await read()).toContain('Jordan Zed')
+
+    const found = await payload.find({ collection: 'registrations', where: { searchText: { like: 'jordan zed' } }, overrideAccess: true, depth: 0 })
+    expect(found.docs.map((d) => d.id)).toContain(fam.reg.id)
+  })
+
+  it('copes with a missing child or parent', async () => {
+    const payload = await testPayload()
+    const { searchTextFor } = await import('@/admin/signupSearch')
+    expect(await searchTextFor(payload, { ticketCode: 'CRFS-X', camper: 999999, guardian: null })).toBe('CRFS-X')
+  })
+})
