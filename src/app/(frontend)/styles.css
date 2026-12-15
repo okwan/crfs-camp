@@ -35,6 +35,7 @@
   --teal-ink: #1b6680; /* teal dark enough to read as text and a focus ring */
   --sun: #fec96b; /* pass 2, CRFS sun */
   --sun-hover: #ffd88f;
+  --sun-edge: #d9a441; /* the ticket's card edge, a shade under sun */
   --leaf: #65bc7b; /* CRFS leaf: used only for "paid / done" states */
   --mix: #3f8354; /* teal multiplied by sun: printed by overlap, never used as a fill */
   --blend: multiply;
@@ -328,20 +329,78 @@ a:hover {
   background: var(--teal);
 }
 
-.ticket {
+/* The ticket's cut shape: punched notches either side of the tear line. The 3D ticket's
+   edge and shadow layers reuse it, so they match the face exactly. */
+.ticket,
+.ticket-3d-edge,
+.ticket-3d-shadow {
   --notch: 18px;
+  --stub: 8.5rem;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+}
+
+.ticket {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   color: var(--ink);
   background: var(--sun);
   mix-blend-mode: var(--blend);
-  /* punched notches either side of the tear line */
-  -webkit-mask:
-    radial-gradient(circle var(--notch) at calc(100% - 8.5rem) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(100% - 8.5rem) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
-  mask:
-    radial-gradient(circle var(--notch) at calc(100% - 8.5rem) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--notch) at calc(100% - 8.5rem) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+}
+
+/* ---------- The home ticket in 3D: a real card with thickness, resting at an angle ---------- */
+
+.ticket-3d {
+  --depth: 2.4px; /* gap between the card's edge layers: six of them make a thick card */
+  perspective: 1100px;
+  /* sideways drags lean the card; up and down still scroll the page */
+  touch-action: pan-y;
+}
+
+.ticket-3d-body {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(12deg + var(--lean-x, 0deg))) rotateY(calc(-18deg + var(--lean-y, 0deg)))
+    rotateZ(-3deg);
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ticket-3d[data-leaning] .ticket-3d-body {
+  transition-duration: 90ms;
+}
+
+/* The face sits on top of the edge layers; in 3D it prints solid, not multiplied. */
+.ticket-3d-body > .ticket {
+  position: relative;
+  mix-blend-mode: normal;
+  transform: translateZ(calc(6 * var(--depth)));
+}
+
+/* Card stock seen from the side: the same shape, stacked behind the face, a shade darker. */
+.ticket-3d-edge {
+  position: absolute;
+  inset: 0;
+  background: var(--sun-edge);
+  transform: translateZ(calc(var(--layer) * var(--depth)));
+}
+
+/* A hard printed shadow falling back onto the teal block: no blur, like the rest of the bill. */
+.ticket-3d-shadow {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0.22;
+  transform: translate3d(1.25rem, 1.5rem, -2.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-3d-body {
+    transition: none;
+  }
 }
 
 .ticket-main {
@@ -596,14 +655,17 @@ h2 {
     padding: 0 1rem 1rem 0;
   }
 
-  .ticket {
+  .ticket,
+  .ticket-3d-edge,
+  .ticket-3d-shadow {
     --notch: 14px;
-    -webkit-mask:
-      radial-gradient(circle var(--notch) at calc(100% - 7rem) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--notch) at calc(100% - 7rem) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
-    mask:
-      radial-gradient(circle var(--notch) at calc(100% - 7rem) 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--notch) at calc(100% - 7rem) 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+    --stub: 7rem;
+  }
+
+  /* a gentler resting angle on a narrow screen so the card stays inside the page */
+  .ticket-3d-body {
+    transform: rotateX(calc(10deg + var(--lean-x, 0deg))) rotateY(calc(-12deg + var(--lean-y, 0deg)))
+      rotateZ(-2deg);
   }
 
   .ticket-main {

@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { PerformerCard } from '@/components/PerformerCard'
 import { SiteHeader } from '@/components/SiteHeader'
 import { StartupScreen } from '@/components/StartupScreen'
+import { TicketTilt } from '@/components/TicketTilt'
 import { VideoEmbed } from '@/components/VideoEmbed'
 import { getPromoDictionary } from '@/i18n/promo'
 import { isLocale, type Locale } from '@/i18n/config'
@@ -106,6 +107,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
             </div>
 
             <div className="ticket-tilt">
+            <TicketTilt>
             <div className="ticket" role="img" aria-label={`${t.ticketTitle} ${year}`}>
               <div className="ticket-main">
                 <p className="ticket-admit">{t.ticketAdmit}</p>
@@ -131,6 +133,7 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                 )}
               </div>
             </div>
+            </TicketTilt>
             </div>
           </div>
         </section>
