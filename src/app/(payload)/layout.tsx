@@ -9,7 +9,7 @@ import React from 'react'
 import { importMap } from './admin/importMap.js'
 // The site's font, so the CMS reads the same as the site (custom.scss sets --font-body).
 import '@fontsource-variable/nunito'
-import '@fontsource-variable/anybody/wdth.css'
+import '@fontsource-variable/raleway/wght.css'
 import './custom.scss'
 
 type Args = {
