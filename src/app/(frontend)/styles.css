@@ -35,7 +35,13 @@
   --teal-ink: #1b6680; /* teal dark enough to read as text and a focus ring */
   --sun: #fec96b; /* pass 2, CRFS sun */
   --sun-hover: #ffd88f;
-  --sun-edge: #d9a441; /* the ticket's card edge, a shade under sun */
+  --sun-edge: #d9a441;
+  /* Actions: a deep CRFS teal with stock type on paper; sun with ink type on an ink band. */
+  --action: #17607a; /* 6.8:1 with --paper-3 type */
+  --action-hover: #0f4a5e;
+  --action-press: #0b3a4a;
+  --teal-soft: #cfe6ee; /* a light teal wash for figures that need a quiet highlight */
+  --radius-btn: 6px; /* the ticket's card edge, a shade under sun */
   --leaf: #65bc7b; /* CRFS leaf: used only for "paid / done" states */
   --mix: #3f8354; /* teal multiplied by sun: printed by overlap, never used as a fill */
   --blend: multiply;
@@ -274,33 +280,47 @@ a:hover {
   color: var(--ink-2);
 }
 
+/* The page's main action. On an ink band it prints in sun; on the paper poster, deep teal. */
 .cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 1.75rem;
-  background: var(--teal);
+  min-height: 54px;
+  padding: 0 2rem;
+  border-radius: var(--radius-btn);
+  background: var(--sun);
   color: var(--ink);
   font-weight: 800;
   font-size: 1.125rem;
   white-space: nowrap;
-  box-shadow: inset 0 0 0 2px var(--ink);
+  transition: background-color 120ms ease-out, transform 120ms ease-out;
 }
 
 .cta:hover {
-  background: var(--sun);
+  background: var(--sun-hover);
 }
 
 .cta:active {
-  background: var(--teal-ink);
-  color: var(--on-ink);
+  transform: translateY(1px);
+}
+
+.stage-poster .cta {
+  background: var(--action);
+  color: var(--paper-3);
+}
+
+.stage-poster .cta:hover {
+  background: var(--action-hover);
+}
+
+.stage-poster .cta:active {
+  background: var(--action-press);
 }
 
 .cta[aria-disabled='true'] {
   background: transparent;
   color: var(--on-ink);
-  box-shadow: inset 0 0 0 2px var(--sun);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on-ink) 55%, transparent);
 }
 
 .stage-poster .cta[aria-disabled='true'] {
@@ -398,8 +418,15 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticket-3d-body {
+  .ticket-3d-body,
+  .cta,
+  .btn {
     transition: none;
+  }
+
+  .cta:active,
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }
 
@@ -544,11 +571,10 @@ h2 {
   border-left: var(--rule-hair) solid var(--line);
 }
 
-/* The fee is what a family weighs first: printed on pass 1. */
+/* The fee is what a family weighs first: a quiet teal wash, not a second button. */
 .act-facts div:nth-child(2) {
-  background: var(--teal);
-  mix-blend-mode: var(--blend);
-  border-left-color: var(--teal);
+  background: var(--teal-soft);
+  border-left-color: var(--teal-soft);
 }
 
 .act-facts dt {
@@ -590,8 +616,13 @@ h2 {
   color: var(--on-ink);
 }
 
-.info-block:first-child .btn-primary:hover {
+.info-block:first-child .btn-primary {
   background: var(--sun);
+  color: var(--ink);
+}
+
+.info-block:first-child .btn-primary:hover {
+  background: var(--sun-hover);
 }
 
 .info-block:last-child {
@@ -726,7 +757,8 @@ h2 {
   align-items: center;
   min-height: 44px;
   padding: 0 1.1rem;
-  background: var(--teal);
+  border-radius: var(--radius-btn);
+  background: var(--sun);
   color: var(--ink);
   font-weight: 800;
   font-size: 0.95rem;
@@ -735,7 +767,7 @@ h2 {
 }
 
 .account-link:hover {
-  background: var(--sun);
+  background: var(--sun-hover);
 }
 
 .lang a {
@@ -775,11 +807,16 @@ h2 {
   min-height: 52px;
   padding: 0 1.5rem;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   font: inherit;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled,
@@ -790,25 +827,23 @@ h2 {
 
 .btn-primary {
   width: 100%;
-  background: var(--teal);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  background: var(--action);
+  color: var(--paper-3);
 }
 
 .btn-primary:hover {
-  background: var(--sun);
+  background: var(--action-hover);
 }
 
 .btn-primary:active {
-  background: var(--teal-ink);
-  color: var(--on-ink);
+  background: var(--action-press);
 }
 
 .btn-google {
   width: 100%;
   background: var(--paper-3);
   color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
 }
 
 .btn-google:hover {
@@ -818,7 +853,7 @@ h2 {
 .btn-quiet {
   background: transparent;
   color: var(--ink);
-  box-shadow: inset 0 0 0 2px currentColor;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
   min-height: var(--tap);
   padding: 0 1.25rem;
 }
@@ -1009,8 +1044,9 @@ a.cta {
   place-items: center;
   width: 2rem;
   height: 2rem;
-  background: var(--teal);
-  color: var(--ink);
+  border-radius: var(--radius-btn);
+  background: var(--action);
+  color: var(--paper-3);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1rem;
@@ -4538,16 +4574,16 @@ html[data-intro='skip'] .intro-screen {
   justify-content: center;
   min-height: var(--tap);
   padding: 0 1.1rem;
-  border: 1.5px solid color-mix(in srgb, var(--sun) 55%, transparent);
-  border-radius: 0;
-  color: var(--sun);
-  font-weight: 600;
+  border: 1.5px solid color-mix(in srgb, var(--on-ink) 45%, transparent);
+  border-radius: var(--radius-btn);
+  color: var(--on-ink);
+  font-weight: 700;
   text-decoration: none;
 }
 
 .account-shortcuts a:hover,
 .account-shortcuts a:focus-visible {
-  background: color-mix(in srgb, var(--sun) 12%, transparent);
+  background: color-mix(in srgb, var(--on-ink) 10%, transparent);
 }
 
 .account-shortcuts a:first-child {

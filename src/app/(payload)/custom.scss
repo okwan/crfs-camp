@@ -6,6 +6,8 @@
 :root {
   --crfs-ink: #292929;
   --crfs-pass: #3fa9cc; // CRFS teal, a fill under ink type
+  --crfs-action: #17607a; // buttons: deep teal with light type, like the site
+  --crfs-action-hover: #0f4a5e;
   --crfs-teal: #1b6680; // the same teal, dark enough for text and borders
   --crfs-teal-ink: #1b6680;
   --crfs-stage: #292929;
@@ -75,14 +77,14 @@ html[data-theme='dark'] {
 }
 
 .btn--style-primary:not(:disabled) {
-  background-color: var(--crfs-pass);
-  color: var(--crfs-ink);
-  box-shadow: inset 0 0 0 2px var(--crfs-ink);
+  background-color: var(--crfs-action);
+  color: var(--crfs-on-dark);
+  border-radius: 6px;
 
   &:hover,
   &:focus-visible {
-    background-color: var(--crfs-sun);
-    color: var(--crfs-ink);
+    background-color: var(--crfs-action-hover);
+    color: var(--crfs-on-dark);
   }
 }
 
@@ -188,16 +190,16 @@ html[data-theme='dark'] .crfs-todo--on {
   min-height: 44px;
   padding: 0.5rem 1.1rem;
   border-radius: 0;
-  background: var(--crfs-pass);
-  color: var(--crfs-ink);
-  box-shadow: inset 0 0 0 2px var(--crfs-ink);
+  border-radius: 6px;
+  background: var(--crfs-action);
+  color: var(--crfs-on-dark);
   font-weight: 700;
   text-decoration: none;
 
   &:hover,
   &:focus-visible {
-    background: var(--crfs-sun);
-    color: var(--crfs-ink);
+    background: var(--crfs-action-hover);
+    color: var(--crfs-on-dark);
   }
 }
 
@@ -673,9 +675,9 @@ html[data-theme='dark'] .crfs-home__site {
 .crfs-mini-btn--big {
   min-height: 44px;
   padding: 0.4rem 1.3rem;
-  background: var(--crfs-pass);
-  border-color: var(--crfs-ink);
-  color: var(--crfs-ink);
+  background: var(--crfs-action);
+  border-color: var(--crfs-action);
+  color: var(--crfs-on-dark);
 }
 
 html[data-theme='dark'] .crfs-mini-btn:not(.crfs-mini-btn--go, .crfs-mini-btn--big, .crfs-mini-btn--plain) {
