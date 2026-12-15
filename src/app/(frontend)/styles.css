@@ -1,19 +1,19 @@
 /* Hallmark · v2.0.0 · redesign: full (home), restyle (every other page) · genre: playful · theme: Overprint, brand inks (deal: manual)
  * Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a show bill could suit any venue; the camp's own admission ticket and countdown stay the signature, printed in the CRFS inks
- * Hallmark · brand: CRFS teal #3FA9CC is pass 1, sun #FEC96B is pass 2, where they cross the stock prints CRFS leaf green; ink is the logo charcoal; body stays Nunito (the brand's reading face since #37); display is Anybody, set wide, Latin only (Chinese headings fall back to the system's heavy sans)
+ * Hallmark · brand: CRFS teal #3FA9CC is pass 1, sun #FEC96B is pass 2, where they cross the stock prints CRFS leaf green; ink is the logo charcoal; body stays Nunito (the brand's reading face since #37); display is Raleway 800 in sentence case, the heading face of crfsrichmond.ca (Anybody wide caps read as blocky; Oscar, 2026-12-15)
  * Hallmark · shape: Poster hero (/), listing as a ruled bill, ink band for giving · nav: ink slab with a pass-1 action · footer: 4px ink bar over the links, the logo and the small print
  * Hallmark · signature: the admission ticket with the days-to-go count, printed in pass 2 over a pass-1 block
  * Hallmark · motion: the press does not tween; hover swaps the pass at once; no reveal on load
  * Hallmark · waive 2b/7a in the Build-A-Star studio and 3D stage: the character's own colours and WebGL canvases are content, not chrome
  */
 @import '@fontsource-variable/nunito';
-@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/raleway/wght.css';
 
 /*
   CRFS Summer Camps: a two-colour show bill.
   Everything coloured is printed in one of two inks over warm stock: teal (pass 1) or sun (pass 2).
   Where the two passes cross, multiply prints a leaf green, the third CRFS colour, never mixed by hand.
-  Type is near-black ink: Anybody set wide and heavy for the bill's headings, Nunito for reading.
+  Type is near-black ink: Raleway, heavy and in sentence case, for headings (as on crfsrichmond.ca), Nunito for reading.
   Square edges, no soft shadows, no glows: depth comes from the overprint, never a lift.
 */
 :root {
@@ -59,9 +59,8 @@
 
   --font: 'Nunito Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
     system-ui, sans-serif;
-  --font-display: 'Anybody Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+  --font-display: 'Raleway Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Noto Sans SC', system-ui, sans-serif;
-  --display-stretch: 130%;
 
   --step-0: 1.0625rem;
   --step-1: 1.25rem;
@@ -119,24 +118,24 @@ body {
   background: color-mix(in srgb, var(--sun) 70%, transparent);
 }
 
-/* The bill's headings: Anybody, heavy and wide, in capitals. */
+/* Headings: Raleway, heavy, in sentence case so they read at a glance.
+   Lining figures so dates and prices sit on the line. */
 h1,
 h2,
 .display {
   font-family: var(--font-display);
-  font-weight: 900;
-  font-stretch: var(--display-stretch);
-  text-transform: uppercase;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
   min-width: 0;
 }
 
 h3 {
   font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
   font-weight: 800;
-  font-stretch: 112%;
   line-height: 1.15;
   overflow-wrap: break-word;
   min-width: 0;
@@ -147,7 +146,6 @@ h3 {
 :lang(zh-Hans) h2,
 :lang(zh-Hans) h3,
 :lang(zh-Hans) .display {
-  font-stretch: 100%;
   letter-spacing: 0.02em;
   line-height: 1.2;
 }
@@ -249,8 +247,7 @@ a:hover {
 
 .stage h1 {
   margin: 0 0 1.25rem;
-  /* sized so SHOWTIME. holds on one line in its column */
-  font-size: clamp(2.4rem, 9vw, 4.6rem);
+  font-size: clamp(2.6rem, 10vw, 5rem);
   line-height: 1;
   text-wrap: balance;
   color: var(--on-ink);
@@ -361,9 +358,7 @@ a:hover {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--step-1);
-  font-weight: 900;
-  font-stretch: 125%;
-  text-transform: uppercase;
+  font-weight: 800;
   line-height: 1.05;
 }
 
@@ -371,9 +366,8 @@ a:hover {
   display: block;
   margin-top: 0.15rem;
   font-size: clamp(3rem, 8vw, 4.5rem);
-  font-stretch: 140%;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .ticket-meta {
@@ -396,10 +390,9 @@ a:hover {
 .ticket-count {
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 5vw, 3rem);
-  font-weight: 900;
-  font-stretch: 100%;
+  font-weight: 800;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .ticket-count-label {
@@ -462,9 +455,8 @@ h2 {
 .act-days {
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 900;
-  font-stretch: 125%;
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
 
@@ -472,9 +464,7 @@ h2 {
   margin: 0 0 0.4rem;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 3.5vw, 1.75rem);
-  font-weight: 900;
-  font-stretch: 125%;
-  text-transform: uppercase;
+  font-weight: 800;
   line-height: 1.05;
 }
 
@@ -512,9 +502,8 @@ h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 900;
-  font-stretch: 115%;
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -961,9 +950,9 @@ a.cta {
   background: var(--teal);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 800;
   font-size: 1rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .field {
@@ -1103,7 +1092,7 @@ a.cta {
 
 .camp-option-fee {
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Phones: name and dates get the full width; price and spots go on one line under them. */
@@ -1361,7 +1350,7 @@ a.cta {
 }
 
 .mono {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
   word-break: break-all;
 }
@@ -1674,7 +1663,7 @@ a.cta {
 .item-time {
   width: 11rem;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--muted);
 }
 
@@ -2397,9 +2386,7 @@ html[data-intro='skip'] .intro-screen {
 .intro-tag {
   color: var(--sun);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
 .intro-star {
@@ -2618,8 +2605,7 @@ html[data-intro='skip'] .intro-screen {
   color: var(--ink);
   font-family: var(--font-display);
   font-size: clamp(2.75rem, 9vw, 4rem);
-  font-weight: 900;
-  font-stretch: 140%;
+  font-weight: 800;
 }
 
 .performer-role {

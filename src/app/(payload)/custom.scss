@@ -24,7 +24,7 @@
   --crfs-danger-ink: #6e1a14;
   --crfs-alert: #c2410c;
   --font-body: 'Nunito Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --font-display: 'Anybody Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Raleway Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   // Payload's own corner sizes: square, like the site.
   --style-radius-s: 0;
   --style-radius-m: 0;
@@ -99,10 +99,9 @@ html[data-theme='dark'] {
 
 .crfs-home__head h1 {
   font-family: var(--font-display);
-  font-weight: 900;
-  font-stretch: 125%;
-  text-transform: uppercase;
-  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
 }
 
 .crfs-home__head {
