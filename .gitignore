@@ -51,3 +51,7 @@ node_modules/
 /photos
 
 .vercel
+
+# Impeccable skill engine cache and live-mode files
+**/.impeccable/
+.claude/skills/impeccable/scripts/bin/
