@@ -19,9 +19,7 @@ export function PerformerCard({ p, t }: { p: Performer; t: PromoDictionary }) {
           <Image src={photo.url!} alt="" width={320} height={400} sizes="(max-width: 560px) 45vw, 16rem" />
         ) : (
           <span className="performer-initials" aria-hidden="true">
-            <span className="overprint" data-ink={initials}>
-              {initials}
-            </span>
+            {initials}
           </span>
         )}
       </div>

@@ -26,6 +26,8 @@ export function TicketTilt({ children, max = 12 }: { children: React.ReactNode; 
     raf.current = requestAnimationFrame(() => {
       el.style.setProperty('--lean-y', `${(x * max * 2).toFixed(2)}deg`)
       el.style.setProperty('--lean-x', `${(-y * max * 1.5).toFixed(2)}deg`)
+      // the foil's shine follows the tilt, like a photocard turned in the light
+      el.style.setProperty('--shine', `${Math.round((x + 0.5) * 100)}%`)
       el.dataset.leaning = 'true'
     })
   }
@@ -36,6 +38,7 @@ export function TicketTilt({ children, max = 12 }: { children: React.ReactNode; 
     cancelAnimationFrame(raf.current)
     el.style.removeProperty('--lean-y')
     el.style.removeProperty('--lean-x')
+    el.style.removeProperty('--shine')
     delete el.dataset.leaning
   }
 

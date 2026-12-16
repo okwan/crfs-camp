@@ -103,8 +103,8 @@ export default async function TicketPage(props: {
               <div className="ticket-stub">
                 {days > 0 && status !== 'cancelled' ? (
                   <>
-                    <span className="ticket-count">{days}</span>
-                    <span className="ticket-count-label">{days === 1 ? t.dayToGo : t.daysToGo}</span>
+                    <span className="ticket-count">{t.countdown.replace('{n}', String(days))}</span>
+                    <span className="ticket-count-label">{t.countdownLabel}</span>
                   </>
                 ) : (
                   <span className="ticket-count-label">{formatDate(camp.startDate, locale)}</span>

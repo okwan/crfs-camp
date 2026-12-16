@@ -84,21 +84,36 @@ export default async function HomePage(props: { params: Promise<{ locale: string
       <SiteHeader locale={locale} />
 
       <main id="main" tabIndex={-1}>
-        <section className="stage stage-poster" aria-labelledby="hero-heading">
+        <section className="stage stage-poster album-hero" aria-labelledby="hero-heading">
           <div className="stage-inner">
-            <div className="stage-copy">
-              <h1 id="hero-heading">
-                {t.headline.split('{year}').map((part, i) => (
-                  <React.Fragment key={i}>
-                    {i > 0 && (
-                      <span className="overprint" data-ink={year}>
-                        {year}
+            <p className="album-strip">
+              <span>{t.ticketTitle}</span>
+              <span>{fill(t.albumVol, { year })}</span>
+            </p>
+
+            <div className="album-tilt">
+              <TicketTilt>
+                <div className="record-cover">
+                  <h1 id="hero-heading">{t.headline.replace('{year}', String(year))}</h1>
+                  {firstCamp && (
+                    <p className="album-tag">
+                      {t.firstCampStarts}{' '}
+                      {fmt(firstCamp.startDate, locale, { month: 'long', day: 'numeric' })}
+                    </p>
+                  )}
+                  {days != null && days >= 0 && (
+                    <p className="album-dday">
+                      <span className="album-dday-n">
+                        {days === 0 ? t.countdownToday : fill(t.countdown, { n: days })}
                       </span>
-                    )}
-                    {part}
-                  </React.Fragment>
-                ))}
-              </h1>
+                      {days > 0 && <span className="album-dday-label">{t.countdownLabel}</span>}
+                    </p>
+                  )}
+                </div>
+              </TicketTilt>
+            </div>
+
+            <div className="stage-copy">
               <p className="intro">{t.intro}</p>
               {signup.state === 'open' ? (
                 <Link className="cta" href={`/${locale}/sign-up`}>
@@ -116,36 +131,6 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                 </span>
               )}
             </div>
-
-            <div className="ticket-tilt">
-            <TicketTilt>
-            <div className="ticket" role="img" aria-label={`${t.ticketTitle} ${year}`}>
-              <div className="ticket-main">
-                <p className="ticket-admit">{t.ticketAdmit}</p>
-                <p className="ticket-title">
-                  {t.ticketTitle}
-                  <span className="ticket-year">{year}</span>
-                </p>
-                {firstCamp && (
-                  <p className="ticket-meta">
-                    {t.firstCampStarts}{' '}
-                    {fmt(firstCamp.startDate, locale, { month: 'long', day: 'numeric' })}
-                  </p>
-                )}
-              </div>
-              <div className="ticket-stub">
-                {days != null && days > 0 ? (
-                  <>
-                    <span className="ticket-count">{days}</span>
-                    <span className="ticket-count-label">{days === 1 ? t.dayToGo : t.daysToGo}</span>
-                  </>
-                ) : (
-                  <span className="ticket-count">{year}</span>
-                )}
-              </div>
-            </div>
-            </TicketTilt>
-            </div>
           </div>
         </section>
 
@@ -158,8 +143,11 @@ export default async function HomePage(props: { params: Promise<{ locale: string
               <>
                 <p className="lead">{t.lineupIntro}</p>
                 <ol className="programme">
-                  {camps.map((camp) => (
+                  {camps.map((camp, i) => (
                     <li key={camp.id} className="act">
+                      <span className="act-no" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
                       <p className="act-date">
                         <span className="act-month">
                           {fmt(camp.startDate, locale, { month: 'short' })}
