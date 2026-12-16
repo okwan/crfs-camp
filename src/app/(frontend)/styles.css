@@ -125,6 +125,26 @@ body {
   background: color-mix(in srgb, var(--sun) 70%, transparent);
 }
 
+/* Browser surfaces in the bill's inks: caret, ticks, radios and scrollbars. */
+html {
+  caret-color: var(--teal-ink);
+  accent-color: var(--action);
+  scrollbar-color: var(--line-strong) var(--paper-2);
+}
+
+/* Even rag: headings balance their lines, reading text never leaves one word alone. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 /* Headings: Raleway, heavy, in sentence case so they read at a glance.
    Lining figures so dates and prices sit on the line. */
 h1,
@@ -1680,6 +1700,12 @@ a.cta {
 .update-camps {
   font-weight: 600;
   color: var(--teal-ink);
+}
+
+/* On a sun card, small type prints in a darker shade of the sun, not grey or teal. */
+.update.is-urgent .update-meta,
+.update.is-urgent .update-camps {
+  color: var(--warn-ink);
 }
 
 .camp-schedule {
@@ -3578,7 +3604,7 @@ html[data-intro='skip'] .intro-screen {
 
 .studio-preview {
   width: min(100%, 22rem);
-  animation: studio-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: studio-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .studio-portrait {
@@ -4671,4 +4697,171 @@ html[data-intro='skip'] .intro-screen {
 }
 main:focus {
   outline: none;
+}
+
+/* ---------- Press marks (2026-12-16, Impeccable bolder + polish pass) ----------
+   The bill's own move at full strength: a second pass printed slightly out of register.
+   .overprint keeps the words in ink (full contrast) and lays a pass-1 ghost and a pass-2
+   band under them; where ghost and band cross, multiply prints the leaf green. */
+.overprint {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding-inline: 0.04em;
+  background: linear-gradient(
+    transparent 56%,
+    var(--sun) 56%,
+    var(--sun) 92%,
+    transparent 92%
+  );
+}
+
+.overprint::before {
+  content: attr(data-ink);
+  position: absolute;
+  z-index: -1;
+  inset: 0.06em auto auto calc(0.04em + 0.07em);
+  color: var(--ghost, var(--teal));
+  mix-blend-mode: var(--blend);
+  pointer-events: none;
+}
+
+/* Halftone: the dot screen a printer uses for a flat pass, here as the bill's texture. */
+:root {
+  --halftone: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 16%, transparent) 0 1.15px,
+    transparent 1.5px
+  );
+  --halftone-size: 7px 7px;
+}
+
+/* Home poster: the headline is the loudest thing on the bill. */
+.stage-poster h1 {
+  font-size: clamp(3rem, 12.5vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+:lang(zh-Hans) .stage-poster h1 {
+  letter-spacing: 0.01em;
+  line-height: 1.12;
+}
+
+/* The teal block under the ticket gets the dot screen, so it reads as a printed pass. */
+.ticket-tilt::before {
+  background-color: var(--teal);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+}
+
+/* Inner page heroes (ink bands): a corner of pass-1 dots, as if the teal plate bled. */
+.stage:not(.stage-poster)::after,
+.page-head::after,
+.info-block:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(55%, 24rem);
+  height: 100%;
+  background-image: radial-gradient(circle, var(--teal) 0 1.4px, transparent 1.8px);
+  background-size: 9px 9px;
+  -webkit-mask: radial-gradient(ellipse at 100% 0, #000 0, transparent 70%);
+  mask: radial-gradient(ellipse at 100% 0, #000 0, transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.stage > :not(.stage3d),
+.page-head > .wrap,
+.info-block:first-child > * {
+  position: relative;
+  z-index: 1;
+}
+
+.info-block:first-child {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The listing: dates set like a bill's billing, big enough to scan from arm's length. */
+.act-days {
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+}
+
+.act-month {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.act-body h3 {
+  font-size: clamp(1.5rem, 4.5vw, 2rem);
+}
+
+@media (max-width: 760px) {
+  .act-date {
+    align-items: baseline;
+  }
+
+  .act-days {
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+
+  .act {
+    padding: 1.75rem 0 1.5rem;
+  }
+}
+
+/* Performers without a photo: big initials printed in ink over a screened pass,
+   with the other pass as the out-of-register ghost. */
+.performer-photo {
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+}
+
+.performer-initials {
+  --ghost: var(--sun);
+  font-size: clamp(3.25rem, 13vw, 4.75rem);
+  letter-spacing: -0.02em;
+}
+
+.performer:nth-child(even) .performer-initials {
+  --ghost: var(--teal);
+}
+
+.performer-initials .overprint {
+  background: none;
+}
+
+/* The one authored moment: on arrival the home headline's second pass presses into register.
+   The sun band rolls across, then the teal ghost settles beside the ink. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage-poster .overprint {
+    background-repeat: no-repeat;
+    animation: press-roll 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+
+  .stage-poster .overprint::before {
+    animation: press-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both;
+  }
+}
+
+@keyframes press-roll {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@keyframes press-in {
+  from {
+    opacity: 0;
+    transform: translate(0.22em, 0.16em);
+  }
 }
