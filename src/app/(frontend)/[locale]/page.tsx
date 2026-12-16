@@ -87,7 +87,18 @@ export default async function HomePage(props: { params: Promise<{ locale: string
         <section className="stage stage-poster" aria-labelledby="hero-heading">
           <div className="stage-inner">
             <div className="stage-copy">
-              <h1 id="hero-heading">{t.headline.replace('{year}', String(year))}</h1>
+              <h1 id="hero-heading">
+                {t.headline.split('{year}').map((part, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && (
+                      <span className="overprint" data-ink={year}>
+                        {year}
+                      </span>
+                    )}
+                    {part}
+                  </React.Fragment>
+                ))}
+              </h1>
               <p className="intro">{t.intro}</p>
               {signup.state === 'open' ? (
                 <Link className="cta" href={`/${locale}/sign-up`}>
