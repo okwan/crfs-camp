@@ -244,10 +244,11 @@ a:hover {
   font-size: 0.95rem;
 }
 
-.lang a:hover {
-  color: var(--on-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--teal);
+@media (hover: hover) {
+  .lang a:not([aria-current]):hover {
+    color: var(--on-ink);
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--sun) 45%, transparent);
+  }
 }
 
 .lang a[aria-current='page'] {
@@ -1602,10 +1603,12 @@ a.cta {
   white-space: nowrap;
 }
 
-.nav-link:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--teal);
-  text-decoration-thickness: 3px;
+/* Hover shows the same bar as the current page, fainter, and only where a real pointer
+   hovers: phones keep :hover after a tap, which stacked a second line under the current link. */
+@media (hover: hover) {
+  .nav-link:not([aria-current]):hover {
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--sun) 45%, transparent);
+  }
 }
 
 .visually-hidden {
