@@ -1,62 +1,71 @@
-/* Hallmark · v2.0.0 · redesign: full (home), restyle (every other page) · genre: playful · theme: Overprint, brand inks (deal: manual)
- * Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a show bill could suit any venue; the camp's own admission ticket and countdown stay the signature, printed in the CRFS inks
- * Hallmark · brand: CRFS teal #3FA9CC is pass 1, sun #FEC96B is pass 2, where they cross the stock prints CRFS leaf green; ink is the logo charcoal; body stays Nunito (the brand's reading face since #37); display is Raleway 800 in sentence case, the heading face of crfsrichmond.ca (Anybody wide caps read as blocky; Oscar, 2026-12-15)
- * Hallmark · shape: Poster hero (/), listing as a ruled bill, ink band for giving · nav: ink slab with a pass-1 action · footer: 4px ink bar over the links, the logo and the small print
- * Hallmark · signature: the admission ticket with the days-to-go count, printed in pass 2 over a pass-1 block
- * Hallmark · motion: the press does not tween; hover swaps the pass at once; no reveal on load
- * Hallmark · waive 2b/7a in the Build-A-Star studio and 3D stage: the character's own colours and WebGL canvases are content, not chrome
+/* CRFS Summer Camps: Album & photocards (Oscar's pick, 2026-12-16), a K-pop album look.
+ * Base: a lilac-white sleeve with clean white cards. Dark bands are the album's plum sleeve,
+ * edged with a holographic foil strip. The foil (--holo) is the signature: the home album
+ * cover, photocards, tickets and the debut countdown. Headings Sora (rounded geometric, sentence
+ * case, readable); body Nunito. Rounded cards, pill buttons, soft lilac shadows.
+ * Brand inks stay: CRFS teal #3FA9CC and sun #FEC96B as accents, rose and leaf in the foil.
  */
 @import '@fontsource-variable/nunito';
-@import '@fontsource-variable/raleway/wght.css';
+@import '@fontsource-variable/sora';
 
-/*
-  CRFS Summer Camps: a two-colour show bill.
-  Everything coloured is printed in one of two inks over warm stock: teal (pass 1) or sun (pass 2).
-  Where the two passes cross, multiply prints a leaf green, the third CRFS colour, never mixed by hand.
-  Type is near-black ink: Raleway, heavy and in sentence case, for headings (as on crfsrichmond.ca), Nunito for reading.
-  Square edges, no soft shadows, no glows: depth comes from the overprint, never a lift.
-*/
 :root {
-  /* Stock and ink */
-  --paper: #f3efe6; /* warm newsprint stock */
-  --paper-2: #e9e3d6; /* a second, darker sheet for bands */
-  --paper-3: #fbf9f4; /* clean white sheet laid on the stock: forms, panels */
-  --ink: #292929; /* CRFS charcoal */
-  --ink-deep: #1d1c1a;
-  --ink-2: #3b3936;
-  --muted: #5a554c; /* 6.4:1 on the stock */
-  --line: #d3cbbb; /* hairline rule */
-  --line-strong: #8a8273; /* field edges: 3.3:1 on white */
-  --on-ink: #f3efe6; /* stock-coloured type on an ink band */
-  --on-ink-muted: #c9c2b4;
+  /* Sleeve and ink */
+  --paper: #f4f1f8; /* lilac-white album sleeve */
+  --paper-2: #ebe5f3; /* a deeper lilac for bands */
+  --paper-3: #ffffff; /* card stock: forms, panels, cards */
+  --ink: #1f1b29; /* deep plum-black */
+  --ink-deep: #15121d;
+  --ink-2: #3c3648;
+  --muted: #625b70; /* 5.6:1 on the sleeve */
+  --line: #ddd5e8;
+  --line-strong: #8c829c; /* field edges: 3.6:1 on white */
+  --on-ink: #f6f3fa;
+  --on-ink-muted: #c6bfd3;
 
-  /* The two passes, and what they print where they cross */
-  --teal: #3fa9cc; /* pass 1, CRFS teal */
-  --teal-ink: #1b6680; /* teal dark enough to read as text and a focus ring */
-  --sun: #fec96b; /* pass 2, CRFS sun */
+  /* Brand accents */
+  --teal: #3fa9cc;
+  --teal-ink: #1b6680;
+  --sun: #fec96b;
   --sun-hover: #ffd88f;
   --sun-edge: #d9a441;
-  /* Actions: a deep CRFS teal with stock type on paper; sun with ink type on an ink band. */
-  --action: #17607a; /* 6.8:1 with --paper-3 type */
-  --action-hover: #0f4a5e;
-  --action-press: #0b3a4a;
-  --teal-soft: #cfe6ee; /* a light teal wash for figures that need a quiet highlight */
-  --radius-btn: 6px; /* the ticket's card edge, a shade under sun */
-  --leaf: #65bc7b; /* CRFS leaf: used only for "paid / done" states */
-  --mix: #3f8354; /* teal multiplied by sun: printed by overlap, never used as a fill */
+  /* Actions: plum-black pills with white type on light; sun pills on the dark sleeve. */
+  --action: #1f1b29;
+  --action-hover: #3a3348;
+  --action-press: #000000;
+  --teal-soft: #dff0f6;
+  --leaf: #65bc7b;
+  --mix: #3f8354;
   --blend: multiply;
-  --rose: #cc969f; /* in the CRFS logo; the UI keeps to the two passes */
-  --rose-soft: #efe2df;
+  --rose: #cc969f;
+  --rose-soft: #f6e6ea;
+
+  /* Holographic foil: the album's signature finish */
+  --holo: conic-gradient(
+    from 210deg at var(--shine, 30%) 40%,
+    #bfe9f5,
+    #f7d9e3,
+    #fde9b8,
+    #d4f0dc,
+    #cfd8fb,
+    #e9d6f6,
+    #bfe9f5
+  );
+  --holo-strip: linear-gradient(90deg, #8fd3ea, #f2b8c8, #fdd98a, #a9e0b8, #b3c3f7, #d9b8ef, #8fd3ea);
+  --holo-sheen: repeating-linear-gradient(
+    115deg,
+    transparent 0 18px,
+    rgb(255 255 255 / 0.38) 18px 22px
+  );
 
   /* State colours */
   --danger: #a3261d;
-  --danger-soft: #f6e1dc;
+  --danger-soft: #f8e3e0;
   --ok-ink: #24613a;
-  --ok-soft: #dcebd9;
-  --warn-soft: #fbedc9;
+  --ok-soft: #dcefdf;
+  --warn-soft: #fcefcf;
   --warn-ink: #6b4c12;
 
-  /* Old names, kept so every page follows the new inks */
+  /* Old names, kept so every page follows the new look */
   --charcoal: var(--ink);
   --stage: var(--ink);
   --stage-deep: var(--ink-deep);
@@ -66,29 +75,29 @@
 
   --font: 'Nunito Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
     system-ui, sans-serif;
-  --font-display: 'Raleway Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+  --font-display: 'Sora Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     'Noto Sans SC', system-ui, sans-serif;
 
   --step-0: 1.0625rem;
   --step-1: 1.25rem;
-  --step-2: clamp(1.75rem, 5vw, 2.75rem);
-  --step-3: clamp(2.6rem, 9.5vw, 5.75rem);
-  /* Every page title below the home page: one size, so pages read as one bill. */
-  --step-page: clamp(2rem, 7vw, 3.5rem);
+  --step-2: clamp(1.7rem, 5vw, 2.6rem);
+  --step-3: clamp(2.6rem, 9.5vw, 5.5rem);
+  --step-page: clamp(2rem, 7vw, 3.25rem);
   --measure: 38rem;
 
-  /* Spacing and shapes shared by every page. */
   --page-top: clamp(2rem, 6vw, 3.5rem);
   --page-bottom: clamp(3rem, 8vw, 5rem);
   --gutter: 1.25rem;
   --tap: 48px;
-  --radius-s: 0;
-  --radius-m: 0;
-  --radius-l: 0;
-  --radius-pill: 0;
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+  --radius-btn: 999px;
   --rule-hair: 1px;
-  --rule-bar: 4px;
-  --card-shadow: none;
+  --rule-bar: 2px;
+  --foil: 6px; /* the holographic strip under dark bands */
+  --card-shadow: 0 1px 2px rgb(31 27 41 / 0.06), 0 14px 32px -18px rgb(60 40 90 / 0.35);
 }
 
 *,
@@ -953,7 +962,7 @@ h2 {
   min-height: 52px;
   padding: 0 1rem;
   border: 1.5px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   font: inherit;
   color: var(--charcoal);
   background: var(--paper-3);
@@ -969,7 +978,7 @@ h2 {
 .form-error {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--danger-soft);
   color: var(--danger);
 }
@@ -977,7 +986,7 @@ h2 {
 .dev-note {
   margin: 0 0 1.5rem;
   padding: 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--warn-soft);
   border: 1.5px dashed var(--sun);
   font-size: 0.95rem;
@@ -1091,7 +1100,7 @@ a.cta {
   margin: 0;
   padding: 0.6rem 0.85rem;
   border: 1.5px solid var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   font: inherit;
   color: var(--charcoal);
   background: var(--paper-3);
@@ -1164,7 +1173,7 @@ a.cta {
   align-items: center;
   padding: 0.9rem 1rem;
   border: 1.5px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   cursor: pointer;
 }
 
@@ -1284,7 +1293,7 @@ a.cta {
   max-height: 16rem;
   overflow: auto;
   padding: 1rem 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--mist, var(--paper-2));
   border: 1px solid var(--line);
   font-size: 0.95rem;
@@ -1414,7 +1423,7 @@ a.cta {
   display: inline-block;
   margin: 1rem 0 0;
   padding: 0.25rem 0.75rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   font-size: 0.9rem;
   font-weight: 700;
   background: color-mix(in srgb, var(--ink) 10%, transparent);
@@ -1437,7 +1446,7 @@ a.cta {
 
 .pay {
   padding: 1.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   border: 1.5px solid var(--line);
   margin-bottom: 2rem;
 }
@@ -1476,7 +1485,7 @@ a.cta {
 .copy-btn {
   min-height: 36px;
   padding: 0 0.85rem;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   border: 1.5px solid var(--line-strong);
   background: var(--paper-3);
   font: inherit;
@@ -1569,7 +1578,7 @@ a.cta {
     justify-self: start;
     margin-top: 0.35rem;
     padding: 0.1rem 0.6rem;
-    border-radius: 0;
+    border-radius: var(--radius-m);
     background: var(--warn-soft);
     font-size: 0.85rem;
   }
@@ -1623,7 +1632,7 @@ a.cta {
   align-items: center;
   min-height: 44px;
   padding: 0 1.1rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   color: var(--sun);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sun) 60%, transparent);
   font-weight: 600;
@@ -1656,7 +1665,7 @@ a.cta {
 
 .update {
   padding: 1rem 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
   border: 2px solid var(--ink);
 }
@@ -1691,7 +1700,7 @@ a.cta {
 
 .update-flag {
   padding: 0.1rem 0.55rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--sun);
   color: var(--charcoal);
   font-weight: 700;
@@ -1747,7 +1756,7 @@ a.cta {
 
 .day-num {
   padding: 0.1rem 0.6rem;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   background: var(--stage);
   color: var(--sun);
   font-size: 0.95rem;
@@ -1981,7 +1990,7 @@ a.cta {
   justify-items: center;
   min-width: 4.5rem;
   padding: 0.5rem 0.75rem 0.6rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   color: var(--on-ink-muted);
   text-decoration: none;
   line-height: 1.2;
@@ -2091,7 +2100,7 @@ a.cta {
 
 .flag {
   padding: 0.05rem 0.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--paper-2);
   color: var(--muted);
   font-size: 0.8rem;
@@ -2112,7 +2121,7 @@ a.cta {
   min-width: 3.6rem;
   min-height: 48px;
   padding: 0 0.7rem;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   border: 1.5px solid var(--line);
   background: var(--paper-3);
   color: var(--charcoal);
@@ -2229,7 +2238,7 @@ a.cta {
 .album-cover {
   display: block;
   aspect-ratio: 4 / 3;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   overflow: hidden;
   background: var(--stage);
   margin-bottom: 0.5rem;
@@ -2275,7 +2284,7 @@ a.cta {
 .uploader {
   margin: 1.5rem 0 2rem;
   padding: 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   border: 1.5px dashed var(--line-strong);
   background: var(--paper-3);
   max-width: 36rem;
@@ -2293,7 +2302,7 @@ a.cta {
 .no-consent {
   margin: 0.75rem 0 1rem;
   padding: 0.75rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--warn-soft);
   color: var(--warn-ink);
 }
@@ -2342,7 +2351,7 @@ a.cta {
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   overflow: hidden;
   background: var(--paper-2);
   cursor: zoom-in;
@@ -2366,7 +2375,7 @@ a.cta {
   left: 0.4rem;
   top: 0.4rem;
   padding: 0.1rem 0.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--charcoal);
   color: var(--on-ink);
   font-size: 0.75rem;
@@ -2535,7 +2544,7 @@ html[data-intro='skip'] .intro-screen {
   min-height: 44px;
   padding: 0 1.1rem;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--paper-3) 12%, transparent);
   color: var(--on-ink);
   font: inherit;
@@ -2589,7 +2598,7 @@ html[data-intro='skip'] .intro-screen {
   margin: 0 0 2.5rem;
   padding: 1.25rem 1.5rem;
   border: 1.5px dashed var(--line-strong);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   color: var(--muted);
 }
 
@@ -2605,7 +2614,7 @@ html[data-intro='skip'] .intro-screen {
 .video {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   overflow: hidden;
   background: var(--stage-deep);
 }
@@ -2767,7 +2776,7 @@ html[data-intro='skip'] .intro-screen {
 
 .give {
   padding: 1.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   border: 1.5px solid var(--line);
   background: var(--paper-3);
 }
@@ -2954,7 +2963,7 @@ html[data-intro='skip'] .intro-screen {
   width: 100%;
   height: auto;
   margin-bottom: 0.4rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   box-shadow: none;
   transition: transform 0.2s ease;
 }
@@ -3014,14 +3023,14 @@ html[data-intro='skip'] .intro-screen {
 .builder-portrait {
   width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   box-shadow: none;
 }
 
 .builder-catch {
   margin: -1.4rem 0 0;
   padding: 0.5rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--sun);
   color: var(--charcoal);
   font-weight: 700;
@@ -3032,7 +3041,7 @@ html[data-intro='skip'] .intro-screen {
 
 .builder-panel {
   padding: clamp(1.25rem, 3vw, 2rem);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
   border: 1.5px solid var(--line);
 }
@@ -3052,7 +3061,7 @@ html[data-intro='skip'] .intro-screen {
 .builder-dots span {
   width: 2rem;
   height: 6px;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   background: var(--line);
 }
 
@@ -3084,7 +3093,7 @@ html[data-intro='skip'] .intro-screen {
 .pick-card {
   min-height: 48px;
   padding: 0.6rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   border: 2px solid var(--line);
   background: var(--paper-3);
   color: var(--charcoal);
@@ -3186,7 +3195,7 @@ html[data-intro='skip'] .intro-screen {
 .enter-box {
   margin-top: 1.5rem;
   padding: 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--rose-soft);
 }
 
@@ -3200,7 +3209,7 @@ html[data-intro='skip'] .intro-screen {
 
 .entered {
   padding: 1rem 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--ok-soft);
   font-weight: 600;
 }
@@ -3271,7 +3280,7 @@ html[data-intro='skip'] .intro-screen {
   margin-top: 0.6rem;
   padding: 0 1rem;
   border: 2px solid var(--stage);
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--paper-3);
   color: var(--stage);
   font: inherit;
@@ -3329,7 +3338,7 @@ html[data-intro='skip'] .intro-screen {
   grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
   align-items: end;
   gap: 0.75rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background:
     radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--sun) 35%, transparent), transparent 70%),
     var(--stage);
@@ -3362,7 +3371,7 @@ html[data-intro='skip'] .intro-screen {
   margin: 0 0 0.5rem;
   padding: 0.2rem 0.75rem;
   font-size: 0.9rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--sun);
   color: var(--stage-deep);
   font-weight: 700;
@@ -3413,7 +3422,7 @@ html[data-intro='skip'] .intro-screen {
 .album-closed {
   margin: 1rem 0;
   padding: 1rem 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--sun);
   font-weight: 600;
 }
@@ -3428,7 +3437,7 @@ html[data-intro='skip'] .intro-screen {
   margin: 1.5rem 0;
   padding: 1.25rem;
   border: 2px dashed var(--teal);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
 }
 
@@ -3455,7 +3464,7 @@ html[data-intro='skip'] .intro-screen {
 
 .checkin-card {
   padding: 1.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
   box-shadow: none;
 }
@@ -3475,7 +3484,7 @@ html[data-intro='skip'] .intro-screen {
 
 .checkin-warn {
   padding: 0.75rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--danger-soft);
   color: var(--danger);
   font-weight: 700;
@@ -3483,7 +3492,7 @@ html[data-intro='skip'] .intro-screen {
 
 .checkin-note {
   padding: 0.6rem 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--warn-soft);
   font-weight: 600;
 }
@@ -3517,7 +3526,7 @@ html[data-intro='skip'] .intro-screen {
 .checkin-done {
   margin: 0;
   padding: 1rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--ok-soft);
   color: var(--ok-ink);
   font-size: var(--step-1);
@@ -3563,7 +3572,7 @@ html[data-intro='skip'] .intro-screen {
   display: grid;
   justify-items: center;
   padding: 1.25rem 1.25rem 1.5rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background:
     radial-gradient(ellipse 55% 70% at 50% 18%, color-mix(in srgb, var(--sun) 35%, transparent), transparent 70%),
     linear-gradient(180deg, var(--ink-2), var(--ink-deep) 70%, var(--ink-deep));
@@ -3611,7 +3620,7 @@ html[data-intro='skip'] .intro-screen {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper-3) 90%, transparent),
     0 0 0 9px var(--sun);
 }
@@ -3645,7 +3654,7 @@ html[data-intro='skip'] .intro-screen {
   min-height: 44px;
   padding: 0 1rem;
   border: 1.5px solid color-mix(in srgb, var(--paper-3) 35%, transparent);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--paper-3) 8%, transparent);
   color: var(--on-ink);
   font: inherit;
@@ -3670,7 +3679,7 @@ html[data-intro='skip'] .intro-screen {
 
 /* the panel */
 .studio-panel {
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
   color: var(--ink, var(--ink));
   box-shadow: none;
@@ -3695,7 +3704,7 @@ html[data-intro='skip'] .intro-screen {
   min-height: 58px;
   padding: 0.45rem 0.2rem;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--on-ink-muted);
   font: inherit;
@@ -3725,7 +3734,7 @@ html[data-intro='skip'] .intro-screen {
 .studio-theme {
   margin: 0 0 1rem;
   padding: 0.6rem 0.9rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--warn-soft);
   font-weight: 700;
 }
@@ -3762,7 +3771,7 @@ html[data-intro='skip'] .intro-screen {
   gap: 0.3rem;
   padding: 0.35rem 0.35rem 0.45rem;
   border: 2px solid var(--paper-2);
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-2);
   color: inherit;
   font: inherit;
@@ -3792,7 +3801,7 @@ html[data-intro='skip'] .intro-screen {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--paper-3);
 }
 
@@ -3910,7 +3919,7 @@ html[data-intro='skip'] .intro-screen {
 .studio-slider-pips span {
   width: 14px;
   height: 6px;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   background: var(--paper-2);
 }
 
@@ -3971,7 +3980,7 @@ html[data-intro='skip'] .intro-screen {
   min-height: 44px;
   padding: 0.4rem 1rem;
   border: 2px solid var(--paper-2);
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--paper-2);
   color: inherit;
   font: inherit;
@@ -3998,7 +4007,7 @@ html[data-intro='skip'] .intro-screen {
   min-height: 52px;
   padding: 0 1.4rem;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: var(--stage);
   color: var(--on-ink);
   font: inherit;
@@ -4134,7 +4143,7 @@ html[data-intro='skip'] .intro-screen {
     gap: 0 1rem;
     margin-inline: -0.25rem;
     padding: 0.7rem 0.9rem;
-    border-radius: 0;
+    border-radius: var(--radius-m);
   }
 
   .studio-preview {
@@ -4143,7 +4152,7 @@ html[data-intro='skip'] .intro-screen {
   }
 
   .studio-portrait {
-    border-radius: 0;
+    border-radius: var(--radius-m);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper-3) 90%, transparent),
     0 0 0 6px var(--sun);
   }
@@ -4257,7 +4266,7 @@ html[data-intro='skip'] .intro-screen {
 .tilt-shine {
   position: absolute;
   inset: 0;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   pointer-events: none;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--paper-3) 35%, transparent), transparent 45%);
   mix-blend-mode: soft-light;
@@ -4459,7 +4468,7 @@ html[data-intro='skip'] .intro-screen {
 
 .sk {
   display: block;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: linear-gradient(90deg, color-mix(in srgb, var(--paper-3) 8%, transparent) 25%, color-mix(in srgb, var(--paper-3) 18%, transparent) 50%, color-mix(in srgb, var(--paper-3) 8%, transparent) 75%);
   background-size: 300% 100%;
   animation: sk-shimmer 1.6s ease-in-out infinite;
@@ -4468,7 +4477,7 @@ html[data-intro='skip'] .intro-screen {
 .sk-pill {
   width: 5.5rem;
   height: 44px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
 }
 
 .sk-sun {
@@ -4500,7 +4509,7 @@ html[data-intro='skip'] .intro-screen {
 
 .sk-card {
   height: 11rem;
-  border-radius: 0;
+  border-radius: var(--radius-m);
   background: linear-gradient(90deg, var(--paper-2) 25%, var(--paper-2) 50%, var(--paper-2) 75%);
   background-size: 300% 100%;
 }
@@ -4686,7 +4695,7 @@ html[data-intro='skip'] .intro-screen {
   top: -4rem;
   z-index: 1000;
   padding: 0.75rem 1.25rem;
-  border-radius: 0;
+  border-radius: var(--radius-s);
   background: var(--sun);
   color: var(--ink);
   font-weight: 700;
@@ -4699,169 +4708,549 @@ main:focus {
   outline: none;
 }
 
-/* ---------- Press marks (2026-12-16, Impeccable bolder + polish pass) ----------
-   The bill's own move at full strength: a second pass printed slightly out of register.
-   .overprint keeps the words in ink (full contrast) and lays a pass-1 ghost and a pass-2
-   band under them; where ghost and band cross, multiply prints the leaf green. */
-.overprint {
-  position: relative;
-  z-index: 0;
-  display: inline-block;
-  padding-inline: 0.04em;
-  background: linear-gradient(
-    transparent 56%,
-    var(--sun) 56%,
-    var(--sun) 92%,
-    transparent 92%
-  );
+/* =====================================================================
+   Album & photocards (2026-12-16). Overrides the earlier show-bill rules above.
+   ===================================================================== */
+
+h1,
+h2,
+h3,
+.display {
+  letter-spacing: -0.03em;
 }
 
-.overprint::before {
-  content: attr(data-ink);
-  position: absolute;
-  z-index: -1;
-  inset: 0.06em auto auto calc(0.04em + 0.07em);
-  color: var(--ghost, var(--teal));
-  mix-blend-mode: var(--blend);
-  pointer-events: none;
-}
-
-/* Halftone: the dot screen a printer uses for a flat pass, here as the bill's texture. */
-:root {
-  --halftone: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ink) 16%, transparent) 0 1.15px,
-    transparent 1.5px
-  );
-  --halftone-size: 7px 7px;
-}
-
-/* Home poster: the headline is the loudest thing on the bill. */
-.stage-poster h1 {
-  font-size: clamp(3rem, 12.5vw, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-}
-
-:lang(zh-Hans) .stage-poster h1 {
+:lang(zh-Hans) h1,
+:lang(zh-Hans) h2,
+:lang(zh-Hans) h3 {
   letter-spacing: 0.01em;
-  line-height: 1.12;
 }
 
-/* The teal block under the ticket gets the dot screen, so it reads as a printed pass. */
-.ticket-tilt::before {
-  background-color: var(--teal);
-  background-image: var(--halftone);
-  background-size: var(--halftone-size);
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-/* Inner page heroes (ink bands): a corner of pass-1 dots, as if the teal plate bled. */
-.stage:not(.stage-poster)::after,
-.page-head::after,
-.info-block:first-child::after {
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+html {
+  caret-color: var(--teal-ink);
+  accent-color: var(--ink);
+  scrollbar-color: var(--line-strong) var(--paper-2);
+}
+
+::selection {
+  background: #f2c9d6;
+}
+
+a {
+  text-decoration-color: color-mix(in srgb, var(--teal) 80%, transparent);
+}
+
+/* ---------- Dark sleeve bands, edged with a holographic foil strip ---------- */
+
+.topbar,
+.stage:not(.stage-poster),
+.page-head {
+  border-bottom: var(--foil) solid transparent;
+  border-image: var(--holo-strip) 1;
+}
+
+.lang a[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 var(--sun);
+}
+
+.account-link {
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- Buttons: pills ---------- */
+
+.cta,
+.btn {
+  border-radius: var(--radius-pill);
+}
+
+.stage-poster .cta {
+  background: var(--action);
+  color: var(--paper-3);
+  box-shadow: 0 10px 22px -12px rgb(31 27 41 / 0.6);
+}
+
+.stage-poster .cta:hover {
+  background: var(--action-hover);
+}
+
+/* ---------- Home: the album cover ---------- */
+
+.album-hero {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, #f6e3ee 0, transparent 60%),
+    var(--paper);
+  border-bottom: 0;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2.5rem, 7vw, 5rem);
+}
+
+.album-hero .stage-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas:
+    'strip strip'
+    'cover copy';
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.album-strip {
+  grid-area: strip;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.45rem 0;
+  border-block: 1.5px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+}
+
+.album-tilt {
+  grid-area: cover;
+  max-width: 34rem;
+  width: 100%;
+}
+
+.album-hero .stage-copy {
+  grid-area: copy;
+}
+
+.record-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  aspect-ratio: 1 / 1;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--holo);
+  transform: translateZ(calc(6 * var(--depth)));
+}
+
+/* the foil's diagonal sheen */
+.record-cover::after {
   content: '';
   position: absolute;
-  inset: 0 0 auto auto;
-  width: min(55%, 24rem);
-  height: 100%;
-  background-image: radial-gradient(circle, var(--teal) 0 1.4px, transparent 1.8px);
-  background-size: 9px 9px;
-  -webkit-mask: radial-gradient(ellipse at 100% 0, #000 0, transparent 70%);
-  mask: radial-gradient(ellipse at 100% 0, #000 0, transparent 70%);
-  opacity: 0.55;
+  inset: 0;
+  z-index: -1;
+  background: var(--holo-sheen);
+  background-position: var(--shine, 30%) 0;
+  mix-blend-mode: overlay;
   pointer-events: none;
 }
 
-.stage > :not(.stage3d),
-.page-head > .wrap,
-.info-block:first-child > * {
-  position: relative;
-  z-index: 1;
+.record-cover h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2.6rem, 12vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
-.info-block:first-child {
-  position: relative;
-  overflow: hidden;
+:lang(zh-Hans) .record-cover h1 {
+  line-height: 1.12;
+  letter-spacing: 0;
 }
 
-/* The listing: dates set like a bill's billing, big enough to scan from arm's length. */
-.act-days {
-  font-size: 2.5rem;
-  letter-spacing: -0.02em;
+.album-tag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-s);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.album-dday {
+  position: absolute;
+  right: clamp(1.25rem, 5vw, 2rem);
+  bottom: clamp(1.1rem, 4.5vw, 1.8rem);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1;
+}
+
+.album-dday-n {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 10vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.album-dday-label {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* the album as a thick card: the tilt's edge layers become rounded lilac card stock */
+.album-tilt .ticket-3d-edge,
+.album-tilt .ticket-3d-shadow {
+  -webkit-mask: none;
+  mask: none;
+  border-radius: var(--radius-l);
+}
+
+.album-tilt .ticket-3d-edge {
+  background: #d8cde8;
+}
+
+.album-tilt .ticket-3d-shadow {
+  background: #4a3a66;
+  opacity: 0.18;
+  filter: blur(14px);
+  transform: translate3d(0.5rem, 1.25rem, -2.5rem);
+}
+
+.album-tilt .ticket-3d-body {
+  transform: rotateX(calc(6deg + var(--lean-x, 0deg))) rotateY(calc(-10deg + var(--lean-y, 0deg)))
+    rotateZ(-1.5deg);
+}
+
+.album-hero .intro {
+  color: var(--ink-2);
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .album-hero .stage-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'strip'
+      'cover'
+      'copy';
+    gap: 1.25rem;
+  }
+
+  .album-tilt {
+    padding: 0 0.25rem 0.5rem;
+  }
+
+  .album-tilt .ticket-3d-body {
+    transform: rotateX(calc(5deg + var(--lean-x, 0deg))) rotateY(calc(-6deg + var(--lean-y, 0deg)))
+      rotateZ(-1deg);
+  }
+
+  .album-hero .stage-copy {
+    margin-top: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record-cover::after {
+    transition: background-position 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ---------- Camps as a tracklist ---------- */
+
+.lineup {
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.programme {
+  border-top: 0;
+  padding: 0.25rem clamp(1rem, 3vw, 1.75rem);
+  background: var(--paper-3);
+  border-radius: var(--radius-l);
+  box-shadow: var(--card-shadow);
+}
+
+.act {
+  grid-template-columns: 2.5rem 8rem minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: var(--rule-hair) solid var(--line);
+}
+
+.act:last-child {
+  border-bottom: 0;
+}
+
+.act-no {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--teal-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .act-month {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.act-days {
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
 }
 
 .act-body h3 {
-  font-size: clamp(1.5rem, 4.5vw, 2rem);
+  font-size: clamp(1.25rem, 3.6vw, 1.6rem);
+  letter-spacing: -0.03em;
+}
+
+.act-facts div {
+  border-left-color: var(--line);
+}
+
+.act-facts div:nth-child(2) {
+  background: var(--teal-soft);
+  border-left: 0;
+  border-radius: var(--radius-s);
+}
+
+.act-facts dd {
+  font-size: 1.3rem;
 }
 
 @media (max-width: 760px) {
-  .act-date {
-    align-items: baseline;
+  .act {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+    align-items: start;
+  }
+
+  .act-no {
+    grid-row: 1 / span 3;
+    padding-top: 0.35rem;
+  }
+
+  .act-date,
+  .act-body,
+  .act-facts {
+    grid-column: 2;
   }
 
   .act-days {
-    font-size: 2.6rem;
-    line-height: 1;
+    font-size: 1.15rem;
   }
 
-  .act {
-    padding: 1.75rem 0 1.5rem;
+  .act-month {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+  }
+
+  .act-date {
+    gap: 0.4rem;
+  }
+
+  .act-facts {
+    margin-top: 0.5rem;
+    border-top: 0;
+  }
+
+  .act-facts dd {
+    font-size: 1.15rem;
   }
 }
 
-/* Performers without a photo: big initials printed in ink over a screened pass,
-   with the other pass as the out-of-register ghost. */
-.performer-photo {
-  background-image: var(--halftone);
-  background-size: var(--halftone-size);
+/* ---------- The team as photocards ---------- */
+
+.home-promo {
+  background: var(--paper-2);
+  border-block: 0;
+}
+
+.performers {
+  gap: 1rem;
+}
+
+.performer {
+  padding: 7px 7px 0.75rem;
+  border-radius: var(--radius-m);
+  background: var(--holo);
+  box-shadow: var(--card-shadow);
+}
+
+.performer h3,
+.performer-role,
+.performer-bio {
+  padding-inline: 0.35rem;
+}
+
+.performer-role {
+  color: var(--ink-2);
+}
+
+.performer-bio {
+  color: var(--ink-2);
+}
+
+.performer-photo,
+.performer:nth-child(even) .performer-photo {
+  aspect-ratio: 3 / 4;
+  border-radius: 11px;
+  background: var(--ink);
+  mix-blend-mode: normal;
+}
+
+.performer:nth-child(even) .performer-photo {
+  background: #3a2c45;
+}
+
+.performer-photo img {
+  filter: none;
+  mix-blend-mode: normal;
 }
 
 .performer-initials {
-  --ghost: var(--sun);
-  font-size: clamp(3.25rem, 13vw, 4.75rem);
-  letter-spacing: -0.02em;
+  color: var(--on-ink);
+  letter-spacing: -0.03em;
 }
 
-.performer:nth-child(even) .performer-initials {
-  --ghost: var(--teal);
+/* ---------- Donate and contact ---------- */
+
+.info {
+  gap: 1rem;
 }
 
-.performer-initials .overprint {
-  background: none;
+.info-block {
+  border-radius: var(--radius-l);
 }
 
-/* The one authored moment: on arrival the home headline's second pass presses into register.
-   The sun band rolls across, then the teal ghost settles beside the ink. */
-@media (prefers-reduced-motion: no-preference) {
-  .stage-poster .overprint {
-    background-repeat: no-repeat;
-    animation: press-roll 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-  }
-
-  .stage-poster .overprint::before {
-    animation: press-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both;
-  }
+.info-block:first-child {
+  background: var(--ink);
 }
 
-@keyframes press-roll {
-  from {
-    background-size: 0% 100%;
-  }
-  to {
-    background-size: 100% 100%;
+.info-block:last-child {
+  background: var(--paper-3);
+  box-shadow: var(--card-shadow);
+}
+
+.info-block ul {
+  border-top: 1.5px solid var(--ink);
+}
+
+@media (max-width: 760px) {
+  .info {
+    width: min(100% - 2.5rem, 72rem);
   }
 }
 
-@keyframes press-in {
-  from {
-    opacity: 0;
-    transform: translate(0.22em, 0.16em);
-  }
+/* ---------- Cards and panels everywhere ---------- */
+
+.auth-panel,
+.signup,
+.signup-closed,
+.update {
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+}
+
+/* the main form cards get a holographic rim, like a photocard sleeve */
+.auth-panel,
+.signup,
+.signup-closed {
+  border: 2px solid transparent;
+  border-radius: var(--radius-l);
+  background:
+    linear-gradient(var(--paper-3), var(--paper-3)) padding-box,
+    var(--holo-strip) border-box;
+}
+
+.update.is-urgent {
+  border-color: var(--sun-edge);
+}
+
+.footer {
+  border-top: 0;
+  background: var(--paper-2);
+}
+
+/* ---------- Tickets: holographic photocard ---------- */
+
+.ticket {
+  background: var(--holo);
+  mix-blend-mode: normal;
+  border-radius: var(--radius-m);
+}
+
+.ticket-tilt::before {
+  border-radius: var(--radius-m);
+  background: var(--ink);
+}
+
+/* type on the foil stays plum-black, whatever band the ticket sits on */
+.ticket,
+.ticket .ticket-title,
+.ticket .ticket-camp,
+.ticket .ticket-meta,
+.ticket .ticket-admit,
+.ticket .ticket-count,
+.ticket .ticket-count-label {
+  color: var(--ink);
+}
+
+.ticket-count {
+  letter-spacing: -0.04em;
+}
+
+/* ---------- Start-up screen: a comeback teaser, the album cover revealed ---------- */
+
+.intro-poster {
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.intro-poster-art {
+  position: relative;
+  isolation: isolate;
+  background: var(--holo);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.intro-poster-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--holo-sheen);
+  mix-blend-mode: overlay;
+}
+
+.intro-tag {
+  color: var(--ink-2);
+  font-family: var(--font-display);
+}
+
+.intro-star {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.intro-headline {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variation-settings: normal;
+  color: var(--ink);
 }
