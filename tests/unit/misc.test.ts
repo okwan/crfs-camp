@@ -94,7 +94,7 @@ describe('emails and addresses', () => {
     process.env.GOOGLE_CLIENT_SECRET = 'secret'
     expect(googleEnabled()).toBe(true)
     expect(googleClient().createAuthorizationURL('s', 'v', ['email']).href).toContain('accounts.google.com')
-    expect(Object.values(GOOGLE_COOKIES)).toHaveLength(3)
+    expect(Object.values(GOOGLE_COOKIES)).toHaveLength(5)
     process.env = env
   })
 })
