@@ -70,7 +70,8 @@ export default async function SignUpPage(props: {
     const campOptions: CampOption[] = camps.map((c) => ({
       id: c.id,
       name: c.name,
-      dates: `${formatRange(c.startDate, c.endDate, locale)} · ${formatHours(c, locale)}`,
+      dates: formatRange(c.startDate, c.endDate, locale),
+      hours: formatHours(c, locale),
       ages:
         c.minAge != null || c.maxAge != null
           ? fill(t.agesShort, { min: c.minAge ?? '', max: c.maxAge ?? '' })

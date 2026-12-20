@@ -157,6 +157,10 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                           {fmt(camp.startDate, 'en', { day: 'numeric' })}–
                           {fmt(camp.endDate, 'en', { day: 'numeric' })}
                         </span>
+                        <span className="act-hours">
+                          <span className="visually-hidden">{t.hours}: </span>
+                          {formatHours(camp, locale)}
+                        </span>
                       </p>
                       <div className="act-body">
                         <h3>{camp.name}</h3>
@@ -171,10 +175,6 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                             </dd>
                           </div>
                         )}
-                        <div>
-                          <dt>{t.hours}</dt>
-                          <dd>{formatHours(camp, locale)}</dd>
-                        </div>
                         {camp.price != null && (
                           <div>
                             <dt>{t.fee}</dt>

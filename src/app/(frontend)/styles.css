@@ -5483,6 +5483,9 @@ a.sponsor-mark:hover {
     width: 100%;
     white-space: normal;
     text-align: center;
+  }
+}
+
 /* ── Schedule calendar (FullCalendar, Breezy theme recoloured to the album look) ───────────── */
 .cal-scope {
   --fc-breezy-primary: var(--ink);
@@ -5800,5 +5803,26 @@ body::after {
   body::before,
   body::after {
     display: none;
+  }
+}
+
+/* Daily hours sit with the camp's dates, so the Ages / Fee / Spots row keeps its three columns. */
+.act-date .act-hours {
+  white-space: nowrap;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .act-date {
+    flex-wrap: wrap;
+  }
+
+  .act-date .act-hours {
+    flex-basis: 100%;
+    margin-top: 0;
   }
 }
