@@ -63,7 +63,7 @@ The menu on the left (☰) has the same pages in four groups:
 | Sign-ups | Sign-ups, Children, Sign-up settings |
 | Camps | Seasons, Camps, Updates, Photos |
 | Build-A-Star | Stars, Contests, Votes |
-| Website & people | Performance team, Videos, People, Pictures, Contact and donations |
+| Website & people | Performance team, Videos, Camp sponsors, People, Pictures, Contact and donations, Sponsor page |
 
 **Tip: writing in two languages.** Fields like camp names and descriptions can hold an English and a Chinese version. Use **Writing in** at the top right of the admin area to switch between English and 简体中文. If the Chinese is left empty, the site shows the English.
 
@@ -355,11 +355,18 @@ Open **Website & people → Contact and donations**.
 
 - **Contact**: the camp email, general email, phone and website shown on the **Contact** page and in emails to families.
 - **Donate**: fill in any of these, and the **Donate** page shows only what's filled in.
-  - **Zeffy donation page URL** adds a "Donate online" button.
+  - **CRFS donation page URL** adds a "Give online" card with a "Donate on the CRFS website" button and the note "Tax receipts are issued for donations of $20 or more."
   - **E-transfer email** is shown publicly for donations, so use an address you're happy to publish.
   - **Cash or cheque note** explains how to give by cash or cheque.
 
 Click **Save** after any change.
+
+### Sponsor page
+
+The public **Sponsor** page (linked in the footer and from the Donate page) has two parts you edit:
+
+1. **Website & people → Sponsor page**: a short **Intro** and the **Things to sponsor** (film equipment, team outfits, food and so on). Each one has a **Title**, **What it pays for**, an optional **Price or goal** (for example "$40 dresses one camper") and up to 6 **Photos**; the first photo is shown big. Drag rows to change the order. Use **Writing in** to add the Chinese. Each card gets a "Sponsor this" button that opens an email to the camp email.
+2. **Website & people → Camp sponsors**: the official sponsors, shown with their logos. Add the **Name**, the **Logo** (a PNG with a clear background looks best), an optional **Website** (the logo links there) and **What they gave**. Untick **Show on the site** to keep a sponsor for next year without showing them.
 
 ## Quick reference
 

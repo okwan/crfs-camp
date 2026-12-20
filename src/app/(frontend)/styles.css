@@ -5258,6 +5258,231 @@ a {
   color: var(--ink);
 }
 
+/* ---------- Donate: tax receipt line and the way to the Sponsor page ---------- */
+
+.give .give-receipt {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.12);
+  color: var(--on-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.give-sponsor {
+  max-width: 40rem;
+  margin: 1.5rem 0 0;
+  color: var(--ink-2);
+}
+
+.give-sponsor a {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* ---------- Sponsor page: things to sponsor as photocards, sponsor logos, the ask ---------- */
+
+.sponsor-body {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+
+.sponsor-body > section + section {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.sponsor-body h2 {
+  margin: 0 0 1rem;
+  font-size: var(--step-2);
+}
+
+.sponsor-ways {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+}
+
+/* Each card wears the holographic rim, like a photocard in its sleeve. */
+.sponsor-way {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-l);
+  background:
+    linear-gradient(var(--paper-3), var(--paper-3)) padding-box,
+    var(--holo-strip) border-box;
+  box-shadow: var(--card-shadow);
+}
+
+.way-photos {
+  list-style: none;
+  margin: 0;
+  padding: 8px 8px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.way-photos li {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--paper-2);
+  aspect-ratio: 1;
+}
+
+.way-photos li:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 3;
+}
+
+.way-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.way-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.way-text h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--step-1);
+}
+
+.way-text p {
+  margin: 0 0 1rem;
+  color: var(--ink-2);
+}
+
+.way-text .way-cost {
+  align-self: flex-start;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--holo);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.way-cta {
+  margin-top: auto;
+  align-self: flex-start;
+  background: var(--action);
+  color: var(--paper-3);
+}
+
+.way-cta:hover {
+  background: var(--action-hover);
+}
+
+.sponsor-list .lead {
+  margin: -0.25rem 0 1.25rem;
+}
+
+.sponsor-logos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.sponsor-logo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sponsor-mark {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  padding: 1rem;
+  border-radius: var(--radius-m);
+  background: var(--paper-3);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 120ms ease-out;
+}
+
+a.sponsor-mark:hover {
+  transform: translateY(-2px);
+}
+
+.sponsor-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sponsor-name-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.sponsor-gave {
+  margin: 0;
+  padding-inline: 0.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.sponsor-ask {
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border-radius: var(--radius-l);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--ink), var(--ink)) padding-box,
+    var(--holo-strip) border-box;
+  color: var(--on-ink);
+}
+
+.sponsor-body .sponsor-ask h2 {
+  color: var(--on-ink);
+}
+
+.sponsor-ask p {
+  max-width: 38rem;
+  margin: 0 0 1.25rem;
+  color: var(--on-ink-muted);
+}
+
+.sponsor-ask .sponsor-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.sponsor-ask-actions a:not(.cta) {
+  color: var(--on-ink);
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .sponsor-ask .cta {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
 /* ── Schedule calendar (FullCalendar, Breezy theme recoloured to the album look) ───────────── */
 .cal-scope {
   --fc-breezy-primary: var(--ink);
