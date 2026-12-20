@@ -6,6 +6,10 @@ import { GROUPS } from '../admin/groups'
 export const ATTENDANCE_STATUSES = ['present', 'late', 'absent'] as const
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 
+/** A time of day as written on the paper sheet, 24-hour HH:MM. */
+export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+const validTime = (v: unknown) => !v || TIME_RE.test(String(v)) || 'Use HH:MM, like 09:05 or 13:00.'
+
 /**
  * One camper on one camp day. Leaders mark it from the roll-call page on their phone;
  * organizers can correct it here.
@@ -72,6 +76,26 @@ export const Attendance: CollectionConfig = {
         },
         { name: 'camp', type: 'relationship', relationTo: 'camps', required: true, index: true },
         { name: 'camper', type: 'relationship', relationTo: 'campers', required: true },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Paper sign-in sheet',
+      admin: {
+        initCollapsed: false,
+        description:
+          'Copied from the sheet parents sign at drop-off and pick-up. The paper sheet is the signed record; keep it.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'dropOffTime', type: 'text', label: 'Drop-off time', validate: validTime, admin: { placeholder: '09:05', width: '25%' } },
+            { name: 'dropOffBy', type: 'text', label: 'Signed in by', maxLength: 80, admin: { width: '25%' } },
+            { name: 'pickUpTime', type: 'text', label: 'Pick-up time', validate: validTime, admin: { placeholder: '13:00', width: '25%' } },
+            { name: 'pickUpBy', type: 'text', label: 'Signed out by', maxLength: 80, admin: { width: '25%' } },
+          ],
+        },
       ],
     },
     { name: 'note', type: 'text' },

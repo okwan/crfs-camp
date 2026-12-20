@@ -88,7 +88,7 @@ const en = {
   emailPaid: 'We’ve received the fee for {name} at {camp}. See you on {date}!',
   back: 'Back to my account',
   checkInCode: 'Show this at drop-off',
-  checkInCodeHint: 'A leader scans it to check your camper in. A screenshot works too.',
+  checkInCodeHint: 'A leader scans it to mark your camper here. A screenshot works too. Please also sign your child in and out on the paper sheet at drop-off and pick-up.',
 }
 
 export type SignupDictionary = typeof en
@@ -181,7 +181,7 @@ const zh: SignupDictionary = {
   emailPaid: '我们已收到 {name} 参加 {camp} 的费用。{date} 见！',
   back: '返回我的账户',
   checkInCode: '送孩子时出示',
-  checkInCodeHint: '领袖扫描后即可为营员签到。截图也可以。',
+  checkInCodeHint: '领袖扫描后即可为营员点名。截图也可以。送孩子和接孩子时，也请在纸质签到表上签到和签退。',
 }
 
 const dictionaries: Record<Locale, SignupDictionary> = { en, zh }

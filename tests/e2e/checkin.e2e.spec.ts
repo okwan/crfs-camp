@@ -35,7 +35,7 @@ test.describe('Ticket check-in', () => {
     // Anyone else learns nothing about the camper.
     const anon = await browser.newPage()
     await anon.goto(`${B}/en/check-in/${reg.ticketCode}`)
-    await expect(anon.getByText('Show this code to a camp leader at drop-off.')).toBeVisible()
+    await expect(anon.getByText('At drop-off, sign your child in on the paper sheet and show this code to a camp leader.')).toBeVisible()
     await expect(anon.locator('body')).not.toContainText('Ethan')
   })
 })

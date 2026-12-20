@@ -115,6 +115,7 @@ export default async function CheckInPage(props: { params: Promise<{ locale: str
       </p>
 
       {reg.status === 'cancelled' && <p className="checkin-warn">{t.cancelledReg}</p>}
+      {reg.status !== 'cancelled' && day && <p className="checkin-note">{t.checkInPaper}</p>}
       {reg.status === 'awaiting_payment' && <p className="checkin-note">{t.unpaid}</p>}
       {!reg.consent?.photos && <p className="checkin-note">{t.noPhotos}</p>}
       {flags.length > 0 && (
