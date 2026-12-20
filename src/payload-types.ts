@@ -566,6 +566,10 @@ export interface Attendance {
   registration: number | Registration;
   camp: number | Camp;
   camper: number | Camper;
+  dropOffTime?: string | null;
+  dropOffBy?: string | null;
+  pickUpTime?: string | null;
+  pickUpBy?: string | null;
   note?: string | null;
   /**
    * When the family was emailed that their child was absent.
@@ -1015,6 +1019,10 @@ export interface AttendanceSelect<T extends boolean = true> {
   registration?: T;
   camp?: T;
   camper?: T;
+  dropOffTime?: T;
+  dropOffBy?: T;
+  pickUpTime?: T;
+  pickUpBy?: T;
   note?: T;
   parentNotifiedAt?: T;
   markedBy?: T;

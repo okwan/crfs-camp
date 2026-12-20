@@ -235,13 +235,31 @@ The camp poster and performer photos are public, so they go in **Website & peopl
 
 ## Attendance and check-in
 
-Leaders take attendance on their phones. There are two ways: scan each child's ticket at drop-off, or tap through the roll call. Both save to the same place.
+**Parents sign in and out on paper.** Every day, a parent or guardian writes the time, prints their name and signs a paper sheet when they drop off and pick up their child. The signature proves an adult was really there; the site can't replace it. Keep the signed sheets.
+
+On top of that, leaders take a quick headcount on their phones, so everyone can see who's here. There are two ways: scan each child's ticket at drop-off, or tap through the roll call. Both save to the same place.
+
+### Print the paper sign-in sheet
+
+1. Open the roll call (**My account → Take attendance**, then the camp).
+2. Tap **Print the paper sign-in sheet**. Choose **This day** or **Every day** (one page per camp day), then **Print**.
+3. Keep the sheet at the front desk. It lists each child, with columns for the drop-off time, the parent's printed name and signature, the same for pick-up, and a box for staff initials. Headings are in English and Chinese, and there are spare lines for a child added on the day. Only names are printed: no allergies or phone numbers, since every family walks past it.
+
+### Enter the signed sheet
+
+After pick-up (or the next morning), copy the sheet into the site so it's searchable and can go into Google Sheets:
+
+1. On the roll call, tap **Enter the signed sheet**. Pick the day with the tabs at the top.
+2. For each child, type the drop-off time and who signed, and the pick-up time and who signed. The parent's name is offered as a suggestion.
+3. Tap **Save**. A child with a drop-off or pick-up entry is marked **Here** on the roll call (a **Late** mark stays late), and the times show under their name.
+
+At the bottom of the roll call, **Download paper sign-in records (spreadsheet)** gives one row per child per day with these times and names. To put it in Google Sheets, open a sheet and choose **File → Import → Upload**. File the paper sheets too: they are the signed record.
 
 ### Check in at drop-off with the QR code
 
 1. The parent shows the QR code on their ticket (on their phone or printed).
 2. The leader scans it with the phone camera and opens the link. Sign in first if asked, then scan again.
-3. Tap **Check in: here**, or **Here, but late**.
+3. Make sure the parent has also signed the paper sheet, then tap **Check in: here**, or **Here, but late**.
 
 ![A family's ticket: payment details with the reference code, and the QR code to show at drop-off](/api/guide-images/phone-ticket.webp)
 
@@ -365,7 +383,8 @@ Click **Save** after any change.
 - [ ] Publish the season
 - [ ] Mark sign-ups paid as e-transfers arrive
 - [ ] Set up the Build-A-Star contest dates
-- [ ] During camp: roll call each day, post updates, add photos
+- [ ] Before camp: print the paper sign-in sheets for every day
+- [ ] During camp: parents sign the paper sheet, roll call each day, enter the signed sheet, post updates, add photos
 - [ ] After camp: set each album's closing date, publish Build-A-Star winners, archive the season
 
 ### Something's not right

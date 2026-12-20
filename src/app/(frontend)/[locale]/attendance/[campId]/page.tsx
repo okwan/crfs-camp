@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
-import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
+import { campDates, canTakeAttendance, getRoster, pickDate, todayLocal } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
 import { ScrollCurrentIntoView } from '@/components/ScrollCurrentIntoView'
 import { PageHead } from '@/components/PageHead'
@@ -46,10 +46,7 @@ export default async function RollCallPage(props: {
   const dates = campDates(camp)
   const today = todayLocal()
   const { date: asked } = await props.searchParams
-  const date =
-    dates.find((d) => d.date === asked)?.date ??
-    dates.find((d) => d.date === today)?.date ??
-    dates[0].date
+  const date = pickDate(dates, asked, today)
   const roster = await getRoster(payload, camp, date)
 
   return (
@@ -77,10 +74,20 @@ export default async function RollCallPage(props: {
             <ScrollCurrentIntoView selector=".day-tabs [aria-current='page']" />
         </PageHead>
         <div className="wrap rollcall-body">
+          <div className="paper-panel">
+            <p>{t.paperNote}</p>
+            <p className="paper-links">
+              <Link href={`/${locale}/attendance/${camp.id}/sheet?date=${date}`}>{t.printSheet}</Link>
+              <Link href={`/${locale}/attendance/${camp.id}/paper?date=${date}`}>{t.enterSheet}</Link>
+            </p>
+          </div>
           <RollCall key={date} locale={locale} campId={camp.id} date={date} roster={roster} t={t} />
           <p className="rollcall-download">
             <a href={`/${locale}/attendance/${camp.id}/export`} download>
               {t.download}
+            </a>
+            <a href={`/${locale}/attendance/${camp.id}/export?kind=sign-ins`} download>
+              {t.downloadSignIns}
             </a>
           </p>
         </div>

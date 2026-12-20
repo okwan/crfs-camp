@@ -145,6 +145,54 @@ test.describe('Attendance', () => {
     for (const p of phones) await p.ctx.close()
   })
 
+  test('a leader prints the paper sheet and enters the signed one', async ({ page }) => {
+    const login = await page.request.post('http://localhost:3000/api/users/login', {
+      data: { email: 'leader@crfs.test', password: 'camp2027!' },
+    })
+    expect(login.ok()).toBe(true)
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await expect(page.locator('.paper-panel')).toContainText('doesn’t replace their signatures')
+
+    // The sheet: every camper, bilingual headings, one page per day when asked.
+    await page.getByRole('link', { name: 'Print the paper sign-in sheet' }).click()
+    await expect(page).toHaveURL(/\/sheet\?date=2027-07-08/)
+    await expect(page.locator('.signsheet-page')).toHaveCount(1)
+    await expect(page.locator('.signsheet-table')).toContainText('Ethan Lee')
+    await expect(page.locator('.signsheet-table')).toContainText('Signature 签名')
+    await page.getByRole('link', { name: 'Every day' }).click()
+    await expect(page.locator('.signsheet-page')).toHaveCount(5)
+
+    // Copy the signed sheet back in.
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await page.getByRole('link', { name: 'Enter the signed sheet' }).click()
+    await expect(page).toHaveURL(/\/paper\?date=2027-07-08/)
+    const row = page.locator('.paper-row', { hasText: 'Ethan Lee' })
+    const dropOff = row.getByRole('group', { name: 'Drop-off' })
+    const pickUp = row.getByRole('group', { name: 'Pick-up' })
+    await dropOff.getByLabel('Time').fill('09:07')
+    await dropOff.getByLabel('Signed by').fill('Grace Lee')
+    await pickUp.getByLabel('Time').fill('13:02')
+    await pickUp.getByLabel('Signed by').fill('Grace Lee')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.locator('.paper-save [role=status]')).toHaveText(/Saved 1 change|Nothing changed/)
+
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await expect(page.locator('.camper-row', { hasText: 'Ethan Lee' }).locator('.camper-paper')).toHaveText('In 09:07 · Out 13:02')
+
+    const href = await page.getByRole('link', { name: /Download paper sign-in records/ }).getAttribute('href')
+    const csv = await (await page.request.get(`http://localhost:3000${href}`)).text()
+    expect(csv).toContain('2027-07-08,4,Ethan Lee,Present,09:07,Grace Lee,13:02,Grace Lee')
+  })
+
   test('parents cannot open the roll call', async ({ page }) => {
     await signIn(page, 'wei.zhang@crfs.test') // each spec uses its own family: sign-in links replace each other
     await expect(page.getByRole('link', { name: 'Take attendance' })).toHaveCount(0)
