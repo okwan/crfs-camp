@@ -28,6 +28,8 @@ Nobody needs a password.
 3. Open the email and tap the link within 15 minutes. Each link works once.
 4. Once signed in, go to **/admin**. You can also use the links under **My account**.
 
+Already on the **/admin** sign-in page? Tap **Sign in with Google** at the top. A small Google window opens; pick your account and it closes and takes you straight into the admin area.
+
 ![The sign-in page: type your email to get a sign-in link](/api/guide-images/phone-signin.webp)
 
 ### Making someone an organizer or leader
