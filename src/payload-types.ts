@@ -78,6 +78,7 @@ export interface Config {
     votes: Vote;
     performers: Performer;
     videos: Video;
+    sponsors: Sponsor;
     users: User;
     media: Media;
     attendance: Attendance;
@@ -100,6 +101,7 @@ export interface Config {
     votes: VotesSelect<false> | VotesSelect<true>;
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
+    sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     attendance: AttendanceSelect<false> | AttendanceSelect<true>;
@@ -116,10 +118,12 @@ export interface Config {
   globals: {
     'signup-settings': SignupSetting;
     'site-settings': SiteSetting;
+    'sponsor-page': SponsorPage;
   };
   globalsSelect: {
     'signup-settings': SignupSettingsSelect<false> | SignupSettingsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'sponsor-page': SponsorPageSelect<false> | SponsorPageSelect<true>;
   };
   locale: 'en' | 'zh';
   widgets: {
@@ -556,6 +560,38 @@ export interface Video {
   createdAt: string;
 }
 /**
+ * Official camp sponsors, shown with their logos on the Sponsor page. Untick “Show on the site” to keep a sponsor for later years.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors".
+ */
+export interface Sponsor {
+  id: number;
+  /**
+   * Read out to screen readers in place of the logo.
+   */
+  name: string;
+  /**
+   * A PNG with a clear background looks best. Without a logo, the name is shown.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Optional. The logo links here.
+   */
+  website?: string | null;
+  /**
+   * Optional, a few words, e.g. “Team outfits” or “Lunch every Friday”.
+   */
+  gave?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Leaders take attendance on the site under My account → Take attendance.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -663,6 +699,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'videos';
         value: number | Video;
+      } | null)
+    | ({
+        relationTo: 'sponsors';
+        value: number | Sponsor;
       } | null)
     | ({
         relationTo: 'users';
@@ -967,6 +1007,20 @@ export interface VideosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors_select".
+ */
+export interface SponsorsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  website?: T;
+  gave?: T;
+  order?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1129,7 +1183,10 @@ export interface SiteSetting {
      * Shown publicly for donations and camp fees.
      */
     eTransferEmail?: string | null;
-    zeffyUrl?: string | null;
+    /**
+     * The “Donate on the CRFS website” button opens this page.
+     */
+    donationUrl?: string | null;
     cashChequeNote?: string | null;
   };
   calendar?: {
@@ -1138,6 +1195,37 @@ export interface SiteSetting {
      */
     googleCalendarIcs?: string | null;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsor-page".
+ */
+export interface SponsorPage {
+  id: number;
+  /**
+   * One or two sentences at the top of the page.
+   */
+  intro?: string | null;
+  /**
+   * Drag to change the order. Each one gets its own card with photos.
+   */
+  ways?:
+    | {
+        title: string;
+        body?: string | null;
+        /**
+         * Optional, e.g. “$500 for the season”.
+         */
+        cost?: string | null;
+        /**
+         * Up to 6. The first one is the big one.
+         */
+        photos?: (number | Media)[] | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1171,13 +1259,32 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         eTransferEmail?: T;
-        zeffyUrl?: T;
+        donationUrl?: T;
         cashChequeNote?: T;
       };
   calendar?:
     | T
     | {
         googleCalendarIcs?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsor-page_select".
+ */
+export interface SponsorPageSelect<T extends boolean = true> {
+  intro?: T;
+  ways?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        cost?: T;
+        photos?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -66,7 +66,6 @@ const en = {
   donate: 'Donate',
   donateIntro: 'Your gift helps every child join in.',
   eTransfer: 'E-transfer',
-  zeffy: 'Donate online with Zeffy',
   cashCheque: 'Cash or cheque',
   language: 'Language',
 }
@@ -138,7 +137,6 @@ const zh: Dictionary = {
   donate: '捐款',
   donateIntro: '您的捐款让每个孩子都能参加。',
   eTransfer: '电子转账',
-  zeffy: '通过 Zeffy 在线捐款',
   cashCheque: '现金或支票',
   language: '语言',
 }

@@ -4,7 +4,8 @@ import * as migration_20261213_230814_star_pictures from './20261213_230814_star
 import * as migration_20261214_170436_signup_search from './20261214_170436_signup_search';
 import * as migration_20261214_170901_update_email_default from './20261214_170901_update_email_default';
 import * as migration_20261220_184156_camp_hours_calendar from './20261220_184156_camp_hours_calendar';
-import * as migration_20261220_191623_paper_sign_in from './20261220_191623_paper_sign_in';
+import * as migration_20261220_191800_sponsors from './20261220_191800_sponsors';
+import * as migration_20261220_194336_paper_sign_in from './20261220_194336_paper_sign_in';
 
 export const migrations = [
   {
@@ -38,8 +39,13 @@ export const migrations = [
     name: '20261220_184156_camp_hours_calendar',
   },
   {
-    up: migration_20261220_191623_paper_sign_in.up,
-    down: migration_20261220_191623_paper_sign_in.down,
-    name: '20261220_191623_paper_sign_in'
+    up: migration_20261220_191800_sponsors.up,
+    down: migration_20261220_191800_sponsors.down,
+    name: '20261220_191800_sponsors',
+  },
+  {
+    up: migration_20261220_194336_paper_sign_in.up,
+    down: migration_20261220_194336_paper_sign_in.down,
+    name: '20261220_194336_paper_sign_in'
   },
 ];

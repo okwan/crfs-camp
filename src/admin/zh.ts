@@ -86,6 +86,9 @@ export const ZH: Record<string, string> = {
   Votes: '投票',
   'Contact and donations': '联系方式和捐款',
   'Sign-up settings': '报名设置',
+  Sponsor: '赞助商',
+  'Camp sponsors': '营会赞助商',
+  'Sponsor page': '赞助页面',
 
   // Fields
   Absent: '缺席',
@@ -229,10 +232,28 @@ export const ZH: Record<string, string> = {
   'Written by': '撰写者',
   Year: '年份',
   'YouTube link': 'YouTube 链接',
-  'Zeffy donation page URL': 'Zeffy 捐款页面链接',
+  'CRFS donation page URL': 'CRFS 捐款页面链接',
+  Logo: '标志',
+  'What they gave': '赞助内容',
+  Intro: '简介',
+  'Things to sponsor': '可赞助项目',
+  'Thing to sponsor': '可赞助项目',
+  'What it pays for': '用途',
+  'Price or goal': '金额或目标',
   简体中文: '简体中文',
 
   // Help lines
+  'Official camp sponsors, shown with their logos on the Sponsor page. Untick “Show on the site” to keep a sponsor for later years.':
+    '营会的正式赞助商，会连同标志显示在赞助页面上。取消勾选“在网站上显示”可以把赞助商留到以后的年份。',
+  'Read out to screen readers in place of the logo.': '读屏软件会读出这个名字来代替标志。',
+  'A PNG with a clear background looks best. Without a logo, the name is shown.': '透明背景的 PNG 效果最好。没有标志时会显示名字。',
+  'Optional. The logo links here.': '可选。点击标志会打开这个网址。',
+  'Optional, a few words, e.g. “Team outfits” or “Lunch every Friday”.': '可选，几个字即可，例如“团队服装”或“每周五午餐”。',
+  'The “Donate on the CRFS website” button opens this page.': '“在 CRFS 网站上捐款”按钮会打开这个页面。',
+  'One or two sentences at the top of the page.': '页面顶部的一两句话。',
+  'Drag to change the order. Each one gets its own card with photos.': '拖动可以调整顺序。每一项都有自己的卡片和照片。',
+  'Optional, e.g. “$500 for the season”.': '可选，例如“整季 $500”。',
+  'Up to 6. The first one is the big one.': '最多 6 张。第一张会显示成大图。',
   'After this date families can no longer see or download this camp’s photos. Staff still can, and can delete them under Photos. Leave empty to keep the album open.':
     '过了这个日期，家长就不能再查看或下载这个营队的照片。工作人员仍然可以，并可在“照片”里删除。留空表示相册一直开放。',
   'CAD, at the time of sign-up.': '加元，按报名时的价格。',
