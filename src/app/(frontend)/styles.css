@@ -5324,6 +5324,8 @@ body::after {
   body::before,
   body::after {
     display: none;
+  }
+}
 
 /* ── Paper sign-in sheet ───────────────────────────────────────────
    Parents sign in and out on paper; the roll call links to a sheet to
