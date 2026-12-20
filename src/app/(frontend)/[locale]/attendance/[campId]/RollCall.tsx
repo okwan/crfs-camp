@@ -192,6 +192,16 @@ export function RollCall({
                   {!r.photos && <span className="flag">{t.noPhotos}</span>}
                   {!r.video && <span className="flag">{t.noVideo}</span>}
                 </p>
+                {(r.dropOffTime || r.pickUpTime) && (
+                  <p className="camper-paper">
+                    {[
+                      r.dropOffTime && fill(t.signedIn, { time: r.dropOffTime }),
+                      r.pickUpTime && fill(t.signedOut, { time: r.pickUpTime }),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
               </div>
               <div className="mark-buttons" role="group" aria-label={r.name}>
                 {BUTTONS.map((b) => (

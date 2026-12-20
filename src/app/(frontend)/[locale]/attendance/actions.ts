@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import { scheduleParentNotice, sendDueParentNotices } from '@/attendance/notifyParent'
 import { runInBackground } from '@/server/background'
 import { campDates, canTakeAttendance, getRoster, todayLocal } from '@/attendance/server'
-import type { AttendanceStatus } from '@/collections/Attendance'
+import { TIME_RE, type AttendanceStatus } from '@/collections/Attendance'
 import { getCurrentUser } from '@/auth/currentUser'
 import { siteOrigin } from '@/auth/google'
 import { isLocale, type Locale } from '@/i18n/config'
@@ -182,4 +182,103 @@ export async function sendAbsenceSummary(
     return { error: true }
   }
   return { sent: to.size }
+}
+
+export type PaperRow = {
+  registrationId: number
+  dropOffTime: string
+  dropOffBy: string
+  pickUpTime: string
+  pickUpBy: string
+}
+
+export type PaperResult = { ok: true; changed: number } | { ok: false; error: 'auth' | 'invalid' }
+
+const PAPER_FIELDS = ['dropOffTime', 'dropOffBy', 'pickUpTime', 'pickUpBy'] as const
+
+/**
+ * Saves the times and names a leader copied from one day's signed paper sheet. A child with a
+ * drop-off or pick-up entry on paper was there, so an empty or "absent" mark becomes "here".
+ */
+export async function savePaperSheet(input: {
+  campId: number
+  date: string
+  rows: PaperRow[]
+}): Promise<PaperResult> {
+  const user = await getCurrentUser()
+  if (!user) return { ok: false, error: 'auth' }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input?.date)) || !Array.isArray(input.rows)) {
+    return { ok: false, error: 'invalid' }
+  }
+  const rows = input.rows.map((r) => ({
+    registrationId: Number(r?.registrationId),
+    dropOffTime: String(r?.dropOffTime ?? '').trim(),
+    dropOffBy: String(r?.dropOffBy ?? '').trim(),
+    pickUpTime: String(r?.pickUpTime ?? '').trim(),
+    pickUpBy: String(r?.pickUpBy ?? '').trim(),
+  }))
+  const bad = rows.some(
+    (r) =>
+      !Number.isInteger(r.registrationId) ||
+      [r.dropOffTime, r.pickUpTime].some((t) => t && !TIME_RE.test(t)) ||
+      [r.dropOffBy, r.pickUpBy].some((n) => n.length > 80),
+  )
+  if (bad) return { ok: false, error: 'invalid' }
+
+  const payload = await getPayload({ config: await config })
+  const camp = await payload
+    .findByID({ collection: 'camps', id: Number(input.campId), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (!camp) return { ok: false, error: 'invalid' }
+  if (!canTakeAttendance(user, camp)) return { ok: false, error: 'auth' }
+  if (!campDates(camp).some((d) => d.date === input.date)) return { ok: false, error: 'invalid' }
+
+  // Only children signed up for this camp; anything else in the list is ignored.
+  const roster = new Map((await getRoster(payload, camp, input.date)).map((r) => [r.registrationId, r]))
+  let changed = 0
+  for (const row of rows) {
+    const current = roster.get(row.registrationId)
+    if (!current) continue
+    const onPaper = PAPER_FIELDS.some((f) => row[f])
+    const status =
+      onPaper && (!current.status || current.status === 'absent') ? 'present' : current.status
+    // Nothing on paper and no mark: nothing to save.
+    if (!status) continue
+    if (status === current.status && PAPER_FIELDS.every((f) => row[f] === current[f])) continue
+
+    const data = {
+      dropOffTime: row.dropOffTime,
+      dropOffBy: row.dropOffBy,
+      pickUpTime: row.pickUpTime,
+      pickUpBy: row.pickUpBy,
+      status,
+      markedBy: user.id,
+    }
+    const existing = (
+      await payload.find({
+        collection: 'attendance',
+        where: { and: [{ registration: { equals: row.registrationId } }, { date: { equals: input.date } }] },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+    ).docs[0]
+    if (existing) {
+      await payload.update({ collection: 'attendance', id: existing.id, data, overrideAccess: true })
+    } else {
+      await payload.create({
+        collection: 'attendance',
+        overrideAccess: true,
+        data: {
+          ...data,
+          date: input.date,
+          registration: row.registrationId,
+          camp: camp.id,
+          camper: current.camperId,
+        },
+      })
+    }
+    changed++
+  }
+  return { ok: true, changed }
 }
