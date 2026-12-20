@@ -20,7 +20,7 @@ const api = async (req: APIRequestContext, method: 'post' | 'delete', path: stri
 
 /** A parent, child and sign-up waiting for payment in the first seeded camp. */
 async function makeFamily(req: APIRequestContext, tag: string) {
-  const camps = await (await req.get(`${B}/api/camps?where[name][equals]=Junior%20Stars&depth=0`)).json()
+  const camps = await (await req.get(`${B}/api/camps?where[name][equals]=Theme%201&depth=0`)).json()
   const stamp = `${Date.now()}`.slice(-6)
   const parent = await api(req, 'post', '/users', { email: `e2e-cms-${tag}-${stamp}@example.test`, password: 'camp2027!', name: `Quinn Payer${stamp}`, role: 'parent' })
   const camper = await api(req, 'post', '/campers', {
@@ -165,7 +165,7 @@ test.describe('CMS for organizers', () => {
     await page.goto(`${B}/admin/collections/photos`)
     const box = page.locator('.crfs-upload')
     await expect(box.getByRole('heading', { name: /Add photos/ })).toBeVisible()
-    await box.getByLabel('Camp').selectOption({ label: 'Junior Stars' })
+    await box.getByLabel('Camp').selectOption({ label: 'Theme 1' })
     const stamp = `${Date.now()}`.slice(-6)
     await box.getByLabel(/Caption/).fill(`e2e drop ${stamp}`)
     // A tiny but real PNG, twice.

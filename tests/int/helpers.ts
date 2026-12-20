@@ -83,7 +83,7 @@ export async function makeFamily(camp: Camp, opts: { language?: 'en' | 'zh'; sta
 }
 
 /** The seeded camps (from `pnpm seed`), by English name. */
-export async function seededCamp(name = 'Junior Stars') {
+export async function seededCamp(name = 'Theme 1') {
   const payload = await testPayload()
   const res = await payload.find({ collection: 'camps', where: { name: { equals: name } }, locale: 'en', depth: 0, limit: 1 })
   if (!res.docs[0]) throw new Error(`Run pnpm seed first: no camp "${name}"`)

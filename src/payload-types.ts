@@ -259,6 +259,11 @@ export interface Camp {
   summary?: string | null;
   startDate: string;
   endDate: string;
+  dailyStart?: string | null;
+  /**
+   * Shown on the calendar, sign-up and tickets. 24-hour clock, like 13:00 for 1 p.m.
+   */
+  dailyEnd?: string | null;
   minAge?: number | null;
   maxAge?: number | null;
   /**
@@ -831,6 +836,8 @@ export interface CampsSelect<T extends boolean = true> {
   summary?: T;
   startDate?: T;
   endDate?: T;
+  dailyStart?: T;
+  dailyEnd?: T;
   minAge?: T;
   maxAge?: T;
   capacity?: T;
@@ -1174,6 +1181,12 @@ export interface SiteSetting {
     donationUrl?: string | null;
     cashChequeNote?: string | null;
   };
+  calendar?: {
+    /**
+     * Optional: shows CRFS’s own Google Calendar events on the schedule calendar. In Google Calendar open the calendar’s Settings, make it public, then copy “Public address in iCal format” from Integrate calendar and paste it here.
+     */
+    googleCalendarIcs?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1240,6 +1253,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         eTransferEmail?: T;
         donationUrl?: T;
         cashChequeNote?: T;
+      };
+  calendar?:
+    | T
+    | {
+        googleCalendarIcs?: T;
       };
   updatedAt?: T;
   createdAt?: T;

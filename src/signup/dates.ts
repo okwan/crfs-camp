@@ -41,3 +41,9 @@ export const formatTime = (hhmm: string, locale: Locale) => {
 /** The calendar date of camp day n (1 = the start date), as an ISO string. */
 export const campDay = (startIso: string, n: number) =>
   new Date(new Date(startIso).getTime() + (n - 1) * 24 * 60 * 60 * 1000).toISOString()
+
+/** A camp's daily hours, like '9:00 a.m. – 1:00 p.m.' (9:00–13:00 unless the CMS says otherwise). */
+export const formatHours = (
+  camp: { dailyStart?: string | null; dailyEnd?: string | null },
+  locale: Locale,
+) => `${formatTime(camp.dailyStart || '09:00', locale)} – ${formatTime(camp.dailyEnd || '13:00', locale)}`
