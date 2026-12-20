@@ -21,7 +21,7 @@ describe('camp updates by email', () => {
   let camp: Camp
   let emails: Awaited<ReturnType<typeof captureEmails>>
   beforeAll(async () => {
-    camp = await seededCamp('Teen Performance Lab')
+    camp = await seededCamp('Theme 4')
     emails = await captureEmails()
   })
   afterAll(async () => {
@@ -47,7 +47,7 @@ describe('camp updates by email', () => {
     const toZh = emails.sent.filter((m) => m.to === zh.parent.email)
     expect(toEn).toHaveLength(1)
     expect(toEn[0].html).toContain('<p>Indoors today.</p><p>Bring shoes.</p>')
-    expect(toEn[0].text).toContain('Teen Performance Lab')
+    expect(toEn[0].text).toContain('Theme 4')
     expect(toZh).toHaveLength(1) // in English: the Chinese text wasn't written yet when it went out
 
     // Saving again never re-sends.

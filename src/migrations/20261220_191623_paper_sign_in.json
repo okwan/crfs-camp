@@ -1030,6 +1030,20 @@
           "primaryKey": false,
           "notNull": true
         },
+        "daily_start": {
+          "name": "daily_start",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'09:00'"
+        },
+        "daily_end": {
+          "name": "daily_end",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'13:00'"
+        },
         "min_age": {
           "name": "min_age",
           "type": "numeric",
@@ -5201,6 +5215,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "calendar_google_calendar_ics": {
+          "name": "calendar_google_calendar_ics",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -5430,6 +5450,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0260fe93-f6de-461a-8c5d-c49deb4c84f4",
+  "id": "f2d8a9b8-feb0-419b-aa10-4c4412c102a3",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

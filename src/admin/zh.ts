@@ -200,6 +200,10 @@ export const ZH: Record<string, string> = {
   'Star name': '明星名字',
   Start: '开始',
   'Start date': '开始日期',
+  'Starts each day at': '每天开始时间',
+  'Ends each day at': '每天结束时间',
+  'Schedule calendar': '日程日历',
+  'Google Calendar public address': 'Google 日历公开地址',
   Status: '状态',
   'Story (Chinese)': '故事（中文）',
   'Story (English)': '故事（英文）',
@@ -241,6 +245,10 @@ export const ZH: Record<string, string> = {
   'Each sign-up is one child in one camp. When an e-transfer arrives, search for the parent’s name or the reference code and press Mark paid.':
     '每个报名代表一个孩子参加一个营队。收到电子转账后，搜索家长姓名或参考号，然后点“标记为已付款”。',
   'Extra payment instructions, such as the deadline or the security answer.': '其他付款说明，例如截止日期或安全问题答案。',
+  'Shown on the calendar, sign-up and tickets. 24-hour clock, like 13:00 for 1 p.m.':
+    '显示在日历、报名页和入场券上。用 24 小时制，例如下午 1 点写 13:00。',
+  'Optional: shows CRFS’s own Google Calendar events on the schedule calendar. In Google Calendar open the calendar’s Settings, make it public, then copy “Public address in iCal format” from Integrate calendar and paste it here.':
+    '选填：把 CRFS 自己的 Google 日历活动显示在日程日历上。在 Google 日历中打开该日历的“设置”，设为公开，然后在“集成日历”里复制“iCal 格式的公开地址”，粘贴到这里。',
   'Fee per camper in CAD, paid by e-transfer.': '每个孩子的费用（加元），用电子转账支付。',
   'For a photo that shouldn’t be shared after all.': '用于后来决定不分享的照片。',
   'How many star stories one family account can create. Keeps the AI bill small.': '每个家庭账号最多能生成几个明星故事，用来控制 AI 费用。',

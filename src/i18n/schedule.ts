@@ -21,6 +21,20 @@ const en = {
   emailSubjectUrgent: 'Important CRFS camp update: {title}',
   emailFooter: 'You’re getting this because you signed up a child for {camps}.',
   emailButton: 'See the schedule',
+  feedName: 'CRFS summer camps',
+  calendarHeading: 'Camp calendar',
+  calendarIntro: 'Pick a week to see its day-by-day plan, or tap any camp day on the calendar.',
+  allWeeks: 'All weeks',
+  month: 'Month',
+  week: 'Week',
+  list: 'List',
+  today: 'Today',
+  noEvents: 'Nothing planned in these dates.',
+  crfsEvents: 'Other CRFS events',
+  addGoogle: 'Add to Google Calendar',
+  addOther: 'Apple or Outlook calendar',
+  subscribeHint: 'Your calendar keeps up with any changes we make to the schedule.',
+  hours: 'Daily hours',
 }
 
 const zh: typeof en = {
@@ -44,6 +58,20 @@ const zh: typeof en = {
   emailSubjectUrgent: 'CRFS 营会重要通知：{title}',
   emailFooter: '您收到此邮件，是因为您为孩子报名了{camps}。',
   emailButton: '查看日程',
+  feedName: 'CRFS 夏令营',
+  calendarHeading: '营会日历',
+  calendarIntro: '选择一周查看每天的安排，或点日历上的营会日期。',
+  allWeeks: '全部周次',
+  month: '月',
+  week: '周',
+  list: '列表',
+  today: '今天',
+  noEvents: '这段日期没有安排。',
+  crfsEvents: 'CRFS 其他活动',
+  addGoogle: '添加到 Google 日历',
+  addOther: 'Apple 或 Outlook 日历',
+  subscribeHint: '日程有任何变动，您的日历都会自动更新。',
+  hours: '每天时间',
 }
 
 export type ScheduleDictionary = typeof en

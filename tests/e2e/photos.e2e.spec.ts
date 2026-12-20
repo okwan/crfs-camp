@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// Needs the sample data from `pnpm seed` (six sample photos in Junior Stars).
+// Needs the sample data from `pnpm seed` (six sample photos in Theme 1).
 
 async function signIn(page: Page, email: string) {
   await page.goto('http://localhost:3000/en/sign-in')
@@ -20,7 +20,7 @@ test.describe('Photo album', () => {
     await signIn(page, 'grace.lee@crfs.test') // each spec uses its own family: sign-in links replace each other
     await page.getByRole('link', { name: 'Camp photos' }).click()
     await expect(page).toHaveURL(/\/en\/photos$/)
-    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Theme 1/ }).click()
     await expect(page).toHaveURL(/\/en\/photos\/\d+$/)
     await expect(page.locator('.uploader')).toHaveCount(0) // families can't upload
     await expect(page.locator('.photo-grid li').first()).toBeVisible()
@@ -47,7 +47,7 @@ test.describe('Photo album', () => {
     })
     expect(login.ok()).toBeTruthy()
     await page.goto('http://localhost:3000/en/photos')
-    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Theme 1/ }).click()
     await expect(page.locator('.no-consent')).toContainText('Noah Santos')
   })
 
@@ -58,7 +58,7 @@ test.describe('Photo album', () => {
       data: { email: 'organizer@crfs.test', password: 'camp2027!' },
     })
     expect(login.ok()).toBeTruthy()
-    const camps = await (await org.request.get('http://localhost:3000/api/camps?where[name][equals]=Junior Stars&depth=0')).json()
+    const camps = await (await org.request.get('http://localhost:3000/api/camps?where[name][equals]=Theme 1&depth=0')).json()
     const camp = camps.docs[0]
     const setClose = (albumClosesOn: string | null) =>
       org.request.patch(`http://localhost:3000/api/camps/${camp.id}`, { data: { albumClosesOn } })
