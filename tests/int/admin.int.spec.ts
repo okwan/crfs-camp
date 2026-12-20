@@ -19,7 +19,7 @@ describe('CMS home page numbers', () => {
   let camp: Camp
   let organizer: User
   beforeAll(async () => {
-    camp = await seededCamp('Musical Theatre')
+    camp = await seededCamp('Theme 3')
     organizer = await makeUser('organizer')
   })
   afterAll(cleanUp)
@@ -85,7 +85,7 @@ describe('CMS home page numbers', () => {
 describe('adding photos in the CMS', () => {
   let camp: Camp
   beforeAll(async () => {
-    camp = await seededCamp('Musical Theatre')
+    camp = await seededCamp('Theme 3')
   })
   afterAll(cleanUp)
 
@@ -126,7 +126,7 @@ describe('adding photos in the CMS', () => {
 describe('sign-up list download', () => {
   let camp: Camp
   beforeAll(async () => {
-    camp = await seededCamp('Teen Performance Lab')
+    camp = await seededCamp('Theme 4')
   })
   afterAll(cleanUp)
 
@@ -150,7 +150,7 @@ describe('sign-up list download', () => {
     const organizer = await makeUser('organizer')
     const res = await exportReq(organizer, camp.id)
     expect(res.status).toBe(200)
-    expect(res.headers.get('Content-Disposition')).toContain('signups-teen-performance-lab.csv')
+    expect(res.headers.get('Content-Disposition')).toContain('signups-theme-4.csv')
     expect(await res.text()).toContain('Ticket,Status')
 
     expect((await exportReq(await makeUser('parent'), camp.id)).status).toBe(403)
@@ -179,7 +179,7 @@ describe('finding a sign-up by name, email or ticket', () => {
 
   it('stores the words and keeps them current when the child or parent changes', async () => {
     const payload = await testPayload()
-    const camp = await seededCamp('Junior Stars')
+    const camp = await seededCamp('Theme 1')
     const fam = await makeFamily(camp)
     const read = async () =>
       (await payload.findByID({ collection: 'registrations', id: fam.reg.id, depth: 0, overrideAccess: true })).searchText
@@ -210,7 +210,7 @@ describe('posting an update safely', () => {
   let camp: Camp
   let emails: Awaited<ReturnType<typeof import('./helpers').captureEmails>>
   beforeAll(async () => {
-    camp = await seededCamp('Musical Theatre')
+    camp = await seededCamp('Theme 3')
     emails = await (await import('./helpers')).captureEmails()
   })
   afterAll(async () => {

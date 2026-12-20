@@ -27,7 +27,7 @@ test.describe('Camp sign-up', () => {
     await signInAsNewParent(page)
     await page.goto('http://localhost:3000/en/sign-up')
 
-    await page.getByLabel(/Junior Stars/).check()
+    await page.getByLabel(/Theme 1/).check()
     await page.fill('#firstName', 'Mia')
     await page.fill('#lastName', 'Chen')
     await page.fill('#dateOfBirth', '2019-03-02')
@@ -49,7 +49,7 @@ test.describe('Camp sign-up', () => {
 
     // The same child can't be signed up twice for the same camp.
     await page.goto('http://localhost:3000/en/sign-up')
-    await page.getByLabel(/Junior Stars/).check()
+    await page.getByLabel(/Theme 1/).check()
     await page.fill('#guardianPhone', '604-555-0123')
     await page.fill('#emergencyName', 'Wei Chen')
     await page.fill('#emergencyPhone', '604-555-0456')

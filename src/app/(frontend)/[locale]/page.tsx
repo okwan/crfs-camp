@@ -15,6 +15,7 @@ import { isLocale, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import { signupWindow } from '@/signup/server'
+import { formatHours } from '@/signup/dates'
 
 // Content comes from the CMS, so render on each request.
 export const dynamic = 'force-dynamic'
@@ -170,6 +171,10 @@ export default async function HomePage(props: { params: Promise<{ locale: string
                             </dd>
                           </div>
                         )}
+                        <div>
+                          <dt>{t.hours}</dt>
+                          <dd>{formatHours(camp, locale)}</dd>
+                        </div>
                         {camp.price != null && (
                           <div>
                             <dt>{t.fee}</dt>

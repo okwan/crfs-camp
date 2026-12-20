@@ -37,6 +37,31 @@ export const Camps: CollectionConfig = {
     {
       type: 'row',
       fields: [
+        {
+          name: 'dailyStart',
+          type: 'text',
+          label: 'Starts each day at',
+          defaultValue: '09:00',
+          admin: { width: '50%', placeholder: '09:00' },
+          validate: (v: unknown) => timeField(v, false),
+        },
+        {
+          name: 'dailyEnd',
+          type: 'text',
+          label: 'Ends each day at',
+          defaultValue: '13:00',
+          admin: {
+            width: '50%',
+            placeholder: '13:00',
+            description: 'Shown on the calendar, sign-up and tickets. 24-hour clock, like 13:00 for 1 p.m.',
+          },
+          validate: (v: unknown) => timeField(v, false),
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
         { name: 'minAge', type: 'number', min: 0 },
         { name: 'maxAge', type: 'number', min: 0 },
         {

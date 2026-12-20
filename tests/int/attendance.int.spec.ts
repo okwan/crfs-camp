@@ -11,7 +11,7 @@ import type { Camp } from '@/payload-types'
 
 import { captureEmails, cleanUp, form, makeFamily, makeUser, seededCamp, settleBackground, signInAs, testPayload } from './helpers'
 
-const DAY = '2027-07-09' // Junior Stars, day 5
+const DAY = '2027-07-09' // Theme 1, day 5
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 describe('roll call', () => {
@@ -193,7 +193,7 @@ describe('roll call', () => {
 
   it('emails the leaders a summary of who is absent', async () => {
     const payload = await testPayload()
-    const other = await payload.find({ collection: 'camps', where: { name: { equals: 'Teen Performance Lab' } }, depth: 0 })
+    const other = await payload.find({ collection: 'camps', where: { name: { equals: 'Theme 4' } }, depth: 0 })
     const teen = other.docs[0]
     const date = campDates(teen)[0].date
     await signInAs('organizer@crfs.test')
@@ -252,7 +252,7 @@ describe('roll call', () => {
     const get = (id: number | string) => exportCsv(new Request('http://x'), { params: Promise.resolve({ locale: 'en', campId: String(id) }) })
     const res = await get(camp.id)
     expect(res.status).toBe(200)
-    expect(res.headers.get('content-disposition')).toBe('attachment; filename="attendance-junior-stars.csv"')
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="attendance-theme-1.csv"')
     expect(await res.text()).toContain('Kit Tester')
     expect((await get(999999)).status).toBe(404)
     await signInAs('parent@crfs.test')

@@ -5258,6 +5258,253 @@ a {
   color: var(--ink);
 }
 
+/* ── Schedule calendar (FullCalendar, Breezy theme recoloured to the album look) ───────────── */
+.cal-scope {
+  --fc-breezy-primary: var(--ink);
+  --fc-breezy-primary-over: var(--action-hover);
+  --fc-breezy-primary-foreground: var(--on-ink);
+  --fc-breezy-secondary: var(--paper-3, #fff);
+  --fc-breezy-secondary-over: var(--paper);
+  --fc-breezy-secondary-border: var(--line-strong);
+  --fc-breezy-secondary-foreground: var(--ink);
+  --fc-breezy-secondary-icon: var(--muted);
+  --fc-breezy-secondary-icon-over: var(--ink);
+  --fc-breezy-event: var(--teal);
+  --fc-breezy-event-contrast: var(--ink);
+  --fc-breezy-background-event: var(--rose);
+  --fc-breezy-highlight: rgb(254 201 107 / 0.18);
+  --fc-breezy-now: var(--danger);
+  --fc-breezy-selected: rgb(31 27 41 / 0.1);
+  --fc-breezy-popover: #fff;
+  --fc-breezy-popover-border: var(--line-strong);
+  --fc-breezy-background: #fff;
+  --fc-breezy-faint: rgb(31 27 41 / 0.02);
+  --fc-breezy-muted: rgb(31 27 41 / 0.05);
+  --fc-breezy-strong: rgb(31 27 41 / 0.1);
+  --fc-breezy-stronger: rgb(31 27 41 / 0.14);
+  --fc-breezy-strongest: rgb(31 27 41 / 0.18);
+  --fc-breezy-foreground: var(--ink);
+  --fc-breezy-faint-foreground: #8c829c;
+  --fc-breezy-muted-foreground: var(--muted);
+  --fc-breezy-strong-foreground: var(--ink);
+  --fc-breezy-border: var(--line);
+  --fc-breezy-muted-border: #ece6f3;
+  --fc-breezy-strong-border: var(--line-strong);
+  font-family: var(--font);
+}
+
+.schedule-page .schedule-body {
+  max-width: 72rem;
+}
+
+.calendar-section {
+  margin-bottom: 3rem;
+}
+
+.calendar-section > .hint {
+  margin: -0.5rem 0 1.25rem;
+}
+
+/* Week picker: one photocard-like chip per weekly theme, edged in its calendar colour. */
+.cal-weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.cal-week {
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  min-height: var(--tap);
+  padding: 0.6rem 0.9rem 0.6rem 1.1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.cal-week::before {
+  content: '';
+  position: absolute;
+  inset: 0.55rem auto 0.55rem 0.45rem;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--swatch, var(--holo-strip));
+}
+
+.cal-week:hover {
+  border-color: var(--line-strong);
+}
+
+.cal-week[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--swatch, #fff) 28%, #fff);
+}
+
+.cal-week:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.cal-week-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.cal-week-dates {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.cal-week-hours {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.cal-frame {
+  padding: clamp(0.5rem, 2vw, 1.25rem);
+  border-radius: var(--radius-l);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+.cal-frame h2 {
+  /* the calendar's own month title */
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3.5vw, 1.5rem);
+  margin: 0;
+}
+
+.cal-place {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.cal-skeleton {
+  height: 34rem;
+  border-radius: var(--radius-l);
+  background: linear-gradient(100deg, #fff 30%, #f1edf6 50%, #fff 70%) 0 0 / 200% 100%;
+  box-shadow: var(--card-shadow);
+  animation: cal-shimmer 1.4s linear infinite;
+}
+
+@keyframes cal-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-skeleton {
+    animation: none;
+  }
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.cal-legend:empty {
+  display: none;
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cal-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+}
+
+.cal-subscribe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.cal-subscribe .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.cal-subscribe-other {
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+@media (max-width: 640px) {
+  .cal-weeks {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cal-week:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cal-frame {
+    margin-inline: calc(var(--gutter) * -0.5);
+    border-radius: var(--radius-m);
+  }
+
+  .cal-skeleton {
+    height: 26rem;
+  }
+}
+
+/* Camp events: solid pastel with ink text (Breezy's default tint was too faint to read). */
+.cal-scope .cal-block {
+  background: var(--fc-event-color) !important;
+  border-color: color-mix(in srgb, var(--fc-event-color) 70%, var(--ink)) !important;
+  color: var(--ink) !important;
+}
+
+.cal-scope .cal-block * {
+  color: var(--ink);
+}
+
+.cal-li-title {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.cal-scope .cal-li-inner {
+  min-width: 0;
+}
+
+.cal-agenda {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-m);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: 1rem;
+}
+
+.cal-agenda .day {
+  scroll-margin-top: 1rem;
+}
+
 /* ---------- K-pop backdrop (tester feedback, 2026-12-20: "more K-pop visuals and colours") ----------
  * Light pages sit on a fixed wash of lightstick colours (pink, sky, butter, lilac) with a sprinkle of
  * sparkles and hearts. Dark bands get pink and sky stage lights. Everything is static, so there is

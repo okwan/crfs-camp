@@ -1,7 +1,7 @@
 /**
  * Local test data. Run with: pnpm seed
  *
- * Creates (or updates) test accounts, a published 2027 season, three sample camps
+ * Creates (or updates) test accounts, a published 2027 season, the four weekly theme camps
  * in English and Chinese, and contact/donation settings. Safe to run again.
  * Refuses to run in production.
  *
@@ -24,61 +24,34 @@ const users = [
   { email: 'parent@crfs.test', name: 'Pat Parent', role: 'parent' },
 ] as const
 
+// The four weekly themes of summer 2027 (Monday to Friday, 9 a.m. to 1 p.m.). Theme names and
+// details are placeholders for CRFS to rename in the CMS.
+const theme = (n: number, zhNum: string, start: string, end: string, minAge: number, maxAge: number, price = 150, capacity = 30) => ({
+  en: {
+    name: `Theme ${n}`,
+    summary: `Week ${n} of camp: singing, dance and drama around this week’s theme.`,
+    location: 'Richmond (venue to be confirmed)',
+  },
+  zh: {
+    name: `主题${zhNum}`,
+    summary: `营会第 ${n} 周：围绕本周主题唱歌、跳舞和表演。`,
+    location: '列治文（场地待定）',
+  },
+  startDate: `${start}T16:00:00.000Z`,
+  endDate: `${end}T16:00:00.000Z`,
+  dailyStart: '09:00',
+  dailyEnd: '13:00',
+  minAge,
+  maxAge,
+  price,
+  capacity,
+})
+
 const camps = [
-  {
-    en: {
-      name: 'Junior Stars',
-      summary: 'First steps on stage: movement games, songs and a short group piece.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '小小明星营',
-      summary: '第一次登台：律动游戏、歌曲和一段小组表演。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-07-05T16:00:00.000Z',
-    endDate: '2027-07-09T16:00:00.000Z',
-    minAge: 6,
-    maxAge: 9,
-    price: 150,
-    capacity: 30,
-  },
-  {
-    en: {
-      name: 'Musical Theatre',
-      summary: 'Learn a short musical number with song, dance and lines.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '音乐剧营',
-      summary: '学习一段包含歌唱、舞蹈和台词的音乐剧片段。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-07-19T16:00:00.000Z',
-    endDate: '2027-07-23T16:00:00.000Z',
-    minAge: 9,
-    maxAge: 13,
-    price: 150,
-    capacity: 30,
-  },
-  {
-    en: {
-      name: 'Teen Performance Lab',
-      summary: 'Write and stage your own piece with our performance team.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '青少年表演工作坊',
-      summary: '与表演团队一起创作并排演自己的作品。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-08-09T16:00:00.000Z',
-    endDate: '2027-08-13T16:00:00.000Z',
-    minAge: 12,
-    maxAge: 17,
-    price: 180,
-    capacity: 24,
-  },
+  theme(1, '一', '2027-07-05', '2027-07-09', 6, 9),
+  theme(2, '二', '2027-07-12', '2027-07-16', 6, 12),
+  theme(3, '三', '2027-07-19', '2027-07-23', 9, 13),
+  theme(4, '四', '2027-07-26', '2027-07-30', 12, 17, 180, 24),
 ]
 
 // A sample week: [start, end, activity en, activity zh, place en, place zh]
@@ -90,50 +63,49 @@ const sampleWeek: { theme: [string, string]; items: Slot[] }[] = [
       ['09:00', '09:30', 'Drop-off and name tags', '签到、领取名牌', 'Front hall', '前厅'],
       ['09:30', '10:30', 'Warm-up games', '热身游戏', 'Main hall', '大厅'],
       ['10:30', '10:45', 'Snack break', '茶点时间', 'Main hall', '大厅'],
-      ['10:45', '12:00', 'Meet the performance team', '认识表演团队', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch (bring your own)', '午餐（请自备）', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Singing', '歌唱', 'Music room', '音乐室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['10:45', '11:45', 'Meet the performance team', '认识表演团队', 'Stage', '舞台'],
+      ['11:45', '12:30', 'Singing', '歌唱', 'Music room', '音乐室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Dance day', '舞蹈日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Learn the group dance', '学习集体舞', 'Main hall', '大厅'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Costumes and props', '服装和道具', 'Craft room', '手工室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Learn the group dance', '学习集体舞', 'Main hall', '大厅'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Costumes and props', '服装和道具', 'Craft room', '手工室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Acting day', '戏剧日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Scenes and lines', '排练场景和台词', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Park games', '公园游戏', 'Park next door', '隔壁公园'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Scenes and lines', '排练场景和台词', 'Stage', '舞台'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Park games', '公园游戏', 'Park next door', '隔壁公园'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Dress rehearsal', '彩排日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Full run-through', '完整彩排', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Build-A-Star time', '创造明星时间', 'Music room', '音乐室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Full run-through', '完整彩排', 'Stage', '舞台'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Build-A-Star time', '创造明星时间', 'Music room', '音乐室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Showcase', '汇报演出'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Final rehearsal', '最后排练', 'Stage', '舞台'],
-      ['12:00', '13:00', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['13:30', '14:30', 'Showcase for families', '家庭汇报演出', 'Stage', '舞台'],
-      ['14:30', '15:00', 'Pick-up and goodbyes', '接孩子、道别', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Final rehearsal', '最后排练', 'Stage', '舞台'],
+      ['11:00', '11:30', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:30', '12:30', 'Showcase for families', '家庭汇报演出', 'Stage', '舞台'],
+      ['12:30', '13:00', 'Pick-up and goodbyes', '接孩子、道别', 'Front hall', '前厅'],
     ],
   },
 ]
