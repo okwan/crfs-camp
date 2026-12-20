@@ -13,7 +13,7 @@ import { isLocale } from '@/i18n/config'
 import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
-import { daysUntil, formatDate, formatRange } from '@/signup/dates'
+import { daysUntil, formatDate, formatHours, formatRange } from '@/signup/dates'
 
 import { checkInQr } from '@/attendance/checkin'
 
@@ -98,6 +98,7 @@ export default async function TicketPage(props: {
                 <h1 className="ticket-title">{camper.firstName} {camper.lastName}</h1>
                 <p className="ticket-camp">{camp.name}</p>
                 <p className="ticket-meta">{formatRange(camp.startDate, camp.endDate, locale)}</p>
+                <p className="ticket-meta">{formatHours(camp, locale)}</p>
                 <p className={`ticket-status status-${status}`}>{statusLabel}</p>
               </div>
               <div className="ticket-stub">

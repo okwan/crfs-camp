@@ -117,6 +117,12 @@ The schedule lives inside each camp, so families see it on the **Schedule** page
 
 Times use the 24-hour clock: write `09:00` or `15:30`, not "3:30 pm".
 
+**Daily hours.** Each camp also has **Starts each day at** and **Ends each day at** (09:00 and 13:00 to begin with). They show on the home page, sign-up, tickets and the calendar, and a day with no activities yet shows as one block for those hours.
+
+**The calendar families see.** The **Schedule** page shows every camp on a calendar that opens on the first camp day, with one button per camp (for summer 2027, one per weekly theme). Families pick a week to see it day by day, and can press **Add to Google Calendar** so their own calendar follows any change you make here.
+
+**Showing CRFS's own Google Calendar.** To put CRFS's other events (from its Google Calendar) on the same calendar, open the calendar's **Settings** in Google Calendar, make it public, copy **Public address in iCal format** from **Integrate calendar**, and paste it into **Contact and donations → Schedule calendar**. They appear in grey within about 10 minutes. To put the camp schedule into CRFS's Google Calendar instead, press **Add to Google Calendar** on the Schedule page while signed in to that Google account.
+
 **Tip: reusing a schedule.** Days are counted from the start of camp, not by date, so a copied camp's schedule still lines up. **Copy to next year** on the season copies every camp at once; to copy just one camp, use **Duplicate** from the menu at the top right of the camp, then change its season and dates.
 
 ## Sign-ups and payments

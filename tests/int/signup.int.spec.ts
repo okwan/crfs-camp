@@ -75,7 +75,7 @@ describe('camp sign-up', () => {
   it('a returning child signs up for another camp with fewer questions, in Chinese', async () => {
     const payload = await testPayload()
     const { parent, camper } = await makeFamily(camp, { dob: '2017-06-01T00:00:00.000Z' })
-    const musical = await seededCamp('Musical Theatre')
+    const musical = await seededCamp('Theme 3')
     await signInAs(parent.email)
     const to = await redirectOf(() =>
       submitSignup(empty, answers(musical, { locale: 'zh', camper: String(camper.id), firstName: '', lastName: '', dateOfBirth: '' })),
@@ -83,7 +83,7 @@ describe('camp sign-up', () => {
     expect(to).toMatch(/^\/zh\/tickets\/CRFS-/)
     expect(emails.sent.at(-1)!.subject).toMatch(/[一-鿿]/)
     // Too young for this camp: the error lands on the child picker.
-    const teen = await seededCamp('Teen Performance Lab')
+    const teen = await seededCamp('Theme 4')
     const tooYoung = await submitSignup(empty, answers(teen, { camper: String(camper.id), firstName: '', lastName: '', dateOfBirth: '' }))
     expect(tooYoung.errors.camper).toMatch(/ages 12–17/)
     const kids = await payload.find({ collection: 'campers', where: { guardian: { equals: parent.id } }, overrideAccess: true })
@@ -229,7 +229,7 @@ describe('tickets', () => {
 
   it('ticket emails say how to pay, or that payment details are coming', async () => {
     const payload = await testPayload()
-    const base = { to: 'x@example.test', code: 'CRFS-ABCDEF', camperName: 'Kit', campName: 'Junior Stars', startDate: camp.startDate, endDate: camp.endDate }
+    const base = { to: 'x@example.test', code: 'CRFS-ABCDEF', camperName: 'Kit', campName: 'Theme 1', startDate: camp.startDate, endDate: camp.endDate }
     await sendTicketEmail(payload, { ...base, locale: 'en', fee: 150, paymentEmail: 'pay@example.test' })
     expect(emails.sent.at(-1)!.text).toContain('pay@example.test')
     await sendTicketEmail(payload, { ...base, locale: 'zh', fee: null, paymentEmail: null })

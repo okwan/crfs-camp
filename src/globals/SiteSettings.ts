@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isOrganizer } from '../access/roles'
 import { GROUPS } from '../admin/groups'
+import { isGoogleCalendarIcs } from '../schedule/googleCalendar'
 
 // Contact and donation details shown in the app. Defaults come from the 2027 brief.
 export const SiteSettings: GlobalConfig = {
@@ -31,6 +32,27 @@ export const SiteSettings: GlobalConfig = {
         },
         { name: 'zeffyUrl', type: 'text', label: 'Zeffy donation page URL' },
         { name: 'cashChequeNote', type: 'textarea', localized: true },
+      ],
+    },
+    {
+      type: 'group',
+      name: 'calendar',
+      label: 'Schedule calendar',
+      fields: [
+        {
+          name: 'googleCalendarIcs',
+          type: 'text',
+          label: 'Google Calendar public address',
+          admin: {
+            description:
+              'Optional: shows CRFS’s own Google Calendar events on the schedule calendar. In Google Calendar open the calendar’s Settings, make it public, then copy “Public address in iCal format” from Integrate calendar and paste it here.',
+            placeholder: 'https://calendar.google.com/calendar/ical/…/public/basic.ics',
+          },
+          validate: (value: unknown) =>
+            value == null || value === '' || isGoogleCalendarIcs(String(value))
+              ? true
+              : 'Paste the address that starts with https://calendar.google.com/calendar/ical/',
+        },
       ],
     },
   ],
