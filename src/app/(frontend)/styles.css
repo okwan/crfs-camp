@@ -5599,6 +5599,9 @@ a {
   .report-plan li {
     grid-template-columns: 5.25rem 1fr;
     gap: 0.5rem;
+  }
+}
+
 /* ---------- K-pop backdrop (tester feedback, 2026-12-20: "more K-pop visuals and colours") ----------
  * Light pages sit on a fixed wash of lightstick colours (pink, sky, butter, lilac) with a sprinkle of
  * sparkles and hearts. Dark bands get pink and sky stage lights. Everything is static, so there is
