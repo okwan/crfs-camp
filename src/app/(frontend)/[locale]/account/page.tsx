@@ -30,8 +30,12 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 
 export const dynamic = 'force-dynamic'
 
-export default async function AccountPage(props: { params: Promise<{ locale: string }> }) {
+export default async function AccountPage(props: {
+  params: Promise<{ locale: string }>
+  searchParams?: Promise<{ notice?: string }>
+}) {
   const { locale } = await props.params
+  const notice = (await props.searchParams)?.notice
   if (!isLocale(locale)) notFound()
   const t = getDictionary(locale)
   const s = getSignupDictionary(locale)
@@ -89,6 +93,12 @@ export default async function AccountPage(props: { params: Promise<{ locale: str
               {firstName ? t.accountTitle.replace('{name}', firstName) : t.accountWelcome}
             </h1>
             <p className="intro">{t.accountIntro.replace('{email}', user.email)}</p>
+            {/* After "Sign in with Google" on the CMS login page by someone who isn't staff. */}
+            {notice === 'no-admin' && !isStaff && (
+              <p className="form-error" role="status">
+                {t.noCmsAccess}
+              </p>
+            )}
             <nav className="account-shortcuts" aria-label={t.myAccount}>
               {isStaff && (
                 <Link href={`/${locale}/attendance`}>

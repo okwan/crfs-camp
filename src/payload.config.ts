@@ -56,6 +56,8 @@ export default buildConfig({
     components: {
       graphics: { Logo: '/components/admin/Logo', Icon: '/components/admin/Icon' },
       afterNavLinks: ['/components/admin/guide/GuideNavLink'],
+      // "Sign in with Google" (a pop-up) above the email and password form at /admin/login.
+      beforeLogin: ['/components/admin/login/GoogleSignIn'],
       views: {
         // The organizer how-to guide (src/guide), at /admin/guide.
         // The home page: what needs doing, this season's camps and one-click actions.
