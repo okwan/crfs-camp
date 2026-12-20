@@ -173,6 +173,24 @@ test.describe('Phone: signed-in flows', () => {
       expect(errors).toEqual([])
     })
 
+    test(`${locale}: a parent opens their child's star and daily report`, async ({ page }, testInfo) => {
+      const errors = watchErrors(page)
+      await logIn(page, accounts(testInfo).parent)
+      await page.goto(`${BASE}/${locale}/account`)
+      const kid = page.locator('.kid-card').first()
+      await expect(kid).toBeVisible()
+      const href = (await kid.getAttribute('href'))!
+      await checkPage(page, testInfo, href, `${locale}-kid-profile`, errors)
+      await expect(page.locator('.report h2')).toBeVisible()
+      await checkPage(page, testInfo, `${href}/edit`, `${locale}-kid-star-edit`, errors)
+      // The seeded prizes open in July 2027, so some items show as locked until then.
+      await page.locator('.studio-tab').nth(4).tap()
+      await expect(page.locator('.tile.is-locked').first()).toBeDisabled()
+      await page.locator('.studio-skip').tap()
+      await page.waitForURL((u) => u.pathname === href)
+      expect(errors).toEqual([])
+    })
+
     test(`${locale}: a leader takes roll call by tapping`, async ({ page }, testInfo) => {
       const errors = watchErrors(page)
       await logIn(page, accounts(testInfo).staff)

@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { fill } from '@/i18n/signup'
+import type { ProfileDictionary } from '@/i18n/profile'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
 import { KidThumb } from '@/star/KidThumb'
@@ -31,6 +33,9 @@ import {
   randomLook,
   type StarChoices,
 } from '@/star/options'
+import { withoutLocked } from '@/star/unlocks'
+
+import { saveProfile } from '../../account/kids/actions'
 
 import { generateStar, submitStar, type GenerateResult } from '../actions'
 
@@ -41,8 +46,20 @@ type PickKey = {
 }[keyof StarChoices]
 type NumKey = 'skin' | 'hairColour' | 'outfit' | 'accent' | 'eyeSize' | 'blush' | 'glow'
 
-const TABS = ['stage', 'face', 'hair', 'outfit', 'extras', 'story'] as const
-type Tab = (typeof TABS)[number]
+const CONTEST_TABS = ['stage', 'face', 'hair', 'outfit', 'extras', 'story'] as const
+// A child's own star has no story: its last tab is a little about them.
+const PROFILE_TABS = ['stage', 'face', 'hair', 'outfit', 'extras', 'me'] as const
+type Tab = (typeof CONTEST_TABS)[number] | (typeof PROFILE_TABS)[number]
+
+/** A child's own star (their profile), saved to the child instead of entered in the contest. */
+export type ProfileMode = {
+  camperId: number
+  name: string
+  /** Item ("accessory:crown") → "Unlocks July 8", for items not open yet. */
+  locked: Record<string, string>
+  doneHref: string
+  p: ProfileDictionary
+}
 
 /** Small line icons for the tabs, drawn here so they match the stage. */
 const TAB_ICONS: Record<Tab, React.ReactNode> = {
@@ -57,6 +74,7 @@ const TAB_ICONS: Record<Tab, React.ReactNode> = {
   outfit: <path d="M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z" />,
   extras: <path d="M3 18h18M5 18l1-9 4 4 2-7 2 7 4-4 1 9" />,
   story: <path d="M5 4h11l3 3v13H5zM9 10h7M9 14h7M9 18h4" />,
+  me: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
 }
 
 export function StarBuilder({
@@ -66,6 +84,7 @@ export function StarBuilder({
   starId: initialStarId,
   remaining: initialRemaining,
   theme,
+  profile,
 }: {
   locale: Locale
   t: StarDictionary
@@ -73,8 +92,17 @@ export function StarBuilder({
   starId: number | null
   remaining: number
   theme: string | null
+  profile?: ProfileMode
 }) {
-  const [c, setC] = useState<StarChoices>({ ...DEFAULT_CHOICES, ...(initial ?? {}) })
+  const [c, setC] = useState<StarChoices>({
+    ...DEFAULT_CHOICES,
+    ...(initial ?? {}),
+    ...(profile ? { creatorName: profile.name } : {}),
+  })
+  const TABS: readonly Tab[] = profile ? PROFILE_TABS : CONTEST_TABS
+  const router = useRouter()
+  const [saved, setSaved] = useState(false)
+  const lockOf = (key: string, id: string) => profile?.locked[`${key}:${id}`]
   const [tab, setTab] = useState<Tab>('stage')
   const [pop, setPop] = useState(0)
   const [celebrate, setCelebrate] = useState(0)
@@ -118,7 +146,29 @@ export function StarBuilder({
     ({ closed: t.errClosed, limit: t.errLimit, invalid: t.errInvalid, auth: t.errAuth })[e] ??
     t.errGeneric
 
+  const save = () =>
+    startTransition(async () => {
+      if (!profile) return
+      setError('')
+      try {
+        const res = await saveProfile({ camperId: profile.camperId, choices: c })
+        if (!res.ok) {
+          setError(
+            res.error === 'locked' ? profile.p.errLocked : res.error === 'auth' ? profile.p.errAuth : profile.p.errInvalid,
+          )
+          return
+        }
+        setSaved(true)
+        setCelebrate((n) => n + 1)
+        router.push(profile.doneHref)
+        router.refresh()
+      } catch {
+        setError(t.errGeneric)
+      }
+    })
+
   const make = () => {
+    if (profile) return save()
     if (!name) {
       setTab('story')
       setError(t.nameFirst)
@@ -163,18 +213,23 @@ export function StarBuilder({
     <fieldset className="studio-group">
       <legend>{label}</legend>
       <div className={`tiles tiles-${crop}`}>
-        {list.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            className="tile"
-            aria-pressed={c[key] === o.id}
-            onClick={() => set(key, o.id)}
-          >
-            <KidThumb look={{ ...c, [key]: o.id }} crop={crop} className="tile-preview" />
-            <span className="tile-label">{L(o)}</span>
-          </button>
-        ))}
+        {list.map((o) => {
+          const lock = lockOf(key, o.id)
+          return (
+            <button
+              key={o.id}
+              type="button"
+              className={`tile${lock ? ' is-locked' : ''}`}
+              aria-pressed={c[key] === o.id}
+              disabled={Boolean(lock)}
+              onClick={() => set(key, o.id)}
+            >
+              <KidThumb look={{ ...c, [key]: o.id }} crop={crop} className="tile-preview" />
+              <span className="tile-label">{L(o)}</span>
+              {lock && <span className="tile-lock">{lock}</span>}
+            </button>
+          )
+        })}
       </div>
     </fieldset>
   )
@@ -184,17 +239,22 @@ export function StarBuilder({
     <fieldset className="studio-group">
       <legend>{label}</legend>
       <div className="chips">
-        {list.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            className="chip"
-            aria-pressed={c[key] === o.id}
-            onClick={() => set(key, o.id)}
-          >
-            {L(o)}
-          </button>
-        ))}
+        {list.map((o) => {
+          const lock = lockOf(key, o.id)
+          return (
+            <button
+              key={o.id}
+              type="button"
+              className={`chip${lock ? ' is-locked' : ''}`}
+              aria-pressed={c[key] === o.id}
+              disabled={Boolean(lock)}
+              onClick={() => set(key, o.id)}
+            >
+              {L(o)}
+              {lock && <span className="chip-lock"> {lock}</span>}
+            </button>
+          )
+        })}
       </div>
     </fieldset>
   )
@@ -251,6 +311,7 @@ export function StarBuilder({
     outfit: t.tabOutfit,
     extras: t.tabExtras,
     story: t.tabStory,
+    me: profile?.p.tabMe ?? '',
   }
   const tabIndex = TABS.indexOf(tab)
   const nextTab = TABS[tabIndex + 1]
@@ -278,9 +339,9 @@ export function StarBuilder({
       />
       <div className="studio-plate">
         <span className="studio-plate-kicker">
-          {story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}
+          {profile ? '★ ★ ★' : story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}
         </span>
-        <span className="studio-plate-name">{story?.starName ?? '★ ★ ★'}</span>
+        <span className="studio-plate-name">{profile ? profile.name : (story?.starName ?? '★ ★ ★')}</span>
       </div>
       <div className="studio-figure" ref={figureAnchor}>
         <div className="studio-preview" key={pop}>
@@ -305,7 +366,7 @@ export function StarBuilder({
             type="button"
             className="studio-tool"
             onClick={() => {
-              setC(randomLook(c))
+              setC(profile ? withoutLocked(randomLook(c), profile.locked) : randomLook(c))
               setCelebrate((n) => n + 1)
               play('spin')
             }}
@@ -457,7 +518,7 @@ export function StarBuilder({
         >
           {tab === 'stage' && (
             <>
-              {theme && <p className="studio-theme">{fill(t.theme, { theme })}</p>}
+              {theme && !profile && <p className="studio-theme">{fill(t.theme, { theme })}</p>}
               {tiles(PERFORMER_TYPES, 'performerType', 'full', t.stepType)}
               {tiles(STAGES, 'stage', 'full', t.backdrop)}
               {tiles(EFFECTS, 'effect', 'full', t.effects)}
@@ -489,6 +550,12 @@ export function StarBuilder({
             </>
           )}
           {tab === 'extras' && tiles(ACCESSORIES, 'accessory', 'head', t.accessory)}
+          {tab === 'me' && (
+            <>
+              {cards(MOVES, 'move', t.stepMove)}
+              {cards(FUN_FACTS, 'funFact', t.stepFact)}
+            </>
+          )}
           {tab === 'story' && (
             <>
               <label className="field">
@@ -530,9 +597,9 @@ export function StarBuilder({
                 type="button"
                 className="studio-skip"
                 onClick={make}
-                disabled={busy || remaining <= 0}
+                disabled={busy || saved || (!profile && remaining <= 0)}
               >
-                {t.generate}
+                {profile ? profile.p.save : t.generate}
               </button>
             </>
           ) : (
@@ -540,14 +607,26 @@ export function StarBuilder({
               type="button"
               className="cta studio-make"
               onClick={make}
-              disabled={busy || remaining <= 0}
+              disabled={busy || saved || (!profile && remaining <= 0)}
             >
-              {busy ? t.generating : t.generate}
+              {profile
+                ? busy
+                  ? profile.p.saving
+                  : saved
+                    ? profile.p.saved
+                    : profile.p.save
+                : busy
+                  ? t.generating
+                  : t.generate}
             </button>
           )}
         </div>
         <p className="studio-left hint">
-          {remaining > 0 ? fill(t.left, { n: remaining }) : t.noneLeft}
+          {profile
+            ? Object.keys(profile.locked).length > 0 && profile.p.lockedHint
+            : remaining > 0
+              ? fill(t.left, { n: remaining })
+              : t.noneLeft}
         </p>
         {error && (
           <p className="form-error" role="alert">

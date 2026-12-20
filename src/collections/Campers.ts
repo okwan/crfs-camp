@@ -71,6 +71,19 @@ export const Campers: CollectionConfig = {
     { name: 'allergies', type: 'textarea' },
     { name: 'medical', type: 'textarea', label: 'Medical notes and medication' },
     { name: 'supportNeeds', type: 'textarea', label: 'Support needs' },
+    // The child's own star (their profile picture on the site), made by the family under My account.
+    // Kept apart from Build-A-Star contest stars: never public, never in the gallery.
+    { name: 'avatar', type: 'json', admin: { hidden: true } },
+    {
+      name: 'avatarSavedAt',
+      type: 'date',
+      label: 'Star profile saved',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'When the family last saved this child’s star profile on the site.',
+      },
+    },
     {
       name: 'emergencyContact',
       type: 'group',

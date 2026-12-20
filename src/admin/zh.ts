@@ -274,4 +274,15 @@ export const ZH: Record<string, string> = {
     '展览图片保存的时间。家长或组织者第一次打开这个明星时会自动生成。',
   'When the parent agreed to enter the star in the contest.': '家长同意参加比赛的时间。',
   'Where families send camp fees by e-transfer.': '家长用电子转账支付营费的邮箱。',
+  'Daily unlock': '每日解锁',
+  'Daily unlocks': '每日解锁',
+  'Unlocks on': '解锁日期',
+  'Items that unlock': '解锁的物品',
+  'Message for parents': '给家长的话',
+  'Optional, like “Today we learned our first dance!” Shown in every child’s report for this day.':
+    '可选，例如“今天我们学会了第一支舞！”会显示在当天每个孩子的报告里。',
+  'Each child has their own star profile. Pick a day and the items that unlock that day for every child. Items not on any day can be used from the start. Your message shows in that day’s report for parents.':
+    '每个孩子都有自己的明星档案。选一个日子和当天为所有孩子解锁的物品。没有安排日子的物品一开始就能用。你的留言会显示在当天给家长的报告里。',
+  'Star profile saved': '明星档案保存时间',
+  'When the family last saved this child’s star profile on the site.': '家长最近一次在网站上保存这个孩子明星档案的时间。',
 }
