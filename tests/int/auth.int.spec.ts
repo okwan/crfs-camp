@@ -233,4 +233,57 @@ describe('Google sign-in', () => {
     const fresh = await call('code=1&state=abc', 'crfs-google-state=abc; crfs-google-verifier=v')
     expect(fresh.headers.get('location')).toBe('http://localhost:3000/en/account')
   })
+
+  it('remembers a sign-in that started on the CMS login page, and its pop-up', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'client'
+    process.env.GOOGLE_CLIENT_SECRET = 'secret'
+    const popup = await googleStart(new Request('http://localhost:3000/auth/google?next=admin&popup=1&locale=zh'))
+    const set = popup.headers.getSetCookie().join('\n')
+    expect(set).toContain('crfs-google-next=admin')
+    expect(set).toContain('crfs-google-popup=1')
+    // A plain site sign-in forgets any earlier admin start.
+    const plain = (await googleStart(new Request('http://localhost:3000/auth/google?locale=en'))).headers.getSetCookie().join('\n')
+    expect(plain).toMatch(/crfs-google-next=;/)
+    expect(plain).toMatch(/crfs-google-popup=;/)
+
+    delete process.env.GOOGLE_CLIENT_ID
+    const off = await googleStart(new Request('http://localhost:3000/auth/google?next=admin', { headers: { host: 'localhost:3000' } }))
+    expect(off.headers.get('location')).toBe('http://localhost:3000/admin/login')
+  })
+
+  it('sends staff from the CMS login page into /admin, and others to My account', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'client'
+    process.env.GOOGLE_CLIENT_SECRET = 'secret'
+    const organizer = await makeUser('organizer')
+    const parent = await makeUser('parent')
+    const base = 'crfs-google-state=abc; crfs-google-verifier=v; crfs-google-locale=zh; crfs-google-next=admin'
+    const call = (cookie: string) => {
+      setCookie(cookie)
+      return googleCallback(new Request('http://localhost:3000/auth/google/callback?code=1&state=abc', { headers: { host: 'localhost:3000' } }))
+    }
+
+    google.claims = { sub: `g-${organizer.id}`, email: organizer.email, email_verified: true }
+    expect((await call(base)).headers.get('location')).toBe('http://localhost:3000/admin')
+
+    google.claims = { sub: `g-${parent.id}`, email: parent.email, email_verified: true }
+    const notStaff = await call(base)
+    expect(notStaff.headers.get('location')).toBe('http://localhost:3000/zh/account?notice=no-admin')
+    expect(notStaff.headers.getSetCookie().join('\n')).toMatch(/payload-token=\S+/)
+
+    // In the pop-up: a small page tells the login page where to go, then closes.
+    google.claims = { sub: `g-${organizer.id}`, email: organizer.email, email_verified: true }
+    const done = await call(`${base}; crfs-google-popup=1`)
+    expect(done.status).toBe(200)
+    expect(done.headers.get('content-type')).toContain('text/html')
+    const html = await done.text()
+    expect(html).toContain('"to":"http://localhost:3000/admin"')
+    expect(html).toContain('BroadcastChannel("crfs-google-signin")')
+    expect(done.headers.getSetCookie().join('\n')).toMatch(/payload-token=\S+/)
+
+    // A failed pop-up sign-in goes back to the CMS login page with a message.
+    google.claims = { sub: 'g-x', email: organizer.email, email_verified: false }
+    const failed = await (await call(`${base}; crfs-google-popup=1`)).text()
+    expect(failed).toContain('"ok":false,"to":"http://localhost:3000/admin/login?google=failed"')
+    expect((await call(base)).headers.get('location')).toBe('http://localhost:3000/admin/login?google=failed')
+  })
 })
