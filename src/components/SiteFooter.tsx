@@ -7,6 +7,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { getLegalDictionary } from '@/i18n/legal'
 import { getPromoDictionary } from '@/i18n/promo'
 import { getScheduleDictionary } from '@/i18n/schedule'
+import { getSponsorDictionary } from '@/i18n/sponsor'
 import { getStarDictionary } from '@/i18n/star'
 
 export function SiteFooter({ locale }: { locale: Locale }) {
@@ -18,6 +19,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     ['/watch', p.watch],
     ['/photos', p.photos],
     ['/donate', p.donate],
+    ['/sponsor', getSponsorDictionary(locale).nav],
     ['/contact', p.contact],
   ]
   return (

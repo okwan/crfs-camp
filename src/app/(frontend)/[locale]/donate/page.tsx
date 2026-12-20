@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -24,7 +25,7 @@ export default async function DonatePage(props: { params: Promise<{ locale: stri
 
   const payload = await getPayload({ config: await config })
   const { donate, contact } = await payload.findGlobal({ slug: 'site-settings', locale })
-  const nothing = !donate?.zeffyUrl && !donate?.eTransferEmail && !donate?.cashChequeNote
+  const nothing = !donate?.donationUrl && !donate?.eTransferEmail && !donate?.cashChequeNote
 
   return (
     <>
@@ -44,12 +45,13 @@ export default async function DonatePage(props: { params: Promise<{ locale: stri
             </p>
           ) : (
             <ul className="give-ways">
-              {donate?.zeffyUrl && (
+              {donate?.donationUrl && (
                 <li className="give give-main">
-                  <h2>{t.zeffyTitle}</h2>
-                  <p>{t.zeffyBody}</p>
-                  <a className="cta" href={donate.zeffyUrl} target="_blank" rel="noopener noreferrer">
-                    {t.zeffyButton}
+                  <h2>{t.onlineTitle}</h2>
+                  <p>{t.onlineBody}</p>
+                  <p className="give-receipt">{t.taxReceipt}</p>
+                  <a className="cta" href={donate.donationUrl} target="_blank" rel="noopener noreferrer">
+                    {t.onlineButton}
                   </a>
                 </li>
               )}
@@ -71,6 +73,9 @@ export default async function DonatePage(props: { params: Promise<{ locale: stri
               )}
             </ul>
           )}
+          <p className="give-sponsor">
+            {t.donateSponsor} <Link href={`/${locale}/sponsor`}>{t.donateSponsorLink}</Link>
+          </p>
         </div>
       </main>
       <SiteFooter locale={locale} />

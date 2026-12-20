@@ -318,7 +318,8 @@ async function seed() {
     locale: 'en',
     data: {
       donate: {
-        zeffyUrl: 'https://www.zeffy.com/',
+        // The page CRFS's own site links to. Replace it in the CMS if CRFS moves it.
+        donationUrl: 'https://crfsrichmond.ca/donate/',
         cashChequeNote: 'Hand it to a camp leader, or mail it to CRFS.',
       },
     },
@@ -512,6 +513,106 @@ async function seed() {
     })
   }
   log(`${palette.length} sample photos in ${firstCamp.name}`)
+
+  // Sponsor page: what can be sponsored, with drawn placeholder photos, and sample sponsor logos.
+  // The words are a starting point for CRFS to edit; pictures and sponsors are marked SAMPLE.
+  const drawPictures = isLocalDb || Boolean(process.env.S3_BUCKET)
+  await payload.delete({ collection: 'sponsors', where: { name: { like: 'Sample' } } })
+  await payload.delete({ collection: 'media', where: { alt: { like: 'SAMPLE' } } })
+  const picture = async (svg: string, alt: string, name: string) => {
+    if (!drawPictures) return null
+    const data = await sharp(Buffer.from(svg)).png().toBuffer()
+    const doc = await payload.create({
+      collection: 'media',
+      locale: 'en',
+      data: { alt },
+      file: { data, mimetype: 'image/png', name, size: data.length },
+    })
+    return doc.id
+  }
+  const scene = (bg: [string, string], art: string, label: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+      <rect width="1200" height="900" fill="url(#g)"/>
+      <g fill="none" stroke="#1f1b29" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">${art}</g>
+      <text x="600" y="840" fill="#1f1b29" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle" opacity="0.7">${label}</text>
+    </svg>`
+  const art = {
+    camera: '<rect x="330" y="300" width="440" height="280" rx="40" fill="#fff"/><circle cx="550" cy="440" r="90" fill="#8fd3ea"/><rect x="770" y="350" width="120" height="180" rx="20" fill="#fec96b"/><circle cx="420" cy="240" r="60" fill="#f2b8c8"/><circle cx="560" cy="240" r="60" fill="#f2b8c8"/>',
+    mic: '<rect x="520" y="200" width="160" height="260" rx="80" fill="#fff"/><path d="M440 400 a160 160 0 0 0 320 0"/><path d="M600 560 v120 M500 690 h200"/><path d="M300 260 l60 30 M300 420 l60 -20 M900 260 l-60 30 M900 420 l-60 -20"/>',
+    shirt: '<path d="M440 220 l-180 90 60 140 80 -40 v330 h400 v-330 l80 40 60 -140 -180 -90 q-60 70 -160 0 z" fill="#fff"/><path d="M560 470 l40 -60 40 60 -40 60 z" fill="#f2b8c8"/>',
+    jacket: '<path d="M440 220 l-160 80 v460 h160 v-300 h320 v300 h160 v-460 l-160 -80 q-100 90 -160 0 q-60 90 -160 0 z" fill="#fff"/><path d="M600 300 v460" /><circle cx="680" cy="420" r="34" fill="#fec96b"/>',
+    lunch: '<rect x="300" y="360" width="600" height="300" rx="40" fill="#fff"/><path d="M300 470 h600 M600 360 v300"/><circle cx="450" cy="560" r="50" fill="#f2b8c8"/><rect x="660" y="400" width="200" height="50" rx="25" fill="#a9e0b8"/><path d="M480 360 q0 -110 120 -110 q120 0 120 110"/>',
+    fruit: '<circle cx="480" cy="480" r="150" fill="#fec96b"/><circle cx="720" cy="500" r="130" fill="#f2b8c8"/><path d="M480 330 q20 -80 90 -100 M720 370 q-10 -60 40 -100"/>',
+  }
+  const holo: [string, string][] = [['#8fd3ea', '#d9b8ef'], ['#f2b8c8', '#fdd98a'], ['#a9e0b8', '#b3c3f7']]
+  const ways = [
+    {
+      en: { title: 'Film equipment', body: 'Cameras, microphones and lights so the kids can film their own music videos and the final show, and families can watch it again at home.', cost: '$500 buys a camera and microphone kit' },
+      zh: { title: '拍摄器材', body: '摄像机、麦克风和灯光，让孩子们拍摄自己的音乐视频和结业演出，家人也可以在家重温。', cost: '$500 可购买一套摄像机和麦克风' },
+      photos: [['camera', 'SAMPLE: a camera on a tripod'], ['mic', 'SAMPLE: a stage microphone']],
+    },
+    {
+      en: { title: 'Team outfits', body: 'Matching T-shirts and show jackets for every camper and leader. Your logo can go on the sleeve.', cost: '$40 dresses one camper' },
+      zh: { title: '团队服装', body: '为每位营员和领袖准备统一的 T 恤和演出外套。您的标志可以印在袖子上。', cost: '$40 可为一位营员置装' },
+      photos: [['shirt', 'SAMPLE: a camp T-shirt'], ['jacket', 'SAMPLE: a show jacket']],
+    },
+    {
+      en: { title: 'Food', body: 'Healthy snacks and lunches for a full morning of singing and dancing, with allergy-safe choices.', cost: '$150 feeds the whole camp for a day' },
+      zh: { title: '食物', body: '健康的点心和午餐，让孩子们有力气唱歌跳舞一整个上午，并备有对过敏安全的选择。', cost: '$150 可供全营一天的饮食' },
+      photos: [['lunch', 'SAMPLE: a packed lunch box'], ['fruit', 'SAMPLE: a bowl of fruit']],
+    },
+  ]
+  const wayRows = []
+  for (const [i, w] of ways.entries()) {
+    const photos: number[] = []
+    for (const [j, [key, alt]] of w.photos.entries()) {
+      const id = await picture(scene(holo[i], art[key as keyof typeof art], 'SAMPLE PHOTO'), alt, `sample-sponsor-${i + 1}-${j + 1}.png`)
+      if (id) photos.push(id as number)
+    }
+    wayRows.push({ ...w.en, photos })
+  }
+  const page = await payload.updateGlobal({
+    slug: 'sponsor-page',
+    locale: 'en',
+    data: {
+      intro: 'Businesses, churches and families make camp possible. Pick something to sponsor and we’ll thank you on this page and at the final show.',
+      ways: wayRows,
+    },
+  })
+  await payload.updateGlobal({
+    slug: 'sponsor-page',
+    locale: 'zh',
+    data: {
+      intro: '企业、教会和家庭的支持让营会得以举办。选择一个赞助项目，我们会在这个页面和结业演出上向您致谢。',
+      ways: (page.ways ?? []).map((row, i) => ({ id: row.id, ...ways[i].zh })),
+    },
+  })
+  const sampleSponsors = [
+    ['Sample Bakery', '#fdd98a', 'Snacks for every camp day', '每天营会的点心'],
+    ['Sample Print Shop', '#8fd3ea', 'Team T-shirts', '团队 T 恤'],
+    ['Sample Family Foundation', '#f2b8c8', 'Film equipment', '拍摄器材'],
+    ['Sample Music Store', '#a9e0b8', 'Microphones', '麦克风'],
+  ] as const
+  for (const [i, [name, colour, gaveEn, gaveZh]] of sampleSponsors.entries()) {
+    const word = name.replace('Sample ', '')
+    const logo = await picture(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+        <circle cx="120" cy="150" r="84" fill="${colour}" stroke="#1f1b29" stroke-width="14"/>
+        <text x="120" y="176" font-family="sans-serif" font-size="80" font-weight="800" fill="#1f1b29" text-anchor="middle">${word[0]}</text>
+        <text x="236" y="140" font-family="sans-serif" font-size="46" font-weight="800" fill="#1f1b29">${word.split(' ')[0]}</text>
+        <text x="236" y="196" font-family="sans-serif" font-size="34" fill="#625b70">SAMPLE LOGO</text>
+      </svg>`,
+      `SAMPLE: ${name} logo`,
+      `sample-logo-${i + 1}.png`,
+    )
+    const doc = await payload.create({
+      collection: 'sponsors',
+      locale: 'en',
+      data: { name, logo: logo ?? undefined, gave: gaveEn, order: i, active: true },
+    })
+    await payload.update({ collection: 'sponsors', id: doc.id, locale: 'zh', data: { gave: gaveZh } })
+  }
+  log('sponsor page and sample sponsors')
 
   log(`done. Log in at /admin with any test account and the seed password`)
 }

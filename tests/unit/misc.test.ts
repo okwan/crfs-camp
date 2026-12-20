@@ -223,3 +223,23 @@ describe('organizer guide', () => {
     expect((await get({ role: 'leader' }, 'missing-file.webp')).status).toBe(404)
   })
 })
+
+describe('sponsor links', () => {
+  it('builds a mailto with an encoded subject', async () => {
+    const { sponsorMailto } = await import('@/promo/sponsor')
+    expect(sponsorMailto('camp@crfsrichmond.ca', 'Sponsoring: Food & drinks')).toBe(
+      'mailto:camp@crfsrichmond.ca?subject=Sponsoring%3A%20Food%20%26%20drinks',
+    )
+  })
+
+  it('only links sponsor websites over http(s)', async () => {
+    const { safeWebsite } = await import('@/promo/sponsor')
+    expect(safeWebsite('example.com')).toBe('https://example.com/')
+    expect(safeWebsite(' http://shop.example.com/x ')).toBe('http://shop.example.com/x')
+    expect(safeWebsite('javascript:alert(1)')).toBeNull()
+    expect(safeWebsite('mailto:a@b.c')).toBeNull()
+    expect(safeWebsite('')).toBeNull()
+    expect(safeWebsite(null)).toBeNull()
+    expect(safeWebsite('http://')).toBeNull()
+  })
+})

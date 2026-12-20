@@ -91,7 +91,7 @@ async function logIn(page: Page, email: string) {
   expect(res.ok(), `log in as ${email}`).toBeTruthy()
 }
 
-const PUBLIC_PAGES = ['', '/sign-in', '/schedule', '/star', '/watch', '/donate', '/contact', '/privacy', '/terms']
+const PUBLIC_PAGES = ['', '/sign-in', '/schedule', '/star', '/watch', '/donate', '/sponsor', '/contact', '/privacy', '/terms']
 
 test.describe('Phone: public pages', () => {
   for (const locale of LOCALES) {

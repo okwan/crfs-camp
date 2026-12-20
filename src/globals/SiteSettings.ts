@@ -29,7 +29,12 @@ export const SiteSettings: GlobalConfig = {
           type: 'email',
           admin: { description: 'Shown publicly for donations and camp fees.' },
         },
-        { name: 'zeffyUrl', type: 'text', label: 'Zeffy donation page URL' },
+        {
+          name: 'donationUrl',
+          type: 'text',
+          label: 'CRFS donation page URL',
+          admin: { description: 'The “Donate on the CRFS website” button opens this page.' },
+        },
         { name: 'cashChequeNote', type: 'textarea', localized: true },
       ],
     },
