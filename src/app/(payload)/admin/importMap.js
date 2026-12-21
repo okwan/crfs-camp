@@ -1,6 +1,7 @@
 import { default as default_b9811411aa77226d279077619a98b2d7 } from '../../../components/admin/signups/PaymentBox'
 import { default as default_291452c21cad57ae52784c7c2404a7b3 } from '../../../components/admin/signups/StatusCell'
 import { default as default_9f4d779c3d49a76b4cbc857c27a86dad } from '../../../components/admin/signups/StatusChips'
+import { default as default_219854ecf1c91496e02fc54e206734a4 } from '../../../components/admin/people/EraseBox'
 import { default as default_3d5eda2564ff8fb22d3ba2cc7a24be96 } from '../../../components/admin/seasons/CopyToNextYear'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -45,6 +46,7 @@ export const importMap = {
   "/components/admin/signups/PaymentBox#default": default_b9811411aa77226d279077619a98b2d7,
   "/components/admin/signups/StatusCell#default": default_291452c21cad57ae52784c7c2404a7b3,
   "/components/admin/signups/StatusChips#default": default_9f4d779c3d49a76b4cbc857c27a86dad,
+  "/components/admin/people/EraseBox#default": default_219854ecf1c91496e02fc54e206734a4,
   "/components/admin/seasons/CopyToNextYear#default": default_3d5eda2564ff8fb22d3ba2cc7a24be96,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -23,6 +23,8 @@ export type Overview = {
   camps: CampCard[]
   /** Sign-ups waiting for an e-transfer, across every camp (organizers only). */
   waitingTotal: number
+  /** Paid sign-ups that were cancelled and not refunded yet (organizers only). */
+  refundsDue: number
   /** Build-A-Star entries waiting for approval (organizers only). */
   starsToApprove: number
 }
@@ -45,6 +47,11 @@ export async function currentSeason(payload: Payload, locale: Locale = 'en') {
     if (res.docs[0]) return res.docs[0]
   }
   return null
+}
+
+/** Cancelled after paying, and the refund isn't marked as sent. */
+export const REFUND_DUE: Where = {
+  and: [{ status: { equals: 'cancelled' } }, { paidAt: { exists: true } }, { refundedAt: { exists: false } }],
 }
 
 /** What the CMS home page shows: this season's camps with their numbers, and what needs doing. */
@@ -82,8 +89,9 @@ export async function adminOverview(payload: Payload, user: User, locale: Locale
 
   const count = async (collection: 'registrations' | 'stars', where: Where) =>
     organizer ? (await payload.count({ collection, where, overrideAccess: true })).totalDocs : 0
-  const [waitingTotal, starsToApprove] = await Promise.all([
+  const [waitingTotal, refundsDue, starsToApprove] = await Promise.all([
     count('registrations', { status: { equals: 'awaiting_payment' } }),
+    count('registrations', REFUND_DUE),
     count('stars', { status: { equals: 'submitted' } }),
   ])
 
@@ -103,6 +111,7 @@ export async function adminOverview(payload: Payload, user: User, locale: Locale
       }
     }),
     waitingTotal,
+    refundsDue,
     starsToApprove,
   }
 }

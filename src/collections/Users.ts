@@ -3,6 +3,7 @@ import { APIError, Forbidden } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
 import { allowEmailRequest } from '../auth/rateLimit'
+import { eraseFamily, erasePreview } from '../admin/eraseFamily'
 import { GROUPS } from '../admin/groups'
 import { refreshSearchAfter } from '../admin/signupSearch'
 
@@ -28,6 +29,7 @@ export const keepOwnEmail: CollectionBeforeChangeHook = ({ data, operation, orig
 // Parents sign in with Google or an emailed link (see src/auth); organizers can also use a password.
 export const Users: CollectionConfig = {
   slug: 'users',
+  endpoints: [{ path: '/:id/erase-preview', method: 'get', handler: erasePreview('users') }],
   admin: {
     useAsTitle: 'email',
     group: GROUPS.site,
@@ -59,6 +61,7 @@ export const Users: CollectionConfig = {
     },
   },
   fields: [
+    { name: 'eraseBox', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/people/EraseBox' } } },
     { name: 'name', type: 'text' },
     { name: 'phone', type: 'text' },
     {
@@ -96,6 +99,7 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeDelete: [eraseFamily],
     // Keep this person's sign-ups findable by their current name, email and phone.
     afterChange: [refreshSearchAfter('guardian', ['name', 'email', 'phone'])],
     // Payload's "forgot password" email gets the same per-address limit as sign-in links.

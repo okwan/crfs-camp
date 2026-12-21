@@ -171,6 +171,7 @@ export interface Registration {
    */
   fee?: number | null;
   paidAt?: string | null;
+  refundedAt?: string | null;
   consent?: {
     photos?: boolean | null;
     video?: boolean | null;
@@ -774,6 +775,7 @@ export interface RegistrationsSelect<T extends boolean = true> {
   guardian?: T;
   fee?: T;
   paidAt?: T;
+  refundedAt?: T;
   consent?:
     | T
     | {

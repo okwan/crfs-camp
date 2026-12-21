@@ -9,6 +9,8 @@ const en = {
     needsYou: 'Needs you',
     waiting: (n: number): string => (n === 1 ? 'sign-up waiting for an e-transfer' : 'sign-ups waiting for an e-transfer'),
     waitingDone: 'No sign-ups waiting for payment',
+    refunds: (n: number): string => (n === 1 ? 'refund to send' : 'refunds to send'),
+    refundsDone: 'No refunds to send',
     stars: (n: number): string => (n === 1 ? 'Build-A-Star entry to approve' : 'Build-A-Star entries to approve'),
     starsDone: 'No stars waiting for approval',
     quick: 'Quick actions',
@@ -64,6 +66,8 @@ const zh: Text = {
     needsYou: '待办',
     waiting: () => '个报名在等电子转账',
     waitingDone: '没有等待付款的报名',
+    refunds: () => '笔退款待处理',
+    refundsDone: '没有待处理的退款',
     stars: () => '个 Build-A-Star 作品待审核',
     starsDone: '没有待审核的明星',
     quick: '快捷操作',
@@ -124,6 +128,9 @@ export const signupText = (lang: string) =>
         allCamps: '所有营队',
         waitingBox: (fee: string, code: string) => `等待电子转账 ${fee}，参考号 ${code}。收到后点下面的按钮。`,
         paidBox: (when: string) => `已于 ${when} 付款。家长已收到确认邮件。`,
+        refundBox: (fee: string) => `付款后已取消。请通过电子转账给家长退款 ${fee}，然后点下面的按钮。`,
+        markRefunded: '标记为已退款',
+        refundedBox: (when: string) => `已取消，已于 ${when} 退款。`,
       }
     : {
         status: { awaiting_payment: 'Waiting for payment', paid: 'Paid', cancelled: 'Cancelled' } as Record<string, string>,
@@ -137,6 +144,9 @@ export const signupText = (lang: string) =>
         allCamps: 'All camps',
         waitingBox: (fee: string, code: string) => `Waiting for an e-transfer of ${fee} with reference ${code}. When it arrives, press the button.`,
         paidBox: (when: string) => `Paid on ${when}. The family got a confirmation email.`,
+        refundBox: (fee: string) => `Cancelled after paying. Send the family their ${fee} back by e-transfer, then press the button.`,
+        markRefunded: 'Mark refunded',
+        refundedBox: (when: string) => `Cancelled, and refunded on ${when}.`,
       }
 
 /** Words for posting an update (email families, test email, confirm). */
@@ -227,6 +237,47 @@ export const seasonText = (lang: string) =>
         open: 'Open the new season →',
         exists: (year: number) => `There’s already a ${year} season.`,
         failed: 'That didn’t copy. Please try again.',
+      }
+
+/** Words for deleting a family or a child with everything about them. */
+export const eraseText = (lang: string) =>
+  lang === 'zh'
+    ? {
+        title: { users: '删除这个家庭的资料', campers: '删除这个孩子的资料' },
+        explain: '家长要求删除资料时使用。会永久删除：',
+        counts: (c: { children: number; signups: number; marks: number; stars: number }) =>
+          [c.children && `${c.children} 个孩子`, `${c.signups} 份报名`, `${c.marks} 条点名记录`, c.stars && `${c.stars} 个明星作品`].filter(Boolean).join('、'),
+        photos: '营会照片不会自动删除：请在“照片”中查找并删除有这个孩子的照片。',
+        refund: (n: number) => `注意：还有 ${n} 笔退款没有处理。`,
+        button: '永久删除…',
+        ask: '确定吗？删除后无法恢复。',
+        yes: '是，全部删除',
+        cancel: '取消',
+        working: '删除中…',
+        failed: '没有删除成功，请再试一次。',
+      }
+    : {
+        title: { users: 'Delete this family’s data', campers: 'Delete this child’s data' },
+        explain: 'For when a parent asks. This permanently deletes:',
+        counts: (c: { children: number; signups: number; marks: number; stars: number }) => {
+          const n = (x: number, one: string, many = `${one}s`) => `${x} ${x === 1 ? one : many}`
+          return [
+            c.children && n(c.children, 'child', 'children'),
+            n(c.signups, 'sign-up'),
+            n(c.marks, 'attendance mark'),
+            c.stars && n(c.stars, 'Build-A-Star entry', 'Build-A-Star entries'),
+          ]
+            .filter(Boolean)
+            .join(', ')
+        },
+        photos: 'Camp photos aren’t deleted: find and delete any that show the child under Photos.',
+        refund: (n: number) => `Careful: ${n} ${n === 1 ? 'refund hasn’t' : 'refunds haven’t'} been sent yet.`,
+        button: 'Delete for good…',
+        ask: 'Are you sure? This can’t be undone.',
+        yes: 'Yes, delete everything',
+        cancel: 'Cancel',
+        working: 'Deleting…',
+        failed: 'That didn’t delete. Please try again.',
       }
 
 /** Words for the Photos list. */

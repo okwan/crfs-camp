@@ -62,5 +62,30 @@ test.describe('Camp sign-up', () => {
 
     await page.goto('http://localhost:3000/en/account')
     await expect(page.locator('.mini-ticket')).toHaveCount(1)
+
+    // A second child, with one answer missed: the form keeps "a new child", so the first child
+    // isn't signed up (or their allergies overwritten) by mistake.
+    await page.goto('http://localhost:3000/en/sign-up')
+    await page.getByLabel(/Theme 2/).check()
+    await page.locator('#camper').selectOption({ label: 'A new child' })
+    await page.fill('#firstName', 'Leo')
+    await page.fill('#lastName', 'Chen')
+    await page.fill('#dateOfBirth', '2018-03-02')
+    await page.fill('#allergies', 'Bee stings')
+    await page.fill('#emergencyName', 'Wei Chen')
+    await page.fill('#emergencyPhone', '604-555-0456')
+    await page.getByRole('group', { name: /photograph Leo/ }).getByLabel('Yes').check()
+    await page.getByRole('group', { name: /film Leo/ }).getByLabel('No').check()
+    await page.getByLabel(/I am this child’s parent or legal guardian/).check()
+    await page.getByRole('button', { name: 'Submit sign-up' }).click()
+    await expect(page.locator('#waiverName-error')).toBeVisible()
+    await expect(page.locator('#camper')).toHaveValue('new')
+    await expect(page.locator('#firstName')).toHaveValue('Leo')
+    await expect(page.getByLabel(/Theme 2/)).toBeChecked()
+    await page.fill('#waiverName', 'Grace Chen')
+    await page.getByRole('button', { name: 'Submit sign-up' }).click()
+    await expect(page.locator('.ticket-title')).toHaveText('Leo Chen')
+    const kids = (await (await page.request.get('http://localhost:3000/api/campers?sort=firstName')).json()).docs
+    expect(kids.map((k: { firstName: string; allergies: string }) => [k.firstName, k.allergies])).toEqual([['Leo', 'Bee stings'], ['Mia', 'None']])
   })
 })

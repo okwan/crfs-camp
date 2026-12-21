@@ -18,7 +18,7 @@ import { formatDate } from '@/signup/dates'
 const STATUSES: (AttendanceStatus | null)[] = ['present', 'late', 'absent', null]
 
 export type MarkResult =
-  { ok: true; markedAt: string | null } | { ok: false; error: 'auth' | 'invalid' }
+  { ok: true; markedAt: string | null } | { ok: false; error: 'auth' | 'forbidden' | 'invalid' }
 
 /** Set (or clear, with null) one camper's mark for one day. Last write wins. */
 export async function markAttendance(input: {
@@ -44,7 +44,7 @@ export async function markAttendance(input: {
   if (!reg || reg.status === 'cancelled' || typeof reg.camp !== 'object')
     return { ok: false, error: 'invalid' }
   const camp = reg.camp as Camp
-  if (!canTakeAttendance(user, camp)) return { ok: false, error: 'auth' }
+  if (!canTakeAttendance(user, camp)) return { ok: false, error: 'forbidden' }
   if (!campDates(camp).some((d) => d.date === input.date)) return { ok: false, error: 'invalid' }
 
   const findMark = async () =>

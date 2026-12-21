@@ -13,17 +13,36 @@ export default function PaymentBox() {
   const code = useFormFields(([fields]) => fields.ticketCode?.value as string | undefined)
   const fee = useFormFields(([fields]) => fields.fee?.value as number | undefined)
   const paidAt = useFormFields(([fields]) => fields.paidAt?.value as string | undefined)
+  const { value: refundedAt, setValue: setRefundedAt } = useField<string>({ path: 'refundedAt' })
   const { submit } = useForm()
   const [confirming, setConfirming] = useState(false)
 
   if (!code) return null
-  if (status === 'paid') {
-    const when = paidAt ? new Date(paidAt).toLocaleDateString(i18n.language === 'zh' ? 'zh-CN' : 'en-CA', { dateStyle: 'medium' }) : ''
-    return <div className="crfs-paybox crfs-paybox--paid">✓ {t.paidBox(when)}</div>
+  const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(i18n.language === 'zh' ? 'zh-CN' : 'en-CA', { dateStyle: 'medium' }) : '')
+  const money = fee != null ? `$${fee}` : ''
+  if (status === 'paid') return <div className="crfs-paybox crfs-paybox--paid">✓ {t.paidBox(day(paidAt))}</div>
+  // Only once the cancellation is saved with its paid date.
+  if (status === 'cancelled' && paidAt) {
+    if (refundedAt) return <div className="crfs-paybox crfs-paybox--paid">✓ {t.refundedBox(day(refundedAt))}</div>
+    return (
+      <div className="crfs-paybox">
+        <p>{t.refundBox(money)}</p>
+        <button
+          type="button"
+          className="crfs-mini-btn crfs-mini-btn--big"
+          onClick={async () => {
+            setRefundedAt(new Date().toISOString())
+            await new Promise((r) => setTimeout(r, 0))
+            await submit()
+          }}
+        >
+          {t.markRefunded}
+        </button>
+      </div>
+    )
   }
   if (status !== 'awaiting_payment') return null
 
-  const money = fee != null ? `$${fee}` : ''
   return (
     <div className="crfs-paybox">
       <p>{t.waitingBox(money, code)}</p>

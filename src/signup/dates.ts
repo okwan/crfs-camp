@@ -18,6 +18,12 @@ export const formatRange = (start: string, end: string, locale: Locale) =>
 export const daysUntil = (iso: string) =>
   Math.ceil((new Date(iso).getTime() - Date.now()) / (24 * 60 * 60 * 1000))
 
+/** True from the camp's first day (Vancouver time) on: families can no longer sign up for it themselves. */
+export const campStarted = (startIso: string, now = Date.now()) => {
+  const day = (d: string | number) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ })
+  return day(startIso) <= day(now)
+}
+
 /** Whole years old on a given day. Dates of birth are stored as midnight UTC of the day. */
 export const ageOn = (dateOfBirth: string, onIso: string) => {
   const dob = new Date(dateOfBirth)
