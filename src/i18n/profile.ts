@@ -7,7 +7,6 @@ const en = {
   makeStar: 'Make {name}’s star',
   editStar: 'Change {name}’s star',
   openProfile: 'Star and daily report',
-  notMadeYet: 'Not made yet',
   privateNote: 'Only your family and camp staff can see this star. It isn’t part of the Build-A-Star contest.',
   back: 'My account',
   // collection
@@ -54,7 +53,6 @@ const zh: typeof en = {
   makeStar: '制作{name}的明星',
   editStar: '修改{name}的明星',
   openProfile: '明星和每日报告',
-  notMadeYet: '还没有制作',
   privateNote: '只有你的家人和营会工作人员能看到这个明星。它不参加 Build-A-Star 比赛。',
   back: '我的账户',
   collectionTitle: '已收集的物品',

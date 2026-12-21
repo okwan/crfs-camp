@@ -6184,6 +6184,14 @@ body::after {
   overflow: hidden;
 }
 
+.kid-card-empty {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 3.5rem;
+}
+
 .kid-card-name {
   padding-inline: 0.4rem;
   font-family: var(--font-display);

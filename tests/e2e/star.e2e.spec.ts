@@ -26,6 +26,8 @@ test.describe('Build-A-Star', () => {
   })
 
   test('a child builds a star and a parent enters it', async ({ page, request }) => {
+    // The whole studio walk-through with a software GPU takes most of the default 30 s in CI.
+    test.slow()
     // Each account may write 10 stories per contest, so clear this family's earlier test stars.
     await request.post('http://localhost:3000/api/users/login', { data: { email: 'organizer@crfs.test', password: 'camp2027!' } })
     const old = await request.get('http://localhost:3000/api/stars?depth=0&limit=100&where[guardian.email][equals]=jiwoo.park@crfs.test')
