@@ -37,6 +37,10 @@ export function RollCall({
   const [confirmed, setConfirmed] = useState<Record<number, { status: Mark; markedAt: string }>>({})
   const [online, setOnline] = useState(true)
   const [saving, setSaving] = useState(false)
+  // The sign-in ran out: marks stay on this phone until the leader signs in again.
+  const [signedOut, setSignedOut] = useState(false)
+  // Children whose mark the server turned down for good, so the leader knows it isn't saved.
+  const [refused, setRefused] = useState<number[]>([])
   const flushing = useRef(false)
   // The queue of unsaved marks. The ref is the source of truth; state mirrors it for rendering.
   const pendingRef = useRef<Pending>({})
@@ -72,25 +76,33 @@ export function RollCall({
     setSaving(true)
     try {
       // Keep going until the queue is empty: marks tapped while saving join the next pass.
-      let offline = false
-      while (!offline && Object.keys(pendingRef.current).length) {
+      let stop = false
+      while (!stop && Object.keys(pendingRef.current).length) {
         for (const [id, p] of Object.entries(pendingRef.current)) {
           try {
             const res = await markAttendance({ registrationId: Number(id), date, status: p.status })
+            setOnline(true)
+            // Signed out: keep every mark and try again once they're back in.
+            if (!res.ok && res.error === 'auth') {
+              setSignedOut(true)
+              stop = true
+              break
+            }
+            setSignedOut(false)
             // Saved, or refused for good (not allowed / not a camp day): either way stop retrying.
             const rest = { ...pendingRef.current }
             if (rest[Number(id)]?.at === p.at) delete rest[Number(id)]
             persist(rest)
             if (res.ok) {
-            setConfirmed((c) => ({
-              ...c,
-              [Number(id)]: { status: p.status, markedAt: res.markedAt ?? new Date().toISOString() },
-            }))
-          } else console.warn('Attendance mark refused', res.error)
-            setOnline(true)
+              setConfirmed((c) => ({
+                ...c,
+                [Number(id)]: { status: p.status, markedAt: res.markedAt ?? new Date().toISOString() },
+              }))
+              setRefused((r) => r.filter((x) => x !== Number(id)))
+            } else setRefused((r) => [...new Set([...r, Number(id)])])
           } catch {
             setOnline(false)
-            offline = true
+            stop = true
             break
           }
         }
@@ -124,6 +136,11 @@ export function RollCall({
       void flush()
     }
     const goOffline = () => setOnline(false)
+    // Coming back from the sign-in tab: send what was waiting right away.
+    const goVisible = () => {
+      if (document.visibilityState === 'visible' && Object.keys(pendingRef.current).length) void flush()
+    }
+    document.addEventListener('visibilitychange', goVisible)
     window.addEventListener('online', goOnline)
     window.addEventListener('offline', goOffline)
     const timer = setInterval(() => {
@@ -134,6 +151,7 @@ export function RollCall({
     return () => {
       window.removeEventListener('online', goOnline)
       window.removeEventListener('offline', goOffline)
+      document.removeEventListener('visibilitychange', goVisible)
       clearInterval(timer)
     }
   }, [flush, router])
@@ -166,14 +184,29 @@ export function RollCall({
     <>
       <div className="rollcall-bar" role="status" aria-live="polite">
         <p className="rollcall-counts">{fill(t.summary, counts)}</p>
-        <p className={`rollcall-sync${!online && waiting ? ' is-offline' : ''}`}>
+        <p className={`rollcall-sync${(!online || signedOut) && waiting ? ' is-offline' : ''}`}>
           {!online && waiting
             ? fill(t.offline, { n: waiting })
-            : waiting
-              ? saving
-                ? t.saving
-                : fill(t.retrying, { n: waiting })
-              : t.saved}
+            : waiting && signedOut
+              ? fill(t.signedOutWaiting, { n: waiting })
+              : waiting
+                ? saving
+                  ? t.saving
+                  : fill(t.retrying, { n: waiting })
+                : refused.length
+                  ? fill(t.markRefused, {
+                      names: roster.filter((r) => refused.includes(r.registrationId)).map((r) => r.name).join(', '),
+                    })
+                  : t.saved}
+          {waiting > 0 && signedOut && online && (
+            <>
+              {' '}
+              {/* A new tab, so this page and its waiting marks stay open. */}
+              <a href={`/${locale}/sign-in`} target="_blank" rel="noreferrer">
+                {t.signIn}
+              </a>
+            </>
+          )}
         </p>
       </div>
 

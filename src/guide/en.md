@@ -47,7 +47,7 @@ Everyone starts as a parent. To give a new helper more access:
 
 The first page of the admin area is built around what you do most:
 
-- **Needs you**: how many sign-ups are waiting for an e-transfer and how many Build-A-Star entries need approval. Click one to jump straight to that list. A ✓ means you're all caught up.
+- **Needs you**: how many sign-ups are waiting for an e-transfer, how many refunds you owe, and how many Build-A-Star entries need approval. Click one to jump straight to that list. A ✓ means you're all caught up.
 - **Quick actions**: **Post an update**, **Add photos**, **Take attendance** and **Add a camp**.
 - **Camps this season**: a card for each camp with its dates, how many have signed up out of its capacity, and how many have paid or are still waiting. Each card links to that camp's **Sign-ups**, **Edit camp & schedule**, and **Download list** (a spreadsheet of every child with allergies, medical notes, emergency contacts, parent details and consents).
 - **Everything else**: every other page, in plain words.
@@ -173,7 +173,11 @@ You can also open a sign-up: the box at the top says how much to expect and the 
 
 ![One sign-up: what payment to look for, and Mark paid](/api/guide-images/admin-registration.webp)
 
-Parents can cancel a sign-up themselves from their ticket, under **Can't make it?**. Refunds aren't handled in the app, so sort those out by e-transfer. To cancel a sign-up yourself, open it, set **Status** to **Cancelled** and click **Save**. The spot opens up again, and leaders are warned not to check that child in. Use **Staff notes** for anything private, like "paid $50 of $120, rest coming Friday".
+Parents can cancel a sign-up themselves from their ticket, under **Can't make it?**. If they had already paid, the camp inbox gets an email and the home page counts it under **refunds to send**. Send the money back by e-transfer, then open the sign-up and press **Mark refunded**. To cancel a sign-up yourself, open it, set **Status** to **Cancelled** and click **Save**. The spot opens up again, and leaders are warned not to check that child in. Use **Staff notes** for anything private, like "paid $50 of $120, rest coming Friday".
+
+### Delete a family's data
+
+If a parent asks you to delete their information, open them under **Website & people → People** and use **Delete this family's data** on the right. It lists what goes: their children, sign-ups, attendance marks and stars. To delete just one child, open the child under **Sign-ups → Children**. This can't be undone. Camp photos aren't linked to children, so look for any that show the child under **Photos** and delete those too.
 
 ### Where to find family details
 
@@ -283,7 +287,7 @@ The check-in page also warns the leader if the sign-up was cancelled (don't chec
 
 The top of the list counts who's here, late, absent and not yet marked. Marks made by other leaders show up every 15 seconds.
 
-**No signal?** Keep tapping. The roll call saves the marks on the phone and sends them when the connection comes back. It shows how many are waiting.
+**No signal?** Keep tapping. The roll call saves the marks on the phone and sends them when the connection comes back. It shows how many are waiting. If you've been signed out, the marks also stay on the phone: tap **Sign in**, then come back to the roll call and they're sent.
 
 ### Absence emails
 

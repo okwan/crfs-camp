@@ -1,6 +1,6 @@
 import type { SignupDictionary } from '../i18n/signup'
 import { fill } from '../i18n/signup'
-import { ageOn } from './dates'
+import { ageOn, campStarted } from './dates'
 
 /** What the sign-up checks need to know about the chosen camp. */
 export type CampForCheck = {
@@ -19,7 +19,7 @@ export function signupErrors(
   v: Record<string, string>,
   t: Pick<
     SignupDictionary,
-    'errRequired' | 'errCamp' | 'errCampFull' | 'errDate' | 'errAge' | 'errDuplicate' | 'errConsent' | 'errWaiver'
+    'errRequired' | 'errCamp' | 'errCampFull' | 'errCampStarted' | 'errCamperMix' | 'errDate' | 'errAge' | 'errDuplicate' | 'errConsent' | 'errWaiver'
   >,
   ctx: {
     camp: CampForCheck | null
@@ -36,6 +36,7 @@ export function signupErrors(
   }
 
   if (!camp) errors.campId = t.errCamp
+  else if (campStarted(camp.startDate, now)) errors.campId = t.errCampStarted
   else if (camp.spotsLeft === 0) errors.campId = t.errCampFull
 
   if (!existing) {
@@ -63,6 +64,9 @@ export function signupErrors(
     }
   }
   if (camp && existing && ctx.alreadySignedUp) errors.camper = t.errDuplicate
+  // The form only asks for a name when the child is new. A saved child plus a typed name means the
+  // form was mixed up, and saving would overwrite the saved child's allergies and contacts.
+  if (existing && (v.firstName || v.lastName || v.dateOfBirth)) errors.camper = t.errCamperMix
 
   need('guardianName')
   need('guardianPhone')

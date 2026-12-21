@@ -6,6 +6,7 @@ import * as migration_20261214_170901_update_email_default from './20261214_1709
 import * as migration_20261220_184156_camp_hours_calendar from './20261220_184156_camp_hours_calendar';
 import * as migration_20261220_191800_sponsors from './20261220_191800_sponsors';
 import * as migration_20261220_194336_paper_sign_in from './20261220_194336_paper_sign_in';
+import * as migration_20261221_223729_refunds from './20261221_223729_refunds';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261220_194336_paper_sign_in.up,
     down: migration_20261220_194336_paper_sign_in.down,
-    name: '20261220_194336_paper_sign_in'
+    name: '20261220_194336_paper_sign_in',
+  },
+  {
+    up: migration_20261221_223729_refunds.up,
+    down: migration_20261221_223729_refunds.down,
+    name: '20261221_223729_refunds'
   },
 ];

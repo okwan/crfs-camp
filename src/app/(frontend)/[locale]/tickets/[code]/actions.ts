@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import { getCurrentUser } from '@/auth/currentUser'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import config from '@/payload.config'
+import { sendRefundDueEmail } from '@/signup/emails'
 
 export async function cancelRegistration(formData: FormData) {
   const raw = String(formData.get('locale') ?? '')
@@ -38,6 +39,23 @@ export async function cancelRegistration(formData: FormData) {
           .join('\n'),
       },
     })
+    if (reg.status === 'paid') {
+      const camper = typeof reg.camper === 'object' ? reg.camper : null
+      try {
+        await sendRefundDueEmail(payload, {
+          id: reg.id,
+          code: reg.ticketCode,
+          camperName: camper ? `${camper.firstName} ${camper.lastName}` : reg.ticketCode,
+          campName: camp.name,
+          parentName: user.name ?? '',
+          parentEmail: user.email,
+          fee: reg.fee,
+        })
+      } catch (err) {
+        // The CMS home page still counts it under refunds to send.
+        payload.logger.error({ err, msg: `Refund email failed for ${reg.ticketCode}` })
+      }
+    }
   }
   redirect(`/${locale}/tickets/${code}`)
 }

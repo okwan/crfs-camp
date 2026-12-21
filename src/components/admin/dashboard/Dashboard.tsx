@@ -33,6 +33,12 @@ export default async function Dashboard({ initPageResult }: AdminViewServerProps
           done: t.waitingDone,
         },
         {
+          href: '/admin/collections/registrations?where[status][equals]=cancelled&where[paidAt][exists]=true&where[refundedAt][exists]=false',
+          n: o.refundsDue,
+          label: t.refunds(o.refundsDue),
+          done: t.refundsDone,
+        },
+        {
           href: '/admin/collections/stars?where[status][equals]=submitted',
           n: o.starsToApprove,
           label: t.stars(o.starsToApprove),

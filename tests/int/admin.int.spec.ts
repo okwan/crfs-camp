@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { adminOverview, currentSeason, fullness } from '@/admin/overview'
 import { uploadCamps } from '@/admin/photoUpload'
 import { exportSignups, fileSlug, SHEET_HEADER, signupSheet } from '@/admin/signupSheet'
-import { adminText } from '@/admin/text'
+import { erasePreview } from '@/admin/eraseFamily'
+import { adminText, eraseText } from '@/admin/text'
 import type { Camp, User } from '@/payload-types'
 
 import { cleanUp, makeFamily, makeUser, seededCamp, testPayload } from './helpers'
@@ -78,7 +79,74 @@ describe('CMS home page numbers', () => {
     expect(en.stars(3)).toMatch(/entries/)
     expect(zh.waiting(2)).toContain('报名')
     expect(zh.stars(2)).toContain('审核')
+    expect([en.refunds(1), en.refunds(2), zh.refunds(1)]).toEqual(['refund to send', 'refunds to send', '笔退款待处理'])
     expect(en.paid(2) + en.waitingShort(1) + zh.paid(2) + zh.waitingShort(1)).toContain('2')
+  })
+})
+
+describe('deleting a family’s data', () => {
+  let camp: Camp
+  beforeAll(async () => {
+    camp = await seededCamp('Theme 3')
+  })
+  afterAll(cleanUp)
+
+  const withMark = async () => {
+    const payload = await testPayload()
+    const f = await makeFamily(camp, { status: 'paid' })
+    await payload.create({ collection: 'attendance', overrideAccess: true, data: { date: '2027-07-19', status: 'present', registration: f.reg.id, camp: camp.id, camper: f.camper.id } })
+    return f
+  }
+  const left = async (parentId: number, camperId: number) => {
+    const payload = await testPayload()
+    const n = async (collection: 'users' | 'campers' | 'registrations' | 'attendance' | 'votes' | 'stars', where: any) => (await payload.count({ collection, where, overrideAccess: true })).totalDocs
+    return {
+      users: await n('users', { id: { equals: parentId } }),
+      campers: await n('campers', { id: { equals: camperId } }),
+      registrations: await n('registrations', { guardian: { equals: parentId } }),
+      attendance: await n('attendance', { camper: { equals: camperId } }),
+      stars: await n('stars', { guardian: { equals: parentId } }),
+      votes: await n('votes', { voter: { equals: parentId } }),
+    }
+  }
+
+  it('removes a parent with their children, sign-ups, marks, stars and votes', async () => {
+    const payload = await testPayload()
+    const { parent, camper } = await withMark()
+    const contest = (await payload.find({ collection: 'contests', limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    const voted = (await payload.find({ collection: 'stars', where: { status: { equals: 'approved' } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    await payload.create({ collection: 'stars', overrideAccess: true, data: { contest: contest.id, guardian: parent.id, status: 'draft', starName: 'Test Star', creatorName: 'Kit', choices: {} } })
+    await payload.create({ collection: 'votes', overrideAccess: true, data: { contest: contest.id, star: voted.id, voter: parent.id } })
+    expect(await left(parent.id, camper.id)).toEqual({ users: 1, campers: 1, registrations: 1, attendance: 1, stars: 1, votes: 1 })
+    await payload.delete({ collection: 'users', id: parent.id, overrideAccess: true })
+    expect(await left(parent.id, camper.id)).toEqual({ users: 0, campers: 0, registrations: 0, attendance: 0, stars: 0, votes: 0 })
+  })
+
+  it('removes one child and keeps the parent', async () => {
+    const payload = await testPayload()
+    const { parent, camper } = await withMark()
+    await payload.delete({ collection: 'campers', id: camper.id, overrideAccess: true })
+    expect(await left(parent.id, camper.id)).toMatchObject({ users: 1, campers: 0, registrations: 0, attendance: 0 })
+  })
+
+  it('tells organizers, and nobody else, what will go', async () => {
+    const payload = await testPayload()
+    const { parent, camper, reg } = await withMark()
+    await payload.update({ collection: 'registrations', id: reg.id, data: { status: 'cancelled' }, overrideAccess: true })
+    const organizer = await makeUser('organizer')
+    const ask = (kind: 'users' | 'campers', user: unknown, id: number | string) => erasePreview(kind)({ user, payload, routeParams: { id } } as any)
+    expect((await ask('users', parent, parent.id)).status).toBe(403)
+    expect((await ask('users', organizer, 'x')).status).toBe(404)
+    expect(await (await ask('users', organizer, parent.id)).json()).toEqual({ children: 1, signups: 1, marks: 1, stars: 0, refunds: 1 })
+    expect(await (await ask('campers', organizer, camper.id)).json()).toEqual({ children: 0, signups: 1, marks: 1, stars: 0, refunds: 1 })
+  })
+
+  it('has its words in both languages', () => {
+    const c = { children: 1, signups: 2, marks: 1, stars: 2 }
+    expect(eraseText('en').counts(c)).toBe('1 child, 2 sign-ups, 1 attendance mark, 2 Build-A-Star entries')
+    expect(eraseText('zh').counts({ ...c, children: 0, stars: 0 })).toBe('2 份报名、1 条点名记录')
+    expect(eraseText('en').refund(1) + eraseText('en').refund(2) + eraseText('zh').refund(2)).toMatch(/hasn’t.*haven’t.*2/)
+    expect(Object.keys(eraseText('zh')).sort()).toEqual(Object.keys(eraseText('en')).sort())
   })
 })
 

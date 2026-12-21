@@ -98,6 +98,35 @@ test.describe('Attendance', () => {
     expect((await markFor('Lily'))?.parentNotifiedAt ?? null).toBeNull()
   })
 
+  test('marks tapped after being signed out are kept, and saved after signing in again', async ({ page, context }) => {
+    const login = () => page.request.post('http://localhost:3000/api/users/login', { data: { email: 'leader@crfs.test', password: 'camp2027!' } })
+    expect((await login()).ok()).toBe(true)
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Theme 1/ }).click()
+    // Day 5, which no other test uses.
+    await page.getByRole('link', { name: /Day 5/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-09/)
+    const sync = page.locator('.rollcall-sync')
+    const late = page.locator('.camper-row', { hasText: 'Hana Park' }).getByRole('button', { name: 'Late' })
+    if ((await late.getAttribute('aria-pressed')) === 'true') {
+      await late.click()
+      await expect(sync).toHaveText('All marks saved')
+    }
+
+    await context.clearCookies()
+    await late.click()
+    await expect(sync).toContainText('Not saved yet (1 waiting)')
+    await expect(sync.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await expect(late).toHaveAttribute('aria-pressed', 'true')
+
+    expect((await login()).ok()).toBe(true)
+    // Coming back to the tab sends it.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(sync).toHaveText('All marks saved')
+    await page.reload()
+    await expect(late).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('two leaders marking the same child at once both succeed', async ({ browser }) => {
     // Day 2 and Sam, so no other test's marks are touched.
     const phones = await Promise.all(

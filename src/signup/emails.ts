@@ -52,6 +52,31 @@ export async function sendTicketEmail(payload: Payload, e: TicketEmail) {
   })
 }
 
+/** Tells the camp inbox that a family who had paid cancelled, so the refund isn't missed. Staff read either language. */
+export async function sendRefundDueEmail(
+  payload: Payload,
+  e: { id: number; code: string; camperName: string; campName: string; parentName: string; parentEmail: string; fee?: number | null },
+) {
+  const { contact } = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  if (!contact?.campEmail) return
+  const link = `${siteOrigin()}/admin/collections/registrations/${e.id}`
+  const vars = {
+    name: e.camperName,
+    camp: e.campName,
+    code: e.code,
+    parent: [e.parentName, e.parentEmail].filter(Boolean).join(', '),
+    fee: e.fee != null ? `$${e.fee}` : '',
+  }
+  const [en, zh] = (['en', 'zh'] as const).map((l) => getSignupDictionary(l))
+  const lines = [fill(en.emailRefund, vars), fill(zh.emailRefund, vars)]
+  await payload.sendEmail({
+    to: contact.campEmail,
+    subject: fill(en.emailRefundSubject, vars),
+    text: `${lines.join('\n\n')}\n\n${en.emailRefundButton}: ${link}`,
+    html: `${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${button(link, en.emailRefundButton)}`,
+  })
+}
+
 export async function sendPaidEmail(
   payload: Payload,
   e: Pick<TicketEmail, 'to' | 'locale' | 'code' | 'camperName' | 'campName' | 'startDate'>,

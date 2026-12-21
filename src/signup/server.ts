@@ -1,7 +1,9 @@
 import 'server-only'
 
 import crypto from 'node:crypto'
-import type { Payload } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
+import type { Payload, PayloadRequest } from 'payload'
+import { commitTransaction, createLocalReq, initTransaction, killTransaction } from 'payload'
 
 import type { Locale } from '@/i18n/config'
 import type { Camp, Season } from '@/payload-types'
@@ -61,6 +63,29 @@ export async function campsWithSpots(
       return { ...camp, taken: totalDocs, spotsLeft }
     }),
   )
+}
+
+type Drizzle = { execute: (q: unknown) => Promise<unknown> }
+
+/**
+ * Runs `work` in one database transaction while holding a lock on the camp, so two sign-ups for the
+ * same camp can't both count the last spot as free. Pass the `req` it gives you to every Payload
+ * call inside. If anything fails, nothing is saved.
+ */
+export async function withCampLock<T>(payload: Payload, campId: number, work: (req: PayloadRequest) => Promise<T>): Promise<T> {
+  const req = await createLocalReq({}, payload)
+  await initTransaction(req)
+  try {
+    const db = payload.db as unknown as { sessions: Record<string, { db: Drizzle }> }
+    const session = db.sessions[String(await req.transactionID)]
+    await session.db.execute(sql`SELECT id FROM camps WHERE id = ${campId} FOR UPDATE`)
+    const result = await work(req)
+    await commitTransaction(req)
+    return result
+  } catch (err) {
+    await killTransaction(req)
+    throw err
+  }
 }
 
 // No 0/O or 1/I/L, so codes are easy to read out and type into a bank's e-transfer message.

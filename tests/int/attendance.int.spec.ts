@@ -38,9 +38,9 @@ describe('roll call', () => {
     expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
     const outsider = await makeUser('leader')
     await signInAs(outsider.email)
-    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
+    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'forbidden' })
     await signInAs('parent@crfs.test')
-    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
+    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'forbidden' })
   })
 
   it('refuses bad input: an unknown status, date, child, cancelled sign-up or a day outside camp', async () => {
