@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { attendanceSheet, campDates, campsForStaff, getRoster, todayLocal } from '@/attendance/server'
+import { attendanceSheet, campDates, campsForStaff, getRoster, pickDate, signInLog, todayLocal } from '@/attendance/server'
 import { absenceEmailDelay, notifyParent, scheduleParentNotice, sendDueParentNotices } from '@/attendance/notifyParent'
 import { checkInQr, checkInUrl } from '@/attendance/checkin'
-import { markAttendance, sendAbsenceSummary } from '@/app/(frontend)/[locale]/attendance/actions'
+import { markAttendance, savePaperSheet, sendAbsenceSummary } from '@/app/(frontend)/[locale]/attendance/actions'
 import { GET as exportCsv } from '@/app/(frontend)/[locale]/attendance/[campId]/export/route'
 import { GET as absenceJob } from '@/app/(frontend)/jobs/absence-emails/route'
 import { Attendance } from '@/collections/Attendance'
@@ -11,7 +11,7 @@ import type { Camp } from '@/payload-types'
 
 import { captureEmails, cleanUp, form, makeFamily, makeUser, seededCamp, settleBackground, signInAs, testPayload } from './helpers'
 
-const DAY = '2027-07-09' // Junior Stars, day 5
+const DAY = '2027-07-09' // Theme 1, day 5
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 describe('roll call', () => {
@@ -38,9 +38,9 @@ describe('roll call', () => {
     expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
     const outsider = await makeUser('leader')
     await signInAs(outsider.email)
-    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
+    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'forbidden' })
     await signInAs('parent@crfs.test')
-    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'auth' })
+    expect(await mark(reg.id, 'present')).toEqual({ ok: false, error: 'forbidden' })
   })
 
   it('refuses bad input: an unknown status, date, child, cancelled sign-up or a day outside camp', async () => {
@@ -193,7 +193,7 @@ describe('roll call', () => {
 
   it('emails the leaders a summary of who is absent', async () => {
     const payload = await testPayload()
-    const other = await payload.find({ collection: 'camps', where: { name: { equals: 'Teen Performance Lab' } }, depth: 0 })
+    const other = await payload.find({ collection: 'camps', where: { name: { equals: 'Theme 4' } }, depth: 0 })
     const teen = other.docs[0]
     const date = campDates(teen)[0].date
     await signInAs('organizer@crfs.test')
@@ -252,7 +252,7 @@ describe('roll call', () => {
     const get = (id: number | string) => exportCsv(new Request('http://x'), { params: Promise.resolve({ locale: 'en', campId: String(id) }) })
     const res = await get(camp.id)
     expect(res.status).toBe(200)
-    expect(res.headers.get('content-disposition')).toBe('attachment; filename="attendance-junior-stars.csv"')
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="attendance-theme-1.csv"')
     expect(await res.text()).toContain('Kit Tester')
     expect((await get(999999)).status).toBe(404)
     await signInAs('parent@crfs.test')
@@ -289,5 +289,101 @@ describe('roll call', () => {
     expect(date.validate('2027-07-05')).toBe(true)
     expect(date.validate('July 5')).toMatch(/YYYY/)
     expect(todayLocal()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  describe('paper sign-in sheet', () => {
+    const row = (registrationId: number, r: Partial<Record<'dropOffTime' | 'dropOffBy' | 'pickUpTime' | 'pickUpBy', string>> = {}) => ({
+      registrationId,
+      dropOffTime: '',
+      dropOffBy: '',
+      pickUpTime: '',
+      pickUpBy: '',
+      ...r,
+    })
+
+    it('needs a leader of the camp and good input', async () => {
+      const { reg } = await makeFamily(camp)
+      const save = (input: Parameters<typeof savePaperSheet>[0]) => savePaperSheet(input)
+      await signInAs(null)
+      expect(await save({ campId: camp.id, date: DAY, rows: [] })).toEqual({ ok: false, error: 'auth' })
+      await signInAs('parent@crfs.test')
+      expect(await save({ campId: camp.id, date: DAY, rows: [] })).toEqual({ ok: false, error: 'auth' })
+      await signInAs('leader@crfs.test')
+      expect(await save({ campId: camp.id, date: '9 July', rows: [] })).toEqual({ ok: false, error: 'invalid' })
+      expect(await save({ campId: camp.id, date: '2027-07-10', rows: [] })).toEqual({ ok: false, error: 'invalid' })
+      expect(await save({ campId: 999999, date: DAY, rows: [] })).toEqual({ ok: false, error: 'invalid' })
+      expect(await save({ campId: camp.id, date: DAY, rows: [row(reg.id, { dropOffTime: '9am' })] })).toEqual({ ok: false, error: 'invalid' })
+      expect(await save({ campId: camp.id, date: DAY, rows: [row(reg.id, { pickUpBy: 'x'.repeat(81) })] })).toEqual({ ok: false, error: 'invalid' })
+      expect(await save({ campId: camp.id, date: DAY, rows: 'nope' as never })).toEqual({ ok: false, error: 'invalid' })
+    })
+
+    it('saves times and names, marks the child here, and skips what did not change', async () => {
+      const payload = await testPayload()
+      const { reg } = await makeFamily(camp)
+      const { reg: absent } = await makeFamily(camp)
+      const { reg: late } = await makeFamily(camp)
+      const { reg: blank } = await makeFamily(camp)
+      await signInAs('leader@crfs.test')
+      await mark(absent.id, 'absent')
+      await mark(late.id, 'late')
+
+      const first = await savePaperSheet({
+        campId: camp.id,
+        date: DAY,
+        rows: [
+          row(reg.id, { dropOffTime: '09:05', dropOffBy: 'Robin Tester' }),
+          row(absent.id, { dropOffTime: '09:40', dropOffBy: 'Robin Tester', pickUpTime: '13:00', pickUpBy: 'Sam Tester' }),
+          row(late.id, { dropOffTime: '09:20', dropOffBy: 'Robin Tester' }),
+          row(blank.id),
+          row(999999, { dropOffTime: '09:00' }), // not in this camp: ignored
+        ],
+      })
+      expect(first).toEqual({ ok: true, changed: 3 })
+      const roster = await getRoster(payload, camp, DAY)
+      const get = (id: number) => roster.find((r) => r.registrationId === id)!
+      expect(get(reg.id)).toMatchObject({ status: 'present', dropOffTime: '09:05', dropOffBy: 'Robin Tester', pickUpTime: '' })
+      expect(get(absent.id)).toMatchObject({ status: 'present', pickUpTime: '13:00', pickUpBy: 'Sam Tester' })
+      expect(get(late.id)).toMatchObject({ status: 'late', dropOffTime: '09:20' })
+      expect(get(blank.id).status).toBeNull()
+
+      // The same sheet again changes nothing; adding the pick-up changes one child.
+      expect(
+        await savePaperSheet({ campId: camp.id, date: DAY, rows: [row(reg.id, { dropOffTime: '09:05', dropOffBy: 'Robin Tester' })] }),
+      ).toEqual({ ok: true, changed: 0 })
+      expect(
+        await savePaperSheet({
+          campId: camp.id,
+          date: DAY,
+          rows: [row(reg.id, { dropOffTime: '09:05', dropOffBy: 'Robin Tester', pickUpTime: '12:55', pickUpBy: 'Robin Tester' })],
+        }),
+      ).toEqual({ ok: true, changed: 1 })
+      // Clearing the paper keeps the roll-call mark.
+      expect(await savePaperSheet({ campId: camp.id, date: DAY, rows: [row(late.id)] })).toEqual({ ok: true, changed: 1 })
+      expect((await getRoster(payload, camp, DAY)).find((r) => r.registrationId === late.id)).toMatchObject({ status: 'late', dropOffTime: '' })
+
+      const log = await signInLog(payload, camp)
+      expect(log[0]).toEqual(['Date', 'Day', 'Camper', 'Roll call', 'Drop-off time', 'Signed in by', 'Pick-up time', 'Signed out by', 'Note'])
+      expect(log).toContainEqual([DAY, 5, 'Kit Tester', 'Present', '09:05', 'Robin Tester', '12:55', 'Robin Tester', ''])
+
+      const res = await exportCsv(new Request('http://x?kind=sign-ins'), { params: Promise.resolve({ locale: 'en', campId: String(camp.id) }) })
+      expect(res.headers.get('content-disposition')).toBe('attachment; filename="sign-ins-theme-1.csv"')
+      expect(await res.text()).toContain('09:40,Robin Tester,13:00,Sam Tester')
+    })
+
+    it('opens on the day asked for, else today, else the first day', () => {
+      const dates = [{ date: '2027-07-05' }, { date: '2027-07-06' }]
+      expect(pickDate(dates, '2027-07-06', '2027-07-05')).toBe('2027-07-06')
+      expect(pickDate(dates, 'all', '2027-07-06')).toBe('2027-07-06')
+      expect(pickDate(dates, undefined, '2026-01-01')).toBe('2027-07-05')
+    })
+
+    it('paper times must be HH:MM in the CMS', () => {
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      const paper = Attendance.fields.find((f) => f.type === 'collapsible') as any
+      const time = paper.fields[0].fields[0]
+      expect(time.validate('')).toBe(true)
+      expect(time.validate('09:05')).toBe(true)
+      expect(time.validate('9:05am')).toMatch(/HH:MM/)
+    })
   })
 })

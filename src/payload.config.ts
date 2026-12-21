@@ -17,6 +17,7 @@ import { Updates } from './collections/Updates'
 import { Attendance } from './collections/Attendance'
 import { Photos } from './collections/Photos'
 import { Performers } from './collections/Performers'
+import { Sponsors } from './collections/Sponsors'
 import { Videos } from './collections/Videos'
 import { Contests } from './collections/Contests'
 import { DailyUnlocks } from './collections/DailyUnlocks'
@@ -28,6 +29,7 @@ import { Users } from './collections/Users'
 import { migrations } from './migrations'
 import { SignupSettings } from './globals/SignupSettings'
 import { SiteSettings } from './globals/SiteSettings'
+import { SponsorPage } from './globals/SponsorPage'
 import { guideImagesEndpoint } from './guide/imagesEndpoint'
 import { localizeCollection, localizeGlobal } from './admin/localizeAdmin'
 
@@ -68,11 +70,11 @@ export default buildConfig({
   },
   endpoints: [guideImagesEndpoint],
   // Menu order: what organizers use most comes first.
-  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, DailyUnlocks, Votes, Performers, Videos, Users, Media, Attendance, StarPictures].map(
+  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, DailyUnlocks, Votes, Performers, Videos, Sponsors, Users, Media, Attendance, StarPictures].map(
     // Every label and help line in English and Chinese (src/admin/zh.ts).
     localizeCollection,
   ),
-  globals: [SignupSettings, SiteSettings].map(localizeGlobal),
+  globals: [SignupSettings, SiteSettings, SponsorPage].map(localizeGlobal),
   // Content is written in English and Simplified Chinese.
   localization: {
     locales: [

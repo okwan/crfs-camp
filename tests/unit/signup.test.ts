@@ -90,8 +90,20 @@ describe('sign-up form checks', () => {
     ).toEqual({})
   })
 
+  it('refuses a saved child mixed with a new child’s name', () => {
+    const existing = { dateOfBirth: '2019-03-02T00:00:00.000Z' }
+    expect(check({ ...complete, camper: '7' }, { existing }).camper).toBe(t.errCamperMix)
+    expect(check({ ...complete, camper: '7', firstName: '', lastName: '', dateOfBirth: '' }, { existing })).toEqual({})
+  })
+
+  it('closes a camp on its first day, Vancouver time', () => {
+    // 11:30 p.m. the night before, then half an hour after midnight.
+    expect(check(complete, { now: Date.parse('2027-07-05T06:30:00.000Z') }).campId).toBeUndefined()
+    expect(check(complete, { now: Date.parse('2027-07-05T07:30:00.000Z') }).campId).toBe(t.errCampStarted)
+  })
+
   it('refuses the same child twice in one camp', () => {
-    const errors = check({ ...complete, camper: '7' }, { existing: { dateOfBirth: '2019-03-02T00:00:00.000Z' }, alreadySignedUp: true })
+    const errors = check({ ...complete, camper: '7', firstName: '', lastName: '', dateOfBirth: '' }, { existing: { dateOfBirth: '2019-03-02T00:00:00.000Z' }, alreadySignedUp: true })
     expect(errors.camper).toBe(t.errDuplicate)
   })
 

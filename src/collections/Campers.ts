@@ -1,12 +1,14 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { hasRole, isOrganizer, isOrganizerField } from '../access/roles'
+import { eraseChild, erasePreview } from '../admin/eraseFamily'
 import { GROUPS } from '../admin/groups'
 import { refreshSearchAfter } from '../admin/signupSearch'
 
 // A child, owned by their parent or guardian's account. Kids never sign in.
 export const Campers: CollectionConfig = {
   slug: 'campers',
+  endpoints: [{ path: '/:id/erase-preview', method: 'get', handler: erasePreview('campers') }],
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['fullName', 'dateOfBirth', 'guardian'],
@@ -41,6 +43,7 @@ export const Campers: CollectionConfig = {
     delete: isOrganizer,
   },
   fields: [
+    { name: 'eraseBox', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/people/EraseBox' } } },
     // Parents can edit their child's details but not move the child to another account.
     {
       name: 'guardian',
@@ -100,6 +103,7 @@ export const Campers: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeDelete: [eraseChild],
     // Keep this child's sign-ups findable by their current name.
     afterChange: [refreshSearchAfter('camper', ['firstName', 'lastName'])],
   },

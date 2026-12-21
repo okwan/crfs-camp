@@ -47,7 +47,7 @@ Everyone starts as a parent. To give a new helper more access:
 
 The first page of the admin area is built around what you do most:
 
-- **Needs you**: how many sign-ups are waiting for an e-transfer and how many Build-A-Star entries need approval. Click one to jump straight to that list. A ✓ means you're all caught up.
+- **Needs you**: how many sign-ups are waiting for an e-transfer, how many refunds you owe, and how many Build-A-Star entries need approval. Click one to jump straight to that list. A ✓ means you're all caught up.
 - **Quick actions**: **Post an update**, **Add photos**, **Take attendance** and **Add a camp**.
 - **Camps this season**: a card for each camp with its dates, how many have signed up out of its capacity, and how many have paid or are still waiting. Each card links to that camp's **Sign-ups**, **Edit camp & schedule**, and **Download list** (a spreadsheet of every child with allergies, medical notes, emergency contacts, parent details and consents).
 - **Everything else**: every other page, in plain words.
@@ -63,7 +63,7 @@ The menu on the left (☰) has the same pages in four groups:
 | Sign-ups | Sign-ups, Children, Sign-up settings |
 | Camps | Seasons, Camps, Updates, Photos |
 | Build-A-Star | Stars, Contests, Votes |
-| Website & people | Performance team, Videos, People, Pictures, Contact and donations |
+| Website & people | Performance team, Videos, Camp sponsors, People, Pictures, Contact and donations, Sponsor page |
 
 **Tip: writing in two languages.** Fields like camp names and descriptions can hold an English and a Chinese version. Use **Writing in** at the top right of the admin area to switch between English and 简体中文. If the Chinese is left empty, the site shows the English.
 
@@ -119,6 +119,12 @@ The schedule lives inside each camp, so families see it on the **Schedule** page
 
 Times use the 24-hour clock: write `09:00` or `15:30`, not "3:30 pm".
 
+**Daily hours.** Each camp also has **Starts each day at** and **Ends each day at** (09:00 and 13:00 to begin with). They show on the home page, sign-up, tickets and the calendar, and a day with no activities yet shows as one block for those hours.
+
+**The calendar families see.** The **Schedule** page shows every camp on a calendar that opens on the first camp day, with one button per camp (for summer 2027, one per weekly theme). Families pick a week to see it day by day, and can press **Add to Google Calendar** so their own calendar follows any change you make here.
+
+**Showing CRFS's own Google Calendar.** To put CRFS's other events (from its Google Calendar) on the same calendar, open the calendar's **Settings** in Google Calendar, make it public, copy **Public address in iCal format** from **Integrate calendar**, and paste it into **Contact and donations → Schedule calendar**. They appear in grey within about 10 minutes. To put the camp schedule into CRFS's Google Calendar instead, press **Add to Google Calendar** on the Schedule page while signed in to that Google account.
+
 **Tip: reusing a schedule.** Days are counted from the start of camp, not by date, so a copied camp's schedule still lines up. **Copy to next year** on the season copies every camp at once; to copy just one camp, use **Duplicate** from the menu at the top right of the camp, then change its season and dates.
 
 ## Sign-ups and payments
@@ -167,7 +173,11 @@ You can also open a sign-up: the box at the top says how much to expect and the 
 
 ![One sign-up: what payment to look for, and Mark paid](/api/guide-images/admin-registration.webp)
 
-Parents can cancel a sign-up themselves from their ticket, under **Can't make it?**. Refunds aren't handled in the app, so sort those out by e-transfer. To cancel a sign-up yourself, open it, set **Status** to **Cancelled** and click **Save**. The spot opens up again, and leaders are warned not to check that child in. Use **Staff notes** for anything private, like "paid $50 of $120, rest coming Friday".
+Parents can cancel a sign-up themselves from their ticket, under **Can't make it?**. If they had already paid, the camp inbox gets an email and the home page counts it under **refunds to send**. Send the money back by e-transfer, then open the sign-up and press **Mark refunded**. To cancel a sign-up yourself, open it, set **Status** to **Cancelled** and click **Save**. The spot opens up again, and leaders are warned not to check that child in. Use **Staff notes** for anything private, like "paid $50 of $120, rest coming Friday".
+
+### Delete a family's data
+
+If a parent asks you to delete their information, open them under **Website & people → People** and use **Delete this family's data** on the right. It lists what goes: their children, sign-ups, attendance marks and stars. To delete just one child, open the child under **Sign-ups → Children**. This can't be undone. Camp photos aren't linked to children, so look for any that show the child under **Photos** and delete those too.
 
 ### Where to find family details
 
@@ -237,13 +247,31 @@ The camp poster and performer photos are public, so they go in **Website & peopl
 
 ## Attendance and check-in
 
-Leaders take attendance on their phones. There are two ways: scan each child's ticket at drop-off, or tap through the roll call. Both save to the same place.
+**Parents sign in and out on paper.** Every day, a parent or guardian writes the time, prints their name and signs a paper sheet when they drop off and pick up their child. The signature proves an adult was really there; the site can't replace it. Keep the signed sheets.
+
+On top of that, leaders take a quick headcount on their phones, so everyone can see who's here. There are two ways: scan each child's ticket at drop-off, or tap through the roll call. Both save to the same place.
+
+### Print the paper sign-in sheet
+
+1. Open the roll call (**My account → Take attendance**, then the camp).
+2. Tap **Print the paper sign-in sheet**. Choose **This day** or **Every day** (one page per camp day), then **Print**.
+3. Keep the sheet at the front desk. It lists each child, with columns for the drop-off time, the parent's printed name and signature, the same for pick-up, and a box for staff initials. Headings are in English and Chinese, and there are spare lines for a child added on the day. Only names are printed: no allergies or phone numbers, since every family walks past it.
+
+### Enter the signed sheet
+
+After pick-up (or the next morning), copy the sheet into the site so it's searchable and can go into Google Sheets:
+
+1. On the roll call, tap **Enter the signed sheet**. Pick the day with the tabs at the top.
+2. For each child, type the drop-off time and who signed, and the pick-up time and who signed. The parent's name is offered as a suggestion.
+3. Tap **Save**. A child with a drop-off or pick-up entry is marked **Here** on the roll call (a **Late** mark stays late), and the times show under their name.
+
+At the bottom of the roll call, **Download paper sign-in records (spreadsheet)** gives one row per child per day with these times and names. To put it in Google Sheets, open a sheet and choose **File → Import → Upload**. File the paper sheets too: they are the signed record.
 
 ### Check in at drop-off with the QR code
 
 1. The parent shows the QR code on their ticket (on their phone or printed).
 2. The leader scans it with the phone camera and opens the link. Sign in first if asked, then scan again.
-3. Tap **Check in: here**, or **Here, but late**.
+3. Make sure the parent has also signed the paper sheet, then tap **Check in: here**, or **Here, but late**.
 
 ![A family's ticket: payment details with the reference code, and the QR code to show at drop-off](/api/guide-images/phone-ticket.webp)
 
@@ -259,7 +287,7 @@ The check-in page also warns the leader if the sign-up was cancelled (don't chec
 
 The top of the list counts who's here, late, absent and not yet marked. Marks made by other leaders show up every 15 seconds.
 
-**No signal?** Keep tapping. The roll call saves the marks on the phone and sends them when the connection comes back. It shows how many are waiting.
+**No signal?** Keep tapping. The roll call saves the marks on the phone and sends them when the connection comes back. It shows how many are waiting. If you've been signed out, the marks also stay on the phone: tap **Sign in**, then come back to the roll call and they're sent.
 
 ### Absence emails
 
@@ -368,11 +396,18 @@ Open **Website & people → Contact and donations**.
 
 - **Contact**: the camp email, general email, phone and website shown on the **Contact** page and in emails to families.
 - **Donate**: fill in any of these, and the **Donate** page shows only what's filled in.
-  - **Zeffy donation page URL** adds a "Donate online" button.
+  - **CRFS donation page URL** adds a "Give online" card with a "Donate on the CRFS website" button and the note "Tax receipts are issued for donations of $20 or more."
   - **E-transfer email** is shown publicly for donations, so use an address you're happy to publish.
   - **Cash or cheque note** explains how to give by cash or cheque.
 
 Click **Save** after any change.
+
+### Sponsor page
+
+The public **Sponsor** page (linked in the footer and from the Donate page) has two parts you edit:
+
+1. **Website & people → Sponsor page**: a short **Intro** and the **Things to sponsor** (film equipment, team outfits, food and so on). Each one has a **Title**, **What it pays for**, an optional **Price or goal** (for example "$40 dresses one camper") and up to 6 **Photos**; the first photo is shown big. Drag rows to change the order. Use **Writing in** to add the Chinese. Each card gets a "Sponsor this" button that opens an email to the camp email.
+2. **Website & people → Camp sponsors**: the official sponsors, shown with their logos. Add the **Name**, the **Logo** (a PNG with a clear background looks best), an optional **Website** (the logo links there) and **What they gave**. Untick **Show on the site** to keep a sponsor for next year without showing them.
 
 ## Quick reference
 
@@ -386,7 +421,8 @@ Click **Save** after any change.
 - [ ] Publish the season
 - [ ] Mark sign-ups paid as e-transfers arrive
 - [ ] Set up the Build-A-Star contest dates
-- [ ] During camp: roll call each day, post updates, add photos
+- [ ] Before camp: print the paper sign-in sheets for every day
+- [ ] During camp: parents sign the paper sheet, roll call each day, enter the signed sheet, post updates, add photos
 - [ ] After camp: set each album's closing date, publish Build-A-Star winners, archive the season
 
 ### Something's not right

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 import { csvCell } from '../../src/attendance/csv'
 
-// Needs the sample data from `pnpm seed` (Junior Stars has five sample campers, led by leader@crfs.test).
+// Needs the sample data from `pnpm seed` (Theme 1 has five sample campers, led by leader@crfs.test).
 
 async function signIn(page: Page, email: string) {
   await page.goto('http://localhost:3000/en/sign-in')
@@ -20,7 +20,7 @@ test.describe('Attendance', () => {
   test('a leader takes attendance and it is saved', async ({ page }) => {
     await signIn(page, 'leader@crfs.test')
     await page.getByRole('link', { name: 'Take attendance' }).click()
-    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Theme 1/ }).click()
     // Day 3, so this test doesn't touch marks other tests or people use.
     await page.getByRole('link', { name: /Day 3/ }).click()
     await expect(page).toHaveURL(/date=2027-07-07/)
@@ -58,7 +58,7 @@ test.describe('Attendance', () => {
     })
     expect(login.ok()).toBe(true)
     await page.goto('http://localhost:3000/en/attendance')
-    await page.getByRole('link', { name: /Junior Stars/ }).click()
+    await page.getByRole('link', { name: /Theme 1/ }).click()
     await page.getByRole('link', { name: /Day 4/ }).click()
     await expect(page).toHaveURL(/date=2027-07-08/)
     const sync = page.locator('.rollcall-sync')
@@ -98,6 +98,35 @@ test.describe('Attendance', () => {
     expect((await markFor('Lily'))?.parentNotifiedAt ?? null).toBeNull()
   })
 
+  test('marks tapped after being signed out are kept, and saved after signing in again', async ({ page, context }) => {
+    const login = () => page.request.post('http://localhost:3000/api/users/login', { data: { email: 'leader@crfs.test', password: 'camp2027!' } })
+    expect((await login()).ok()).toBe(true)
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Theme 1/ }).click()
+    // Day 5, which no other test uses.
+    await page.getByRole('link', { name: /Day 5/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-09/)
+    const sync = page.locator('.rollcall-sync')
+    const late = page.locator('.camper-row', { hasText: 'Hana Park' }).getByRole('button', { name: 'Late' })
+    if ((await late.getAttribute('aria-pressed')) === 'true') {
+      await late.click()
+      await expect(sync).toHaveText('All marks saved')
+    }
+
+    await context.clearCookies()
+    await late.click()
+    await expect(sync).toContainText('Not saved yet (1 waiting)')
+    await expect(sync.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await expect(late).toHaveAttribute('aria-pressed', 'true')
+
+    expect((await login()).ok()).toBe(true)
+    // Coming back to the tab sends it.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(sync).toHaveText('All marks saved')
+    await page.reload()
+    await expect(late).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('two leaders marking the same child at once both succeed', async ({ browser }) => {
     // Day 2 and Sam, so no other test's marks are touched.
     const phones = await Promise.all(
@@ -111,7 +140,7 @@ test.describe('Attendance', () => {
         return { ctx, page, errors: [] as string[] }
       }),
     )
-    const camps = await phones[0].page.request.get('http://localhost:3000/api/camps?where[name][equals]=Junior%20Stars&depth=0')
+    const camps = await phones[0].page.request.get('http://localhost:3000/api/camps?where[name][equals]=Theme%201&depth=0')
     const campId = (await camps.json()).docs[0].id
     for (const p of phones) {
       p.page.on('response', (r) => {
@@ -143,6 +172,54 @@ test.describe('Attendance', () => {
       expect(p.errors).toEqual([])
     }
     for (const p of phones) await p.ctx.close()
+  })
+
+  test('a leader prints the paper sheet and enters the signed one', async ({ page }) => {
+    const login = await page.request.post('http://localhost:3000/api/users/login', {
+      data: { email: 'leader@crfs.test', password: 'camp2027!' },
+    })
+    expect(login.ok()).toBe(true)
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Theme 1/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await expect(page.locator('.paper-panel')).toContainText('doesn’t replace their signatures')
+
+    // The sheet: every camper, bilingual headings, one page per day when asked.
+    await page.getByRole('link', { name: 'Print the paper sign-in sheet' }).click()
+    await expect(page).toHaveURL(/\/sheet\?date=2027-07-08/)
+    await expect(page.locator('.signsheet-page')).toHaveCount(1)
+    await expect(page.locator('.signsheet-table')).toContainText('Ethan Lee')
+    await expect(page.locator('.signsheet-table')).toContainText('Signature 签名')
+    await page.getByRole('link', { name: 'Every day' }).click()
+    await expect(page.locator('.signsheet-page')).toHaveCount(5)
+
+    // Copy the signed sheet back in.
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Theme 1/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await page.getByRole('link', { name: 'Enter the signed sheet' }).click()
+    await expect(page).toHaveURL(/\/paper\?date=2027-07-08/)
+    const row = page.locator('.paper-row', { hasText: 'Ethan Lee' })
+    const dropOff = row.getByRole('group', { name: 'Drop-off' })
+    const pickUp = row.getByRole('group', { name: 'Pick-up' })
+    await dropOff.getByLabel('Time').fill('09:07')
+    await dropOff.getByLabel('Signed by').fill('Grace Lee')
+    await pickUp.getByLabel('Time').fill('13:02')
+    await pickUp.getByLabel('Signed by').fill('Grace Lee')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.locator('.paper-save [role=status]')).toHaveText(/Saved 1 change|Nothing changed/)
+
+    await page.goto('http://localhost:3000/en/attendance')
+    await page.getByRole('link', { name: /Theme 1/ }).click()
+    await page.getByRole('link', { name: /Day 4/ }).click()
+    await expect(page).toHaveURL(/date=2027-07-08/)
+    await expect(page.locator('.camper-row', { hasText: 'Ethan Lee' }).locator('.camper-paper')).toHaveText('In 09:07 · Out 13:02')
+
+    const href = await page.getByRole('link', { name: /Download paper sign-in records/ }).getAttribute('href')
+    const csv = await (await page.request.get(`http://localhost:3000${href}`)).text()
+    expect(csv).toContain('2027-07-08,4,Ethan Lee,Present,09:07,Grace Lee,13:02,Grace Lee')
   })
 
   test('parents cannot open the roll call', async ({ page }) => {

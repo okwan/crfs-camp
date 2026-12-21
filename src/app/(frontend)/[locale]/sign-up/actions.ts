@@ -1,7 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 
 import { getCurrentUser } from '@/auth/currentUser'
 import { defaultLocale, isLocale } from '@/i18n/config'
@@ -9,7 +9,7 @@ import { getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import type { Camper } from '@/payload-types'
 import { sendTicketEmail } from '@/signup/emails'
-import { campsWithSpots, getPublishedSeason, newTicketCode, signupWindow } from '@/signup/server'
+import { campsWithSpots, getPublishedSeason, newTicketCode, signupWindow, withCampLock } from '@/signup/server'
 import { signupErrors } from '@/signup/validate'
 
 export type SignupState = {
@@ -92,73 +92,95 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
 
   if (Object.keys(errors).length > 0) return { errors, values: v, formError: t.fixErrors }
 
-  // Save
-  await payload.update({
-    collection: 'users',
-    id: user.id,
-    overrideAccess: true,
-    data: { name: v.guardianName, phone: v.guardianPhone },
-  })
-
-  const camperData = {
-    allergies: v.allergies,
-    medical: v.medical,
-    supportNeeds: v.supportNeeds,
-    emergencyContact: {
-      name: v.emergencyName,
-      relationship: v.emergencyRelationship,
-      phone: v.emergencyPhone,
-    },
-  }
-  const camper = existing
-    ? await payload.update({
-        collection: 'campers',
-        id: existing.id,
+  // Save everything in one step, holding the camp's place in line: families who submit at the same
+  // moment are handled one after the other, so the last spot goes to one of them.
+  const saved = await withCampLock(payload, camp!.id, async (req) => {
+    const signedUp = (where: Where) =>
+      payload.count({
+        collection: 'registrations',
+        where: { and: [{ camp: { equals: camp!.id } }, { status: { not_equals: 'cancelled' } }, where] },
         overrideAccess: true,
-        data: camperData,
+        req,
       })
-    : await payload.create({
-        collection: 'campers',
-        overrideAccess: true,
-        data: {
-          ...camperData,
-          guardian: user.id,
-          firstName: v.firstName,
-          lastName: v.lastName,
-          dateOfBirth: dob,
-        },
-      })
+    if (camp!.capacity != null && (await signedUp({})).totalDocs >= camp!.capacity) return { full: true as const }
+    if (existing && (await signedUp({ camper: { equals: existing.id } })).totalDocs) return { duplicate: true as const }
 
-  let code = newTicketCode()
-  for (let i = 0; i < 3; i++) {
-    const clash = await payload.count({
-      collection: 'registrations',
-      where: { ticketCode: { equals: code } },
+    await payload.update({
+      collection: 'users',
+      id: user.id,
       overrideAccess: true,
+      req,
+      data: { name: v.guardianName, phone: v.guardianPhone },
     })
-    if (clash.totalDocs === 0) break
-    code = newTicketCode()
-  }
 
-  await payload.create({
-    collection: 'registrations',
-    overrideAccess: true,
-    data: {
-      ticketCode: code,
-      status: 'awaiting_payment',
-      camper: camper.id,
-      camp: camp!.id,
-      guardian: user.id,
-      fee: camp!.price ?? null,
-      language: locale,
-      consent: { photos: v.photos === 'yes', video: v.video === 'yes' },
-      waiver: {
-        signedName: v.waiverName,
-        signedAt: new Date().toISOString(),
-        version: settings.waiverVersion,
+    const camperData = {
+      allergies: v.allergies,
+      medical: v.medical,
+      supportNeeds: v.supportNeeds,
+      emergencyContact: {
+        name: v.emergencyName,
+        relationship: v.emergencyRelationship,
+        phone: v.emergencyPhone,
       },
-    },
+    }
+    const camper = existing
+      ? await payload.update({
+          collection: 'campers',
+          id: existing.id,
+          overrideAccess: true,
+          req,
+          data: camperData,
+        })
+      : await payload.create({
+          collection: 'campers',
+          overrideAccess: true,
+          req,
+          data: {
+            ...camperData,
+            guardian: user.id,
+            firstName: v.firstName,
+            lastName: v.lastName,
+            dateOfBirth: dob,
+          },
+        })
+
+    let code = newTicketCode()
+    for (let i = 0; i < 3; i++) {
+      const clash = await payload.count({
+        collection: 'registrations',
+        where: { ticketCode: { equals: code } },
+        overrideAccess: true,
+        req,
+      })
+      if (clash.totalDocs === 0) break
+      code = newTicketCode()
+    }
+
+    await payload.create({
+      collection: 'registrations',
+      overrideAccess: true,
+      req,
+      data: {
+        ticketCode: code,
+        status: 'awaiting_payment',
+        camper: camper.id,
+        camp: camp!.id,
+        guardian: user.id,
+        fee: camp!.price ?? null,
+        language: locale,
+        consent: { photos: v.photos === 'yes', video: v.video === 'yes' },
+        waiver: {
+          signedName: v.waiverName,
+          signedAt: new Date().toISOString(),
+          version: settings.waiverVersion,
+        },
+      },
+    })
+    return { code, camper }
   })
+  if ('full' in saved) return { errors: { campId: t.errCampFull }, values: v, formError: t.fixErrors }
+  if ('duplicate' in saved) return { errors: { camper: t.errDuplicate }, values: v, formError: t.fixErrors }
+  const { code, camper } = saved
 
   try {
     await sendTicketEmail(payload, {

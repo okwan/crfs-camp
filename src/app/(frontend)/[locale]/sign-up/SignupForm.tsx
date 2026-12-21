@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useActionState, useState } from 'react'
+import React, { startTransition, useActionState, useState } from 'react'
 
 import type { SignupDictionary } from '@/i18n/signup'
 
@@ -10,9 +10,13 @@ export type CampOption = {
   id: number
   name: string
   dates: string
+  /** Daily hours, like '9:00 a.m. – 1:00 p.m.' */
+  hours?: string
   ages: string | null
   fee: number | null
   spotsLeft: number | null
+  /** Under way or over, so it can't be chosen. */
+  started: boolean
 }
 
 export type CamperOption = {
@@ -69,7 +73,18 @@ export function SignupForm({ locale, t, camps, campers, guardian, waiverParagrap
   })
 
   return (
-    <form action={action} className="signup" noValidate>
+    <form
+      action={action}
+      // React empties a form after its `action` runs, which put the "who is coming" list back on the
+      // family's first child after a mistake. Sending it ourselves keeps every answer as it was.
+      onSubmit={(ev) => {
+        ev.preventDefault()
+        const data = new FormData(ev.currentTarget)
+        startTransition(() => action(data))
+      }}
+      className="signup"
+      noValidate
+    >
       <input type="hidden" name="locale" value={locale} />
 
       {state.formError && (
@@ -88,24 +103,29 @@ export function SignupForm({ locale, t, camps, campers, guardian, waiverParagrap
           {camps.map((c) => {
             const full = c.spotsLeft === 0
             return (
-              <label key={c.id} className={`camp-option${full ? ' is-full' : ''}`}>
+              <label key={c.id} className={`camp-option${full || c.started ? ' is-full' : ''}`}>
                 <input
                   type="radio"
                   name="campId"
                   value={c.id}
                   defaultChecked={(v.campId || initialCampId) === String(c.id)}
-                  disabled={full}
+                  disabled={full || c.started}
                   required
                 />
                 <span className="camp-option-body">
                   <span className="camp-option-name">{c.name}</span>
                   <span className="camp-option-meta">{c.dates}</span>
+                  {c.hours && <span className="camp-option-meta nowrap">{c.hours}</span>}
                   {c.ages && <span className="camp-option-meta">{c.ages}</span>}
                 </span>
                 <span className="camp-option-side">
                   {c.fee != null && <span className="camp-option-fee">${c.fee}</span>}
-                  {c.spotsLeft != null && (
-                    <span className="camp-option-spots">{full ? t.full : fill(t.spotsLeft, { n: c.spotsLeft })}</span>
+                  {c.started ? (
+                    <span className="camp-option-spots">{t.started}</span>
+                  ) : (
+                    c.spotsLeft != null && (
+                      <span className="camp-option-spots">{full ? t.full : fill(t.spotsLeft, { n: c.spotsLeft })}</span>
+                    )
                   )}
                 </span>
               </label>

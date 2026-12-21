@@ -66,6 +66,13 @@ export const Registrations: CollectionConfig = {
       fields: [
         { name: 'fee', type: 'number', admin: { description: 'CAD, at the time of sign-up.' } },
         { name: 'paidAt', type: 'date', admin: { readOnly: true } },
+        {
+          // Cancelled after paying: empty means the refund still has to be sent (the home page counts these).
+          name: 'refundedAt',
+          type: 'date',
+          label: { en: 'Refunded on', zh: '退款日期' },
+          admin: { condition: (d) => d?.status === 'cancelled' && Boolean(d?.paidAt) },
+        },
       ],
     },
     {
@@ -123,8 +130,11 @@ export const Registrations: CollectionConfig = {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
         data.searchText = await searchTextFor(req.payload, { ...originalDoc, ...data }, req)
-        if (data.status === 'paid' && originalDoc?.status !== 'paid') data.paidAt = new Date().toISOString()
-        if (data.status !== 'paid') data.paidAt = null
+        const status = data.status ?? originalDoc?.status
+        if (status === 'paid' && originalDoc?.status !== 'paid') data.paidAt = new Date().toISOString()
+        // A cancelled sign-up keeps its paid date: that's how a refund that's owed is found.
+        if (status === 'awaiting_payment') data.paidAt = null
+        if (status !== 'cancelled') data.refundedAt = null
         return data
       },
     ],

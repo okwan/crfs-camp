@@ -1,7 +1,7 @@
 /**
  * Local test data. Run with: pnpm seed
  *
- * Creates (or updates) test accounts, a published 2027 season, three sample camps
+ * Creates (or updates) test accounts, a published 2027 season, the four weekly theme camps
  * in English and Chinese, and contact/donation settings. Safe to run again.
  * Refuses to run in production.
  *
@@ -26,61 +26,34 @@ const users = [
   { email: 'parent@crfs.test', name: 'Pat Parent', role: 'parent' },
 ] as const
 
+// The four weekly themes of summer 2027 (Monday to Friday, 9 a.m. to 1 p.m.). Theme names and
+// details are placeholders for CRFS to rename in the CMS.
+const theme = (n: number, zhNum: string, start: string, end: string, minAge: number, maxAge: number, price = 150, capacity = 30) => ({
+  en: {
+    name: `Theme ${n}`,
+    summary: `Week ${n} of camp: singing, dance and drama around this week’s theme.`,
+    location: 'Richmond (venue to be confirmed)',
+  },
+  zh: {
+    name: `主题${zhNum}`,
+    summary: `营会第 ${n} 周：围绕本周主题唱歌、跳舞和表演。`,
+    location: '列治文（场地待定）',
+  },
+  startDate: `${start}T16:00:00.000Z`,
+  endDate: `${end}T16:00:00.000Z`,
+  dailyStart: '09:00',
+  dailyEnd: '13:00',
+  minAge,
+  maxAge,
+  price,
+  capacity,
+})
+
 const camps = [
-  {
-    en: {
-      name: 'Junior Stars',
-      summary: 'First steps on stage: movement games, songs and a short group piece.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '小小明星营',
-      summary: '第一次登台：律动游戏、歌曲和一段小组表演。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-07-05T16:00:00.000Z',
-    endDate: '2027-07-09T16:00:00.000Z',
-    minAge: 6,
-    maxAge: 9,
-    price: 150,
-    capacity: 30,
-  },
-  {
-    en: {
-      name: 'Musical Theatre',
-      summary: 'Learn a short musical number with song, dance and lines.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '音乐剧营',
-      summary: '学习一段包含歌唱、舞蹈和台词的音乐剧片段。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-07-19T16:00:00.000Z',
-    endDate: '2027-07-23T16:00:00.000Z',
-    minAge: 9,
-    maxAge: 13,
-    price: 150,
-    capacity: 30,
-  },
-  {
-    en: {
-      name: 'Teen Performance Lab',
-      summary: 'Write and stage your own piece with our performance team.',
-      location: 'Richmond (venue to be confirmed)',
-    },
-    zh: {
-      name: '青少年表演工作坊',
-      summary: '与表演团队一起创作并排演自己的作品。',
-      location: '列治文（场地待定）',
-    },
-    startDate: '2027-08-09T16:00:00.000Z',
-    endDate: '2027-08-13T16:00:00.000Z',
-    minAge: 12,
-    maxAge: 17,
-    price: 180,
-    capacity: 24,
-  },
+  theme(1, '一', '2027-07-05', '2027-07-09', 6, 9),
+  theme(2, '二', '2027-07-12', '2027-07-16', 6, 12),
+  theme(3, '三', '2027-07-19', '2027-07-23', 9, 13),
+  theme(4, '四', '2027-07-26', '2027-07-30', 12, 17, 180, 24),
 ]
 
 // A sample week: [start, end, activity en, activity zh, place en, place zh]
@@ -92,50 +65,49 @@ const sampleWeek: { theme: [string, string]; items: Slot[] }[] = [
       ['09:00', '09:30', 'Drop-off and name tags', '签到、领取名牌', 'Front hall', '前厅'],
       ['09:30', '10:30', 'Warm-up games', '热身游戏', 'Main hall', '大厅'],
       ['10:30', '10:45', 'Snack break', '茶点时间', 'Main hall', '大厅'],
-      ['10:45', '12:00', 'Meet the performance team', '认识表演团队', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch (bring your own)', '午餐（请自备）', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Singing', '歌唱', 'Music room', '音乐室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['10:45', '11:45', 'Meet the performance team', '认识表演团队', 'Stage', '舞台'],
+      ['11:45', '12:30', 'Singing', '歌唱', 'Music room', '音乐室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Dance day', '舞蹈日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Learn the group dance', '学习集体舞', 'Main hall', '大厅'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Costumes and props', '服装和道具', 'Craft room', '手工室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Learn the group dance', '学习集体舞', 'Main hall', '大厅'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Costumes and props', '服装和道具', 'Craft room', '手工室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Acting day', '戏剧日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Scenes and lines', '排练场景和台词', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Park games', '公园游戏', 'Park next door', '隔壁公园'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Scenes and lines', '排练场景和台词', 'Stage', '舞台'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Park games', '公园游戏', 'Park next door', '隔壁公园'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Dress rehearsal', '彩排日'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Full run-through', '完整彩排', 'Stage', '舞台'],
-      ['12:00', '12:45', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['12:45', '14:30', 'Build-A-Star time', '创造明星时间', 'Music room', '音乐室'],
-      ['14:30', '15:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Full run-through', '完整彩排', 'Stage', '舞台'],
+      ['11:00', '11:15', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:15', '12:30', 'Build-A-Star time', '创造明星时间', 'Music room', '音乐室'],
+      ['12:30', '13:00', 'Pick-up', '接孩子', 'Front hall', '前厅'],
     ],
   },
   {
     theme: ['Showcase', '汇报演出'],
     items: [
       ['09:00', '09:30', 'Drop-off', '签到', 'Front hall', '前厅'],
-      ['09:30', '12:00', 'Final rehearsal', '最后排练', 'Stage', '舞台'],
-      ['12:00', '13:00', 'Lunch', '午餐', 'Fellowship room', '团契室'],
-      ['13:30', '14:30', 'Showcase for families', '家庭汇报演出', 'Stage', '舞台'],
-      ['14:30', '15:00', 'Pick-up and goodbyes', '接孩子、道别', 'Front hall', '前厅'],
+      ['09:30', '11:00', 'Final rehearsal', '最后排练', 'Stage', '舞台'],
+      ['11:00', '11:30', 'Snack break', '茶点时间', 'Main hall', '大厅'],
+      ['11:30', '12:30', 'Showcase for families', '家庭汇报演出', 'Stage', '舞台'],
+      ['12:30', '13:00', 'Pick-up and goodbyes', '接孩子、道别', 'Front hall', '前厅'],
     ],
   },
 ]
@@ -344,7 +316,8 @@ async function seed() {
     locale: 'en',
     data: {
       donate: {
-        zeffyUrl: 'https://www.zeffy.com/',
+        // The page CRFS's own site links to. Replace it in the CMS if CRFS moves it.
+        donationUrl: 'https://crfsrichmond.ca/donate/',
         cashChequeNote: 'Hand it to a camp leader, or mail it to CRFS.',
       },
     },
@@ -541,6 +514,106 @@ async function seed() {
     })
   }
   log(`${palette.length} sample photos in ${firstCamp.name}`)
+
+  // Sponsor page: what can be sponsored, with drawn placeholder photos, and sample sponsor logos.
+  // The words are a starting point for CRFS to edit; pictures and sponsors are marked SAMPLE.
+  const drawPictures = isLocalDb || Boolean(process.env.S3_BUCKET)
+  await payload.delete({ collection: 'sponsors', where: { name: { like: 'Sample' } } })
+  await payload.delete({ collection: 'media', where: { alt: { like: 'SAMPLE' } } })
+  const picture = async (svg: string, alt: string, name: string) => {
+    if (!drawPictures) return null
+    const data = await sharp(Buffer.from(svg)).png().toBuffer()
+    const doc = await payload.create({
+      collection: 'media',
+      locale: 'en',
+      data: { alt },
+      file: { data, mimetype: 'image/png', name, size: data.length },
+    })
+    return doc.id
+  }
+  const scene = (bg: [string, string], art: string, label: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+      <rect width="1200" height="900" fill="url(#g)"/>
+      <g fill="none" stroke="#1f1b29" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">${art}</g>
+      <text x="600" y="840" fill="#1f1b29" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle" opacity="0.7">${label}</text>
+    </svg>`
+  const art = {
+    camera: '<rect x="330" y="300" width="440" height="280" rx="40" fill="#fff"/><circle cx="550" cy="440" r="90" fill="#8fd3ea"/><rect x="770" y="350" width="120" height="180" rx="20" fill="#fec96b"/><circle cx="420" cy="240" r="60" fill="#f2b8c8"/><circle cx="560" cy="240" r="60" fill="#f2b8c8"/>',
+    mic: '<rect x="520" y="200" width="160" height="260" rx="80" fill="#fff"/><path d="M440 400 a160 160 0 0 0 320 0"/><path d="M600 560 v120 M500 690 h200"/><path d="M300 260 l60 30 M300 420 l60 -20 M900 260 l-60 30 M900 420 l-60 -20"/>',
+    shirt: '<path d="M440 220 l-180 90 60 140 80 -40 v330 h400 v-330 l80 40 60 -140 -180 -90 q-60 70 -160 0 z" fill="#fff"/><path d="M560 470 l40 -60 40 60 -40 60 z" fill="#f2b8c8"/>',
+    jacket: '<path d="M440 220 l-160 80 v460 h160 v-300 h320 v300 h160 v-460 l-160 -80 q-100 90 -160 0 q-60 90 -160 0 z" fill="#fff"/><path d="M600 300 v460" /><circle cx="680" cy="420" r="34" fill="#fec96b"/>',
+    lunch: '<rect x="300" y="360" width="600" height="300" rx="40" fill="#fff"/><path d="M300 470 h600 M600 360 v300"/><circle cx="450" cy="560" r="50" fill="#f2b8c8"/><rect x="660" y="400" width="200" height="50" rx="25" fill="#a9e0b8"/><path d="M480 360 q0 -110 120 -110 q120 0 120 110"/>',
+    fruit: '<circle cx="480" cy="480" r="150" fill="#fec96b"/><circle cx="720" cy="500" r="130" fill="#f2b8c8"/><path d="M480 330 q20 -80 90 -100 M720 370 q-10 -60 40 -100"/>',
+  }
+  const holo: [string, string][] = [['#8fd3ea', '#d9b8ef'], ['#f2b8c8', '#fdd98a'], ['#a9e0b8', '#b3c3f7']]
+  const ways = [
+    {
+      en: { title: 'Film equipment', body: 'Cameras, microphones and lights so the kids can film their own music videos and the final show, and families can watch it again at home.', cost: '$500 buys a camera and microphone kit' },
+      zh: { title: '拍摄器材', body: '摄像机、麦克风和灯光，让孩子们拍摄自己的音乐视频和结业演出，家人也可以在家重温。', cost: '$500 可购买一套摄像机和麦克风' },
+      photos: [['camera', 'SAMPLE: a camera on a tripod'], ['mic', 'SAMPLE: a stage microphone']],
+    },
+    {
+      en: { title: 'Team outfits', body: 'Matching T-shirts and show jackets for every camper and leader. Your logo can go on the sleeve.', cost: '$40 dresses one camper' },
+      zh: { title: '团队服装', body: '为每位营员和领袖准备统一的 T 恤和演出外套。您的标志可以印在袖子上。', cost: '$40 可为一位营员置装' },
+      photos: [['shirt', 'SAMPLE: a camp T-shirt'], ['jacket', 'SAMPLE: a show jacket']],
+    },
+    {
+      en: { title: 'Food', body: 'Healthy snacks and lunches for a full morning of singing and dancing, with allergy-safe choices.', cost: '$150 feeds the whole camp for a day' },
+      zh: { title: '食物', body: '健康的点心和午餐，让孩子们有力气唱歌跳舞一整个上午，并备有对过敏安全的选择。', cost: '$150 可供全营一天的饮食' },
+      photos: [['lunch', 'SAMPLE: a packed lunch box'], ['fruit', 'SAMPLE: a bowl of fruit']],
+    },
+  ]
+  const wayRows = []
+  for (const [i, w] of ways.entries()) {
+    const photos: number[] = []
+    for (const [j, [key, alt]] of w.photos.entries()) {
+      const id = await picture(scene(holo[i], art[key as keyof typeof art], 'SAMPLE PHOTO'), alt, `sample-sponsor-${i + 1}-${j + 1}.png`)
+      if (id) photos.push(id as number)
+    }
+    wayRows.push({ ...w.en, photos })
+  }
+  const page = await payload.updateGlobal({
+    slug: 'sponsor-page',
+    locale: 'en',
+    data: {
+      intro: 'Businesses, churches and families make camp possible. Pick something to sponsor and we’ll thank you on this page and at the final show.',
+      ways: wayRows,
+    },
+  })
+  await payload.updateGlobal({
+    slug: 'sponsor-page',
+    locale: 'zh',
+    data: {
+      intro: '企业、教会和家庭的支持让营会得以举办。选择一个赞助项目，我们会在这个页面和结业演出上向您致谢。',
+      ways: (page.ways ?? []).map((row, i) => ({ id: row.id, ...ways[i].zh })),
+    },
+  })
+  const sampleSponsors = [
+    ['Sample Bakery', '#fdd98a', 'Snacks for every camp day', '每天营会的点心'],
+    ['Sample Print Shop', '#8fd3ea', 'Team T-shirts', '团队 T 恤'],
+    ['Sample Family Foundation', '#f2b8c8', 'Film equipment', '拍摄器材'],
+    ['Sample Music Store', '#a9e0b8', 'Microphones', '麦克风'],
+  ] as const
+  for (const [i, [name, colour, gaveEn, gaveZh]] of sampleSponsors.entries()) {
+    const word = name.replace('Sample ', '')
+    const logo = await picture(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+        <circle cx="120" cy="150" r="84" fill="${colour}" stroke="#1f1b29" stroke-width="14"/>
+        <text x="120" y="176" font-family="sans-serif" font-size="80" font-weight="800" fill="#1f1b29" text-anchor="middle">${word[0]}</text>
+        <text x="236" y="140" font-family="sans-serif" font-size="46" font-weight="800" fill="#1f1b29">${word.split(' ')[0]}</text>
+        <text x="236" y="196" font-family="sans-serif" font-size="34" fill="#625b70">SAMPLE LOGO</text>
+      </svg>`,
+      `SAMPLE: ${name} logo`,
+      `sample-logo-${i + 1}.png`,
+    )
+    const doc = await payload.create({
+      collection: 'sponsors',
+      locale: 'en',
+      data: { name, logo: logo ?? undefined, gave: gaveEn, order: i, active: true },
+    })
+    await payload.update({ collection: 'sponsors', id: doc.id, locale: 'zh', data: { gave: gaveZh } })
+  }
+  log('sponsor page and sample sponsors')
 
   log(`done. Log in at /admin with any test account and the seed password`)
 }

@@ -57,6 +57,7 @@ const en = {
   noCamps: 'Camp dates will be announced soon.',
   ages: 'Ages',
   fee: 'Fee',
+  hours: 'Hours',
   contact: 'Contact',
   campEmail: 'Camp email',
   generalEmail: 'General inquiries',
@@ -65,7 +66,6 @@ const en = {
   donate: 'Donate',
   donateIntro: 'Your gift helps every child join in.',
   eTransfer: 'E-transfer',
-  zeffy: 'Donate online with Zeffy',
   cashCheque: 'Cash or cheque',
   language: 'Language',
 }
@@ -128,6 +128,7 @@ const zh: Dictionary = {
   noCamps: '营期日期即将公布。',
   ages: '年龄',
   fee: '费用',
+  hours: '时间',
   contact: '联系我们',
   campEmail: '夏令营邮箱',
   generalEmail: '一般查询',
@@ -136,7 +137,6 @@ const zh: Dictionary = {
   donate: '捐款',
   donateIntro: '您的捐款让每个孩子都能参加。',
   eTransfer: '电子转账',
-  zeffy: '通过 Zeffy 在线捐款',
   cashCheque: '现金或支票',
   language: '语言',
 }

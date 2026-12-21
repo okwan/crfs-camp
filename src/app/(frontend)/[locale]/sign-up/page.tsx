@@ -10,7 +10,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
-import { formatDate, formatRange } from '@/signup/dates'
+import { campStarted, formatDate, formatHours, formatRange } from '@/signup/dates'
 import { campsWithSpots, getPublishedSeason, signupWindow } from '@/signup/server'
 
 import { SignupForm, type CamperOption, type CampOption } from './SignupForm'
@@ -71,12 +71,14 @@ export default async function SignUpPage(props: {
       id: c.id,
       name: c.name,
       dates: formatRange(c.startDate, c.endDate, locale),
+      hours: formatHours(c, locale),
       ages:
         c.minAge != null || c.maxAge != null
           ? fill(t.agesShort, { min: c.minAge ?? '', max: c.maxAge ?? '' })
           : null,
       fee: c.price ?? null,
       spotsLeft: c.spotsLeft,
+      started: campStarted(c.startDate),
     }))
 
     const camperOptions: CamperOption[] = campersRes.docs.map((c) => ({

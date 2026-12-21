@@ -80,6 +80,11 @@ export type RosterEntry = {
   emergency: string
   status: Attendance['status'] | null
   markedAt: string | null
+  /** Copied from the signed paper sheet. */
+  dropOffTime: string
+  dropOffBy: string
+  pickUpTime: string
+  pickUpBy: string
 }
 
 /** Everyone signed up (not cancelled) for a camp, with their mark for one day. */
@@ -130,6 +135,10 @@ export async function getRoster(
           : '',
         status: mark?.status ?? null,
         markedAt: mark?.updatedAt ?? null,
+        dropOffTime: mark?.dropOffTime ?? '',
+        dropOffBy: mark?.dropOffBy ?? '',
+        pickUpTime: mark?.pickUpTime ?? '',
+        pickUpBy: mark?.pickUpBy ?? '',
       }
     })
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -195,4 +204,75 @@ export async function attendanceSheet(payload: Payload, camp: Camp) {
     })
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
   return [header, ...rows]
+}
+
+/**
+ * One row per camper per camp day with the times and names copied from the signed paper sheet,
+ * ready to import into Google Sheets or Excel. The paper stays the signed record.
+ */
+export async function signInLog(payload: Payload, camp: Camp) {
+  const dates = campDates(camp)
+  const [regs, marks] = await Promise.all([
+    payload.find({
+      collection: 'registrations',
+      where: { and: [{ camp: { equals: camp.id } }, { status: { not_equals: 'cancelled' } }] },
+      depth: 1,
+      pagination: false,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'attendance',
+      where: { camp: { equals: camp.id } },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+    }),
+  ])
+  const mark = new Map(marks.docs.map((m) => [`${idOf(m.registration)}|${m.date}`, m]))
+  const label = { present: 'Present', late: 'Late', absent: 'Absent' } as const
+  const campers = regs.docs
+    .filter((r) => typeof r.camper === 'object')
+    .map((r) => {
+      const camper = r.camper as Camper
+      return { id: r.id, name: `${camper.firstName} ${camper.lastName}`.trim() }
+    })
+    .sort((a, b) => a.name.localeCompare(b.name))
+
+  const header = [
+    'Date',
+    'Day',
+    'Camper',
+    'Roll call',
+    'Drop-off time',
+    'Signed in by',
+    'Pick-up time',
+    'Signed out by',
+    'Note',
+  ]
+  const rows = dates.flatMap((d) =>
+    campers.map((c) => {
+      const m = mark.get(`${c.id}|${d.date}`)
+      return [
+        d.date,
+        d.day,
+        c.name,
+        m ? label[m.status] : '',
+        m?.dropOffTime ?? '',
+        m?.dropOffBy ?? '',
+        m?.pickUpTime ?? '',
+        m?.pickUpBy ?? '',
+        m?.note ?? '',
+      ]
+    }),
+  )
+  return [header, ...rows]
+}
+
+/** The camp day a page should open on: the one asked for, else today, else the first day. */
+export function pickDate(dates: { date: string }[], asked: string | undefined, today = todayLocal()) {
+  return (
+    dates.find((d) => d.date === asked)?.date ??
+    dates.find((d) => d.date === today)?.date ??
+    dates[0].date
+  )
 }

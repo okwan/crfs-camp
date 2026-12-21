@@ -3,7 +3,11 @@ import * as migration_20261212_031146_storage_fields from './20261212_031146_sto
 import * as migration_20261213_230814_star_pictures from './20261213_230814_star_pictures';
 import * as migration_20261214_170436_signup_search from './20261214_170436_signup_search';
 import * as migration_20261214_170901_update_email_default from './20261214_170901_update_email_default';
-import * as migration_20261220_183824_star_profiles from './20261220_183824_star_profiles';
+import * as migration_20261220_184156_camp_hours_calendar from './20261220_184156_camp_hours_calendar';
+import * as migration_20261220_191800_sponsors from './20261220_191800_sponsors';
+import * as migration_20261220_194336_paper_sign_in from './20261220_194336_paper_sign_in';
+import * as migration_20261221_223729_refunds from './20261221_223729_refunds';
+import * as migration_20261221_225947_star_profiles from './20261221_225947_star_profiles';
 
 export const migrations = [
   {
@@ -32,8 +36,28 @@ export const migrations = [
     name: '20261214_170901_update_email_default',
   },
   {
-    up: migration_20261220_183824_star_profiles.up,
-    down: migration_20261220_183824_star_profiles.down,
-    name: '20261220_183824_star_profiles'
+    up: migration_20261220_184156_camp_hours_calendar.up,
+    down: migration_20261220_184156_camp_hours_calendar.down,
+    name: '20261220_184156_camp_hours_calendar',
+  },
+  {
+    up: migration_20261220_191800_sponsors.up,
+    down: migration_20261220_191800_sponsors.down,
+    name: '20261220_191800_sponsors',
+  },
+  {
+    up: migration_20261220_194336_paper_sign_in.up,
+    down: migration_20261220_194336_paper_sign_in.down,
+    name: '20261220_194336_paper_sign_in',
+  },
+  {
+    up: migration_20261221_223729_refunds.up,
+    down: migration_20261221_223729_refunds.down,
+    name: '20261221_223729_refunds',
+  },
+  {
+    up: migration_20261221_225947_star_profiles.up,
+    down: migration_20261221_225947_star_profiles.down,
+    name: '20261221_225947_star_profiles'
   },
 ];

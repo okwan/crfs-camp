@@ -20,13 +20,20 @@ const PASSWORD = 'camp2027!'
 
 // Known harmless noise: Playwright's screenshot caret hiding, dev-only messages, and
 // WebGL warnings from the software GPU in headless Chromium.
-const IGNORED = [/caret-color/i, /Download the React DevTools/i, /\[HMR\]/, /\[Fast Refresh\]/, /WebGL|GPU stall|GL_/i]
+const IGNORED = [
+  /caret-color/i,
+  /Download the React DevTools/i,
+  /\[HMR\]/,
+  /\[Fast Refresh\]/,
+  /WebGL|GPU stall|GL_/i,
+]
 
 function watchErrors(page: Page) {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(`script error: ${e.message}`))
   page.on('console', (m) => {
-    if (m.type() === 'error' && !IGNORED.some((r) => r.test(m.text()))) errors.push(`console: ${m.text()}`)
+    if (m.type() === 'error' && !IGNORED.some((r) => r.test(m.text())))
+      errors.push(`console: ${m.text()}`)
   })
   return errors
 }
@@ -53,12 +60,75 @@ async function sidewaysOverflow(page: Page) {
         p = p.parentElement
       }
       if (clipped) continue
-      const cls = typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''
+      const cls =
+        typeof el.className === 'string' && el.className
+          ? `.${el.className.trim().split(/\s+/).join('.')}`
+          : ''
       out.push(`${el.tagName.toLowerCase()}${cls} (right edge ${Math.round(r.right)}px > ${vw}px)`)
       if (out.length >= 8) break
     }
     return { scrollWidth: document.documentElement.scrollWidth, width: vw, elements: out }
   })
+}
+
+/**
+ * Text that spills out of its own box and prints over its neighbours, like a long value in a
+ * narrow column of a stat row (the camp list's Ages / Fee / Spots). Looks at every element that
+ * holds text itself; ones that clip or scroll their content on purpose are left out.
+ */
+async function spilledText(page: Page) {
+  return page.evaluate(() => {
+    const out: string[] = []
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('main *'))) {
+      const own = Array.from(el.childNodes).some(
+        (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim(),
+      )
+      if (!own || el.closest('svg, canvas, .visually-hidden, [aria-hidden="true"], .cal-frame'))
+        continue
+      const s = getComputedStyle(el)
+      if (s.display === 'inline' || s.display === 'contents' || s.overflowX !== 'visible') continue
+      if (el.getBoundingClientRect().width === 0) continue
+      if (el.scrollWidth > el.clientWidth + 2) {
+        const cls =
+          typeof el.className === 'string' && el.className
+            ? `.${el.className.trim().split(/\s+/).join('.')}`
+            : ''
+        out.push(
+          `${el.tagName.toLowerCase()}${cls} "${el.textContent!.trim().slice(0, 40)}" (${el.scrollWidth}px in ${el.clientWidth}px)`,
+        )
+      }
+      if (out.length >= 8) break
+    }
+    return out
+  })
+}
+
+/** Siblings in these rows must not sit on top of each other. */
+const ROWS = ['.act-facts', '.act-date', '.camp-option-body', '.camp-option-side', '.cal-weeks']
+
+async function overlappingRowItems(page: Page) {
+  return page.evaluate((rows) => {
+    const out: string[] = []
+    for (const row of Array.from(document.querySelectorAll(rows.join(',')))) {
+      const kids = Array.from(row.children).filter((k) => {
+        const r = k.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 && !k.matches('.visually-hidden')
+      })
+      for (let i = 0; i < kids.length; i++) {
+        for (let j = i + 1; j < kids.length; j++) {
+          const a = kids[i].getBoundingClientRect()
+          const b = kids[j].getBoundingClientRect()
+          const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+          const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+          if (w > 2 && h > 2)
+            out.push(
+              `${row.className}: "${kids[i].textContent!.trim().slice(0, 25)}" overlaps "${kids[j].textContent!.trim().slice(0, 25)}"`,
+            )
+        }
+      }
+    }
+    return out
+  }, ROWS)
 }
 
 /** Saves a screenshot in test-results (kept after the run) and attaches it to the report. */
@@ -68,7 +138,13 @@ async function shot(page: Page, testInfo: TestInfo, name: string, fullPage = fal
   await testInfo.attach(name, { path, contentType: 'image/png' })
 }
 
-async function checkPage(page: Page, testInfo: TestInfo, path: string, name: string, errors: string[]) {
+async function checkPage(
+  page: Page,
+  testInfo: TestInfo,
+  path: string,
+  name: string,
+  errors: string[],
+) {
   const res = await page.goto(`${BASE}${path}`)
   expect(res?.status(), `${path} loads`).toBeLessThan(400)
   await page.waitForLoadState('networkidle').catch(() => {})
@@ -77,21 +153,38 @@ async function checkPage(page: Page, testInfo: TestInfo, path: string, name: str
   const overflow = await sidewaysOverflow(page)
   expect(overflow, `${path} scrolls sideways: ${JSON.stringify(overflow)}`).toBeNull()
   // Every menu link shows in full (the menu clips them, so the check above can't see this).
-  const cut = await page.locator('header nav a').evaluateAll((links) =>
-    links
-      .filter((a) => a.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
-      .map((a) => a.textContent),
-  )
+  const cut = await page
+    .locator('header nav a')
+    .evaluateAll((links) =>
+      links
+        .filter((a) => a.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+        .map((a) => a.textContent),
+    )
   expect(cut, `${path}: menu links cut off at the edge`).toEqual([])
+  expect(await spilledText(page), `${path}: text spills out of its box`).toEqual([])
+  expect(await overlappingRowItems(page), `${path}: items in a row overlap`).toEqual([])
   expect(errors, `${path} has errors`).toEqual([])
 }
 
 async function logIn(page: Page, email: string) {
-  const res = await page.request.post(`${BASE}/api/users/login`, { data: { email, password: PASSWORD } })
+  const res = await page.request.post(`${BASE}/api/users/login`, {
+    data: { email, password: PASSWORD },
+  })
   expect(res.ok(), `log in as ${email}`).toBeTruthy()
 }
 
-const PUBLIC_PAGES = ['', '/sign-in', '/schedule', '/star', '/watch', '/donate', '/contact', '/privacy', '/terms']
+const PUBLIC_PAGES = [
+  '',
+  '/sign-in',
+  '/schedule',
+  '/star',
+  '/watch',
+  '/donate',
+  '/sponsor',
+  '/contact',
+  '/privacy',
+  '/terms',
+]
 
 test.describe('Phone: public pages', () => {
   for (const locale of LOCALES) {
@@ -100,7 +193,13 @@ test.describe('Phone: public pages', () => {
         const errors = watchErrors(page)
         // The start-up screen shows once per visit; skip it so the screenshot shows the page.
         await page.addInitScript(() => sessionStorage.setItem('crfs-intro-seen', '1'))
-        await checkPage(page, testInfo, `/${locale}${p}`, `${locale}${p.replace(/\//g, '-') || '-home'}`, errors)
+        await checkPage(
+          page,
+          testInfo,
+          `/${locale}${p}`,
+          `${locale}${p.replace(/\//g, '-') || '-home'}`,
+          errors,
+        )
       })
     }
   }
@@ -127,9 +226,14 @@ test.describe('Phone: public pages', () => {
 // seeded accounts (two logins of one account at the same instant can drop one session).
 const ACCOUNTS = {
   iphone: { parent: 'parent@crfs.test', staff: 'leader@crfs.test', star: 'wei.zhang@crfs.test' },
-  android: { parent: 'maria.santos@crfs.test', staff: 'organizer@crfs.test', star: 'grace.lee@crfs.test' },
+  android: {
+    parent: 'maria.santos@crfs.test',
+    staff: 'organizer@crfs.test',
+    star: 'grace.lee@crfs.test',
+  },
 } as const
-const accounts = (testInfo: TestInfo) => ACCOUNTS[testInfo.project.name === 'android' ? 'android' : 'iphone']
+const accounts = (testInfo: TestInfo) =>
+  ACCOUNTS[testInfo.project.name === 'android' ? 'android' : 'iphone']
 
 test.describe('Phone: signed-in flows', () => {
   test.skip(!LOCAL, 'Signed-in flows only run against a local seeded site')
@@ -138,11 +242,16 @@ test.describe('Phone: signed-in flows', () => {
     if (!LOCAL) return
     // Loaded here, not at the top: it opens the database, which a live-site run doesn't have.
     const { removeFamilies } = await import('../helpers/seedUser')
-    await removeFamilies('@example.test', new RegExp(`^phone-.*-${testInfo.project.name}@example\\.test$`))
+    await removeFamilies(
+      '@example.test',
+      new RegExp(`^phone-.*-${testInfo.project.name}@example\\.test$`),
+    )
   })
 
   for (const locale of LOCALES) {
-    test(`${locale}: a parent's account, ticket, schedule and photos`, async ({ page }, testInfo) => {
+    test(`${locale}: a parent's account, ticket, schedule and photos`, async ({
+      page,
+    }, testInfo) => {
       const errors = watchErrors(page)
       await logIn(page, accounts(testInfo).parent)
       await checkPage(page, testInfo, `/${locale}/account`, `${locale}-account-parent`, errors)
@@ -162,7 +271,11 @@ test.describe('Phone: signed-in flows', () => {
       await expect(page.locator('dialog.lightbox')).toBeVisible()
       // The big photo actually loads.
       await expect
-        .poll(() => page.locator('dialog.lightbox img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
+        .poll(() =>
+          page
+            .locator('dialog.lightbox img')
+            .evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth),
+        )
         .toBeGreaterThan(0)
       await shot(page, testInfo, `${locale}-photo-open`)
       // The close button must be reachable on a phone screen.
@@ -263,7 +376,6 @@ test.describe('Phone: signed-in flows', () => {
       await shot(page, testInfo, `${locale}-signup-ticket`, true)
       expect(await sidewaysOverflow(page)).toBeNull()
       expect(errors).toEqual([])
-
     })
   }
 

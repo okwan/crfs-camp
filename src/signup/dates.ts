@@ -18,6 +18,12 @@ export const formatRange = (start: string, end: string, locale: Locale) =>
 export const daysUntil = (iso: string) =>
   Math.ceil((new Date(iso).getTime() - Date.now()) / (24 * 60 * 60 * 1000))
 
+/** True from the camp's first day (Vancouver time) on: families can no longer sign up for it themselves. */
+export const campStarted = (startIso: string, now = Date.now()) => {
+  const day = (d: string | number) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ })
+  return day(startIso) <= day(now)
+}
+
 /** Whole years old on a given day. Dates of birth are stored as midnight UTC of the day. */
 export const ageOn = (dateOfBirth: string, onIso: string) => {
   const dob = new Date(dateOfBirth)
@@ -41,3 +47,9 @@ export const formatTime = (hhmm: string, locale: Locale) => {
 /** The calendar date of camp day n (1 = the start date), as an ISO string. */
 export const campDay = (startIso: string, n: number) =>
   new Date(new Date(startIso).getTime() + (n - 1) * 24 * 60 * 60 * 1000).toISOString()
+
+/** A camp's daily hours, like '9:00 a.m. – 1:00 p.m.' (9:00–13:00 unless the CMS says otherwise). */
+export const formatHours = (
+  camp: { dailyStart?: string | null; dailyEnd?: string | null },
+  locale: Locale,
+) => `${formatTime(camp.dailyStart || '09:00', locale)} – ${formatTime(camp.dailyEnd || '13:00', locale)}`
