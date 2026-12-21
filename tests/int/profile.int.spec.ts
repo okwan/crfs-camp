@@ -7,14 +7,14 @@ import { dailyReport, dayBounds, familyCamper, getUnlockDays, pickDay, profileLo
 
 import { cleanUp, makeFamily, makeUser, seededCamp, signInAs, testPayload } from './helpers'
 
-// The seed puts Junior Stars on 2027-07-05..09 and unlocks the crown on 07-05, headphones on 07-06.
+// The seed puts Theme 1 on 2027-07-05..09 and unlocks the crown on 07-05, headphones on 07-06.
 describe('star profiles and daily reports', () => {
   let camp: Camp
   let parent: User
   let camper: Camper
   let reg: { id: number }
   beforeAll(async () => {
-    camp = await seededCamp('Junior Stars')
+    camp = await seededCamp('Theme 1')
     ;({ parent, camper, reg } = await makeFamily(camp, { status: 'paid' }))
   })
   afterAll(cleanUp)
