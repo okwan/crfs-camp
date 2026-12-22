@@ -2,8 +2,8 @@
  * Sculpts the Build-A-Star characters and saves them to public/models/stars, small enough for
  * phones (each file is about as big as a photo thumbnail).
  *
- *   pnpm bake:stars            everything (about a minute and a half)
- *   pnpm bake:stars hair-bob   just the named files
+ *   pnpm bake:stars            everything (about three minutes)
+ *   pnpm bake:stars hair-bob-boy   just the named files
  *
  * After changing how the star looks, also move VERSION in src/star/shotCache.ts and
  * LOOK_SINCE in src/star/pictureUrl.ts so old saved pictures are not reused.
@@ -18,10 +18,11 @@ import {
   extraModel,
   HAIR,
   hairModel,
-  JOINTS,
+  joints,
   OUTFITS,
   outfitModel,
   shadersOf,
+  type Body,
   type Model,
 } from './shapes'
 
@@ -120,8 +121,10 @@ function pack(model: Model) {
 }
 
 const jobs: Record<string, () => Model> = {}
-for (const id of HAIR) jobs[`hair-${id}`] = () => hairModel(id)
-for (const id of OUTFITS) jobs[`outfit-${id}`] = () => outfitModel(id)
+for (const body of ['girl', 'boy'] as const) {
+  for (const id of HAIR) jobs[`hair-${id}-${body}`] = () => hairModel(id, body)
+  for (const id of OUTFITS) jobs[`outfit-${id}-${body}`] = () => outfitModel(id, body)
+}
 for (const id of EXTRAS) jobs[`extra-${id}`] = () => extraModel(id)
 
 async function main() {
@@ -134,10 +137,11 @@ async function main() {
     await writeFile(`${OUT}/${name}.bin`, file)
     console.log(name, `${tris} triangles`, `${Math.round(file.length / 1024)} KB`)
   }
-  const joints = Object.fromEntries(Object.entries(JOINTS).map(([k, v]) => [k, v.map(round4)]))
+  const places = (body: Body) =>
+    Object.fromEntries(Object.entries(joints(body)).map(([k, v]) => [k, v.map(round4)]))
   await writeFile(
     'src/components/three/idolJoints.json',
-    `${JSON.stringify({ joints, scale: SCALE }, null, 2)}\n`,
+    `${JSON.stringify({ girl: places('girl'), boy: places('boy'), scale: SCALE }, null, 2)}\n`,
   )
 }
 

@@ -48,7 +48,7 @@ describe('camp updates by email', () => {
     expect(toEn).toHaveLength(1)
     expect(toEn[0].html).toContain('<p>Indoors today.</p><p>Bring shoes.</p>')
     expect(toEn[0].text).toContain('Theme 4')
-    expect(toZh).toHaveLength(1) // in English: the Chinese text wasn't written yet when it went out
+    expect(toZh).toHaveLength(1) // once, however many languages the update has
 
     // Saving again never re-sends.
     await payload.update({ collection: 'updates', id: update.id, data: { urgent: false }, overrideAccess: true })

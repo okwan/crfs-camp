@@ -28,7 +28,10 @@ type Piece = {
 export type StarModel = { pieces: Piece[]; spots: Record<string, V3> }
 
 const S = rig.scale
-const REST = rig.joints as unknown as Record<string, V3>
+const bodyOf = (look: Look) => (look.body === 'boy' ? 'boy' : 'girl')
+/** Where the joints are. Boys' shoulders are wider; everything else is the same. */
+const RIGS = rig as unknown as Record<'girl' | 'boy', Record<string, V3>>
+const REST = RIGS.girl
 /** Head measurements, from shapes.ts. */
 const HEAD_Y = 1.66 * S
 const FACE_W = 0.47 * 1.15 * S
@@ -106,8 +109,8 @@ const loads = new Map<string, Promise<void>>()
 
 /** The files a look is made of. */
 export const filesFor = (look: Look) => [
-  `hair-${look.hairStyle ?? 'curly'}`,
-  `outfit-${look.outfitStyle ?? 'tee'}`,
+  `hair-${look.hairStyle ?? 'curly'}-${bodyOf(look)}`,
+  `outfit-${look.outfitStyle ?? 'tee'}-${bodyOf(look)}`,
   ...(look.accessory && look.accessory !== 'none' ? [`extra-${look.accessory}`] : []),
 ]
 
@@ -385,6 +388,7 @@ function seat(mesh: THREE.Object3D, id: string, spots: StarModel['spots']) {
 /** Puts the figure on a bodyless code character and lines the joints up with it. */
 export function wearIdol(c: Character, look: Required<Look>) {
   const [hair, outfit, extra] = filesFor(look).map((f) => models.get(f)!)
+  const own = RIGS[bodyOf(look)]
   const j = c.joints
   const put = (name: JointName, at: V3, parent: V3 = [0, 0, 0]) =>
     j[name].position.set(at[0] - parent[0], at[1] - parent[1], at[2] - parent[2])
@@ -395,7 +399,7 @@ export function wearIdol(c: Character, look: Required<Look>) {
   c.neck.position.set(0, 0, 0)
   put('head', REST.head, REST.spine)
   for (const s of ['l', 'r'] as const) {
-    const at = (n: string) => (s === 'l' ? REST[`l${n}`] : flip(REST[`l${n}`]))
+    const at = (n: string) => (s === 'l' ? own[`l${n}`] : flip(own[`l${n}`]))
     put(`${s}Sh`, at('Sh'), REST.spine)
     put(`${s}El`, at('El'), at('Sh'))
     put(`${s}Hand`, at('Hand'), at('El'))

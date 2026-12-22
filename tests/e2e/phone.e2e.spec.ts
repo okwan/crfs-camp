@@ -287,6 +287,8 @@ test.describe('Phone: signed-in flows', () => {
     })
 
     test(`${locale}: a parent opens their child's star and daily report`, async ({ page }, testInfo) => {
+      // Two pages with the 3D star, drawn by a software GPU, take most of 30 s in CI.
+      test.slow()
       const errors = watchErrors(page)
       await logIn(page, accounts(testInfo).parent)
       await page.goto(`${BASE}/${locale}/account`)

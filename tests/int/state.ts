@@ -6,9 +6,15 @@ export const replaceHeaders = (h: Headers) => {
   headers = h
 }
 
-const pending: Promise<unknown>[] = []
-export const trackBackground = (p: Promise<unknown>) => pending.push(p.catch(() => {}))
-/** Waits for work started with runInBackground. */
+const waiting: (() => unknown)[] = []
+export const queueBackground = (work: () => unknown) => void waiting.push(work)
+/** Does the work queued with runInBackground, the way Next.js does once the response is sent. */
 export async function settleBackground() {
-  while (pending.length) await pending.shift()
+  while (waiting.length) {
+    try {
+      await waiting.shift()!()
+    } catch {
+      // runInBackground reports its own errors
+    }
+  }
 }
