@@ -2146,8 +2146,8 @@ label.kid-form-head {
   padding-block: 1.5rem 3rem;
 }
 
-/* Wide screens: the list on the left, the paper sheet and downloads beside it.
-   Phones: paper sheet, list, downloads. */
+/* Phones: the list first, then the paper sheet and downloads.
+   Wide screens: the paper sheet and downloads sit beside the list. */
 .rollcall-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2315,7 +2315,7 @@ label.kid-form-head {
 .mark-present[aria-pressed='true'] {
   background: var(--leaf);
   border-color: var(--leaf);
-  color: var(--ok-ink);
+  color: var(--ink);
 }
 
 .mark-late[aria-pressed='true'] {
@@ -6795,5 +6795,50 @@ body::after {
   .report-plan li {
     grid-template-columns: 5.25rem 1fr;
     gap: 0.5rem;
+  }
+}
+
+/* Phones: tight space above the list, finger-size links, and day tabs that
+   scroll off the screen's edge instead of being cut short of it. */
+@media (max-width: 860px) {
+  .rollcall-body {
+    padding-top: 1rem;
+  }
+
+  .day-tabs {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+  }
+
+  .paper-links,
+  .rollcall-download {
+    row-gap: 0;
+  }
+
+  .paper-links a,
+  .rollcall-download a,
+  .camper-details dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .camper-details dl div {
+    align-items: center;
+  }
+
+  .camper-details summary {
+    padding-block: 0.6rem;
+    padding-right: 1.5rem;
+  }
+
+  .camper-row {
+    padding-bottom: 0.35rem;
+  }
+
+  .rollcall-bar {
+    row-gap: 0;
+    padding-block: 0.5rem;
   }
 }

@@ -74,15 +74,15 @@ export default async function RollCallPage(props: {
             <ScrollCurrentIntoView selector=".day-tabs [aria-current='page']" />
         </PageHead>
         <div className="wrap rollcall-body rollcall-columns">
+          <div className="rollcall-main">
+            <RollCall key={date} locale={locale} campId={camp.id} date={date} roster={roster} t={t} />
+          </div>
           <div className="paper-panel">
             <p>{t.paperNote}</p>
             <p className="paper-links">
               <Link href={`/${locale}/attendance/${camp.id}/sheet?date=${date}`}>{t.printSheet}</Link>
               <Link href={`/${locale}/attendance/${camp.id}/paper?date=${date}`}>{t.enterSheet}</Link>
             </p>
-          </div>
-          <div className="rollcall-main">
-            <RollCall key={date} locale={locale} campId={camp.id} date={date} roster={roster} t={t} />
           </div>
           <p className="rollcall-download">
             <a href={`/${locale}/attendance/${camp.id}/export`} download>
