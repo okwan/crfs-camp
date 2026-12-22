@@ -2,14 +2,13 @@ import { test, expect, type Page } from '@playwright/test'
 
 // Needs the sample data from `pnpm seed` (six sample photos in Theme 1).
 
+/** By password: a second sign-in link within a minute isn't sent, so a retry could never get in by link. */
 async function signIn(page: Page, email: string) {
-  await page.goto('http://localhost:3000/en/sign-in')
-  await page.fill('#email', email)
-  await page.click('button[type=submit]')
-  const link = await page.locator('.dev-note a').getAttribute('href')
-  await page.goto(link!)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(/\/en\/account$/)
+  const login = await page.context().request.post('http://localhost:3000/api/users/login', {
+    data: { email, password: 'camp2027!' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('http://localhost:3000/en/account')
 }
 
 test.describe('Photo album', () => {
@@ -17,11 +16,12 @@ test.describe('Photo album', () => {
   test.describe.configure({ mode: 'serial' })
 
   test('a family sees their camp’s album and opens a photo', async ({ page }) => {
-    await signIn(page, 'grace.lee@crfs.test') // each spec uses its own family: sign-in links replace each other
+    await signIn(page, 'grace.lee@crfs.test') // each spec uses its own family
     await page.getByRole('link', { name: 'Camp photos' }).click()
-    await expect(page).toHaveURL(/\/en\/photos$/)
+    // The dev server builds each page on its first visit, which can take over 5 s on CI.
+    await expect(page).toHaveURL(/\/en\/photos$/, { timeout: 20_000 })
     await page.getByRole('link', { name: /Theme 1/ }).click()
-    await expect(page).toHaveURL(/\/en\/photos\/\d+$/)
+    await expect(page).toHaveURL(/\/en\/photos\/\d+$/, { timeout: 20_000 })
     await expect(page.locator('.uploader')).toHaveCount(0) // families can't upload
     await expect(page.locator('.photo-grid li').first()).toBeVisible()
     const count = await page.locator('.photo-grid li').count()
