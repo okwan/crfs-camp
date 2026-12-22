@@ -46,6 +46,9 @@ export type Model = {
   spots: Record<string, V3>
 }
 
+/** Girls and boys get their own cut of every hair style and outfit. */
+export type Body = 'girl' | 'boy'
+
 const { sin, cos, PI, abs, min, max, hypot } = Math
 
 // ---------- the figure's measurements ----------
@@ -53,7 +56,9 @@ const HEAD: V3 = [0, 1.66, 0]
 const HEAD_R: V3 = [0.47, 0.455, 0.445]
 const [HX, HY] = HEAD
 const NECK = 1.2
-const SHOULDER: V3 = [0.185, 1.07, 0]
+const SHOULDER = 1.07
+/** How far out the shoulders are. */
+const WIDE = { girl: 0.18, boy: 0.208 }
 const ELBOW = 0.835
 const HAND = 0.62
 const HIP = 0.62
@@ -67,17 +72,17 @@ const LEG = [0.092, 0.074, 0.06]
 /** The painted eyes' middles (idolFace.ts paints them here). */
 const EYE: [number, number] = [0.186, HY - 0.089]
 
-export const JOINTS: Record<string, V3> = {
+export const joints = (body: Body): Record<string, V3> => ({
   center: [0, HIP + 0.1, 0],
   hips: [0, HIP + 0.02, 0],
   spine: [0, HIP + 0.06, 0],
   head: [0, NECK + 0.02, 0],
-  lSh: SHOULDER,
-  lEl: [SHOULDER[0], ELBOW, 0],
-  lHand: [SHOULDER[0], HAND, 0],
+  lSh: [WIDE[body], SHOULDER, 0],
+  lEl: [WIDE[body], ELBOW, 0],
+  lHand: [WIDE[body], HAND, 0],
   lHip: [LEG_X, HIP, 0],
   lKn: [LEG_X, KNEE, 0],
-}
+})
 
 // ---------- head ----------
 const headBall = join(0.16, ball(HEAD, HEAD_R), ball([0, HY - 0.17, 0.06], [0.335, 0.265, 0.34]))
@@ -181,8 +186,24 @@ const back = (end: number, r = 0.105) =>
     lay([70, a], [end + ((a * 7) % 11) - 5, a], r, { lift: 0.01, middle: 0.55, start: 0.8 }),
   )
 
+/** Hair combed back off the forehead. */
+const combedBack = () =>
+  [-60, -40, -20, 0, 20, 40, 60].map((a) =>
+    lay([31 - abs(a) * 0.34, a], [84, a * 1.5], 0.115, { lift: 0.03, middle: 0.6, start: 0.12 }),
+  )
+/** Short hair round the back, above the neck. */
+const shortBack = () => back(-14, 0.085)
+
 /** Curls spread evenly over the head, clear of the face. */
-function curls(count: number, r: number, out: number, hairline: number, low: number) {
+function curls(
+  count: number,
+  r: number,
+  out: number,
+  hairline: number,
+  low: number,
+  /** Short curls low down, growing longer toward the top. */
+  faded = false,
+) {
   const list: Shape[] = []
   for (let i = 0; i < count; i++) {
     const y = 1 - (i / (count - 1)) * 1.6
@@ -193,8 +214,13 @@ function curls(count: number, r: number, out: number, hairline: number, low: num
     const side = abs(round)
     if (side < 72 && up < hairline - side * 0.2) continue
     if (up < low || (side >= 72 && side < 94 && up < -14)) continue
-    const size = r + ((i * 7) % 5) * 0.008
-    const c = onHair(up, round, up < 45 && side < 72 ? out * 0.55 : out)
+    const long = faded ? smoothstep(low - 12, 62, up) : 1
+    const size = (r + ((i * 7) % 5) * 0.008) * lerp(0.62, 1, long)
+    const c = onHair(
+      up,
+      round,
+      (up < 45 && side < 72 && !faded ? out * 0.55 : out) * long - (1 - long) * 0.045,
+    )
     list.push(ball(c, [size, size, size]))
   }
   return list
@@ -243,15 +269,129 @@ export const HAIR = [
   'bob',
 ] as const
 
-export function hairModel(style: (typeof HAIR)[number]): Model {
+export function hairModel(style: (typeof HAIR)[number], body: Body): Model {
+  const boy = body === 'boy'
   let locks: Shape[] = []
   let melt = 0.026
   const tails: ReturnType<typeof tail>[] = []
   let tie: Shape | null = null
   let longest = 0.42
-  switch (style) {
+  /** Where the bun sits, for styles with one. */
+  const knot = { up: 78, r: 0.165 }
+  /** Cut short at the sides, with the ears showing. */
+  let cropped = boy
+  switch (boy ? `${style}-boy` : style) {
+    case 'short-boy':
+      // Short sides, longer on top and brushed up to one side.
+      locks = [
+        ...(
+          [
+            [-50, 13, 0.09],
+            [-32, 22, 0.11],
+            [-10, 27, 0.12],
+            [14, 25, 0.12],
+            [38, 16, 0.105],
+          ] as Fringe
+        ).map(([a, b, r]) => lay([76, a * 0.4 - 50], [b, a + 8], r, { lift: 0.075 })),
+        ...shortBack(),
+      ]
+      break
+    case 'curly-boy':
+      melt = 0.022
+      locks = curls(170, 0.08, 0.1, 27, 2, true)
+      break
+    case 'afro-boy':
+      melt = 0.022
+      locks = curls(190, 0.088, 0.24, 28, 4, true)
+      break
+    case 'long-boy':
+      // To the shoulders, parted in the middle and tucked behind the ears.
+      longest = 0.62
+      locks = [1, -1].flatMap((k) => [
+        lay([80, k * 10], [10, k * 60], 0.12, { lift: 0.03 }),
+        lay([74, k * 30], [-12, k * 74], 0.11, { lift: 0.02 }),
+      ])
+      for (const a of [102, 122, 142, 162, 180, 198, 218, 238, 258]) {
+        const c = onHair(-24, a, 0.0)
+        const end = HY - 0.63 + ((a * 13) % 7) * 0.014
+        locks.push(
+          curve(
+            [
+              onHair(66, a, -0.05),
+              onHair(16, a, -0.03),
+              c,
+              [c[0] * 0.95, lerp(c[1], end, 0.5), c[2] * 0.92 - 0.02],
+              [c[0] * 1.08, end, c[2] * 1.02 - 0.03],
+            ],
+            [0.07, 0.1, 0.105, 0.085, 0.014],
+          ),
+        )
+      }
+      break
+    case 'bun-boy': {
+      knot.up = 66
+      knot.r = 0.13
+      locks = [...combedBack(), ...shortBack(), bun(onHair(knot.up, 180, 0.1), knot.r)]
+      tie = placed(ring([0, 0, 0], 0.09, 0.03), onHair(knot.up, 180, 0.01), [-0.45, 0, 0])
+      break
+    }
+    case 'pigtails-boy':
+      // Two short tufts.
+      locks = [...fringe(SHORT_FRINGE), ...shortBack()]
+      tails.push(tail(44, 96, 1, 0.42, 0.6), tail(44, -96, -1, 0.42, 0.6))
+      break
+    case 'ponytail-boy':
+      locks = [...combedBack(), ...shortBack()]
+      tails.push(tail(56, 128, 1, 0.6, 0.72))
+      break
+    case 'spiky-boy':
+      locks = [
+        ...fringe([
+          [-46, 14, 0.09],
+          [-24, 23, 0.11],
+          [2, 26, 0.115],
+          [28, 21, 0.11],
+          [48, 12, 0.09],
+        ]),
+        ...shortBack(),
+        ...[
+          [48, -34, 0.24, 0.1],
+          [54, -2, 0.3, 0.115],
+          [48, 32, 0.25, 0.105],
+          [74, -60, 0.32, 0.12],
+          [80, 30, 0.36, 0.125],
+          [58, 74, 0.24, 0.105],
+          [54, -80, 0.22, 0.1],
+          [66, 140, 0.27, 0.11],
+          [58, 190, 0.24, 0.105],
+          [64, 235, 0.27, 0.11],
+          [34, 120, 0.14, 0.085],
+          [34, 165, 0.14, 0.085],
+          [34, 205, 0.14, 0.085],
+          [34, 245, 0.14, 0.085],
+        ].map(([up, a, h, r]) =>
+          curve(
+            [onHair(up, a, -0.09), onHair(up + 2, a + 4, h * 0.45), onHair(up + 7, a + 10, h)],
+            [r, r * 0.68, 0.012],
+          ),
+        ),
+      ]
+      break
+    case 'bob-boy':
+      // Curtains: parted in the middle, falling to the cheekbones.
+      cropped = false
+      locks = [
+        ...[1, -1].flatMap((k) => [
+          lay([82, k * 6], [4, k * 42], 0.12, { lift: 0.05 }),
+          lay([80, k * 22], [-12, k * 62], 0.12, { lift: 0.04 }),
+          lay([74, k * 44], [-20, k * 82], 0.11, { lift: 0.03 }),
+        ]),
+        ...back(-24, 0.11),
+      ]
+      break
     case 'short':
-      locks = [...fringe(SHORT_FRINGE), ...sides(-16, 0.062), ...back(-40)]
+      // A soft pixie cut, with long wisps in front of the ears.
+      locks = [...fringe(SHORT_FRINGE), ...sides(-46, 0.066), ...back(-44)]
       break
     case 'curly':
       melt = 0.022
@@ -285,8 +425,8 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
       }
       break
     case 'bun': {
-      const c = onHair(78, 180, 0.085)
-      locks = [...fringe(SOFT_FRINGE), ...sides(-34, 0.058), ...back(-38), bun(c, 0.165)]
+      const c = onHair(knot.up, 180, 0.085)
+      locks = [...fringe(SOFT_FRINGE), ...sides(-34, 0.058), ...back(-38), bun(c, knot.r)]
       tie = placed(ring([0, 0, 0], 0.115, 0.032), onHair(79, 180, 0.0), [-0.2, 0, 0])
       break
     }
@@ -312,8 +452,8 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
             [56, -2, 0.1],
           ] as Fringe
         ).map(([a, b, r]) => lay([80, a * 0.4 - 20], [b, a], r, { lift: 0.035 })),
-        ...sides(-14, 0.06),
-        ...back(-40, 0.1),
+        ...sides(-46, 0.066),
+        ...back(-46, 0.1),
         ...[
           [62, -50, 0.2, 0.1],
           [70, -10, 0.26, 0.115],
@@ -356,7 +496,17 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
 
   const opening = ball([0, HY - 0.34, HEAD_R[2]], [HEAD_R[0] * 0.87, 0.6, HEAD_R[2] * 0.98])
   const nape: Shape = (_x, y, z) => HY - 0.4 - y + max(0, z + 0.1) * 0.55
-  const cap = overlap(0.03, ball(HEAD, HAIR_R), not(opening), nape)
+  const shaved = grow(ball(HEAD, HAIR_R), -0.012)
+  const cap = cropped
+    ? overlap(
+        0.02,
+        shaved,
+        not(ball([0, HY - 0.3, HEAD_R[2]], [HEAD_R[0] * 0.93, 0.62, HEAD_R[2] * 0.98])),
+        // Round the ears, then down to a short neckline.
+        not(both(ball([0.5, HY - 0.17, 0.02], [0.16, 0.17, 0.13]))),
+        (_x, y, z) => HY - 0.37 - y + max(0, z + 0.1) * 0.5,
+      )
+    : overlap(0.03, ball(HEAD, HAIR_R), not(opening), nape)
   const all = join(melt, cap, ...locks)
   const hair: Shape = (x, y, z) => max(all(x, y, z), -(headBall(x, y, z) + 0.012))
 
@@ -385,7 +535,7 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
     [c[0] + r, c[1] + r, c[2] + r],
   ]
   if (tie) {
-    const [lo, hi] = around(onHair(79, 180, 0), 0.18)
+    const [lo, hi] = around(onHair(knot.up, 180, 0), 0.18)
     pieces.push({ role: 'accent', joint: 'head', shape: tie, lo, hi, step: 0.01 })
   }
   tails.forEach((t, i) => {
@@ -440,8 +590,8 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
         break
       }
   // Hats sit down among the spikes, and over a bun.
-  const level = { spiky: HY + 0.53, bun: HY + 0.47 }[style as string]
-  spots.top = [0, level ?? top, style === 'bun' ? onHair(78, 180, 0.085)[2] : -0.02]
+  const level = { spiky: HY + (boy ? 0.49 : 0.53), bun: HY + 0.47 }[style as string]
+  spots.top = [0, level ?? top, style === 'bun' && !boy ? onHair(knot.up, 180, 0.085)[2] : -0.02]
   spots.bow = surface(toward(50, 36))
   spots.flower = surface(toward(27, 52))
   spots.wide = [max(...[-10, 0, 10].map((up) => surface(toward(up, -96))[0] * -1)), HY, 0]
@@ -449,38 +599,10 @@ export function hairModel(style: (typeof HAIR)[number]): Model {
 }
 
 // ---------- body ----------
-const [SX, SY] = SHOULDER
-const torso = join(
-  0.09,
-  tube([0, HIP + 0.03, 0], [0, HIP + 0.05, 0], 0.167, 0.163, [1, 0.62, DEEP]),
-  tube([0, WAIST, 0], [0, WAIST + 0.02, 0], 0.15, 0.15, [1, 1, DEEP]),
-  tube([0, SY - 0.071, 0], [0, SY - 0.061, 0], 0.17, 0.162, [1, 0.74, DEEP]),
-  both(ball([SX * 0.72, SY - 0.015, 0], [ARM[0] * 1.35, ARM[0] * 0.95, ARM[0] * 1.05])),
-)
+const SY = SHOULDER
 const neck = tube([0, SY - 0.04, 0], [0, NECK + 0.06, 0], 0.075, 0.07)
 const NECK_R = 0.1
 
-/** The left arm, hanging straight down, grown by g at the shoulder, elbow and wrist. */
-const arm = (g: number, g2 = g, g3 = g2) =>
-  join(
-    0.02,
-    tube([SX, SY, 0], [SX, ELBOW, 0], ARM[0] + g, ARM[1] + g2),
-    tube([SX, ELBOW, 0], [SX, HAND + 0.02, 0], ARM[1] + g2, ARM[2] + g3),
-  )
-const inHand = (x: number, y: number, z: number): V3 => [SX + x * 0.92, HAND + y * 0.92, z * 0.92]
-const hand = join(
-  0.018,
-  ball(inHand(0, -0.045, 0), [0.039, 0.053, 0.048]),
-  tube(inHand(-0.012, -0.03, 0.035), inHand(-0.03, -0.075, 0.062), 0.0175, 0.0147),
-  ...[-0.034, -0.012, 0.011, 0.032].map((z, i) =>
-    tube(
-      inHand(0.004, -0.075, z),
-      inHand(-0.014, -0.118 + abs(i - 1.4) * 0.008, z * 0.92),
-      0.017,
-      0.0143,
-    ),
-  ),
-)
 const leg = (g: number, g2 = g, g3 = g2) =>
   join(
     0.02,
@@ -504,7 +626,6 @@ const sole = overlap(
 /** A band of cloth round a limb or the waist. */
 const band = (f: Shape, y: number, half: number, g: number, round = 0.012) =>
   overlap(round, grow(f, g), (_x, b) => abs(b - y) - half)
-const cuff = (g: number, y: number, half: number) => band(arm(0), y, half, g)
 /** The neck hole of a top. */
 const neckline = (low: number, z: number, r1: number, r2: number) =>
   not(tube([0, SY + low, z], [0, SY + 0.25, z], NECK_R * r1, NECK_R * r2))
@@ -524,9 +645,47 @@ function frontOf(f: Shape, x: number, y: number) {
   return a
 }
 
+/** The parts that differ between girls and boys: shoulders, chest, waist and hips. */
+function figure(body: Body) {
+  const SX = WIDE[body]
+  const [chest, waist, hips] = body === 'boy' ? [0.186, 0.164, 0.158] : [0.164, 0.138, 0.17]
+  const torso = join(
+    0.09,
+    tube([0, HIP + 0.03, 0], [0, HIP + 0.05, 0], hips, hips - 0.004, [1, 0.62, DEEP]),
+    tube([0, WAIST, 0], [0, WAIST + 0.02, 0], waist, waist, [1, 1, DEEP]),
+    tube([0, SY - 0.071, 0], [0, SY - 0.061, 0], chest, chest - 0.008, [1, 0.74, DEEP]),
+    both(ball([SX * 0.72, SY - 0.015, 0], [ARM[0] * 1.35, ARM[0] * 0.95, ARM[0] * 1.05])),
+  )
+  /** The left arm, hanging straight down, grown by g at the shoulder, elbow and wrist. */
+  const arm = (g: number, g2 = g, g3 = g2) =>
+    join(
+      0.02,
+      tube([SX, SY, 0], [SX, ELBOW, 0], ARM[0] + g, ARM[1] + g2),
+      tube([SX, ELBOW, 0], [SX, HAND + 0.02, 0], ARM[1] + g2, ARM[2] + g3),
+    )
+  const inHand = (x: number, y: number, z: number): V3 => [SX + x * 0.92, HAND + y * 0.92, z * 0.92]
+  const hand = join(
+    0.018,
+    ball(inHand(0, -0.045, 0), [0.039, 0.053, 0.048]),
+    tube(inHand(-0.012, -0.03, 0.035), inHand(-0.03, -0.075, 0.062), 0.0175, 0.0147),
+    ...[-0.034, -0.012, 0.011, 0.032].map((z, i) =>
+      tube(
+        inHand(0.004, -0.075, z),
+        inHand(-0.014, -0.118 + abs(i - 1.4) * 0.008, z * 0.92),
+        0.017,
+        0.0143,
+      ),
+    ),
+  )
+  const cuff = (g: number, y: number, half: number) => band(arm(0), y, half, g)
+  return { SX, torso, arm, hand, cuff }
+}
+
 export const OUTFITS = ['tee', 'jacket', 'hoodie', 'dress', 'tux', 'sequin'] as const
 
-export function outfitModel(style: (typeof OUTFITS)[number]): Model {
+export function outfitModel(style: (typeof OUTFITS)[number], body: Body): Model {
+  const boy = body === 'boy'
+  const { SX, torso, arm, hand, cuff } = figure(body)
   const pieces: Piece[] = []
   const boxes: Record<string, [V3, V3]> = {
     spine: [
@@ -578,14 +737,22 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
       const top = join(
         0.06,
         grow(torso, 0.03),
-        tube([0, HIP + 0.05, 0], [0, WAIST + 0.03, 0], 0.2, 0.195, [1, 0.8, DEEP * 1.03]),
+        boy
+          ? tube([0, HIP + 0.02, 0], [0, WAIST + 0.06, 0], 0.212, 0.212, [1, 0.8, DEEP * 1.03])
+          : tube([0, HIP + 0.05, 0], [0, HIP + 0.07, 0], 0.196, 0.18, [1, 0.8, DEEP * 1.03]),
       )
-      const sleeve = arm(0.034, 0.05)
+      const sleeveEnd = ELBOW + (boy ? 0.005 : 0.055)
+      const sleeve = boy ? arm(0.04, 0.062) : arm(0.03, 0.044)
       add(
         'main',
         'spine',
         0.0105,
-        overlap(0.014, top, above(HIP), neckline(0.005, 0.02, 0.92, 1.25)),
+        overlap(
+          0.014,
+          top,
+          above(boy ? HIP - 0.035 : HIP + 0.03),
+          neckline(0.005, 0.02, 0.92, 1.25),
+        ),
       )
       add(
         'accent',
@@ -597,20 +764,20 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
           badge(top, 0.01, SY - 0.21, 0.08),
         ),
       )
-      add('main', 'arm', 0.01, overlap(0.014, sleeve, above(ELBOW + 0.03)))
+      add('main', 'arm', 0.01, overlap(0.014, sleeve, above(sleeveEnd)))
       add(
         'accent',
         'arm',
         0.0095,
-        overlap(0.008, grow(sleeve, 0.004), (_x, y) => abs(y - ELBOW - 0.035) - 0.013),
+        overlap(0.008, grow(sleeve, 0.004), (_x, y) => abs(y - sleeveEnd - 0.005) - 0.013),
       )
       break
     }
     case 'jacket': {
-      // A cropped stage jacket: lapels, gold buttons and shoulder pads.
-      const hem = WAIST - 0.045
+      // A stage jacket, cropped for girls: lapels, gold buttons and shoulder pads.
+      const hem = boy ? HIP + 0.05 : WAIST - 0.045
       const g = 0.032
-      const { open, cut, lapel } = jacketFront(hem, 0.17, 0.028)
+      const { open, cut, lapel } = jacketFront(hem, boy ? 0.12 : 0.17, 0.028)
       add(
         'white',
         'spine',
@@ -667,10 +834,13 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
       break
     }
     case 'hoodie': {
+      // Long and loose for boys, cropped for girls.
+      const low = boy ? HIP + 0.01 : HIP + 0.09
+      const wide = boy ? 0.236 : 0.214
       const puff = join(
         0.07,
         grow(torso, 0.05),
-        tube([0, HIP + 0.09, 0], [0, WAIST, 0], 0.225, 0.225, [1, 0.8, DEEP * 1.05]),
+        tube([0, low + 0.06, 0], [0, WAIST, 0], wide, wide, [1, 0.8, DEEP * 1.05]),
       )
       const hood = join(
         0.05,
@@ -681,10 +851,10 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
         'main',
         'spine',
         0.0115,
-        join(0, overlap(0.02, puff, above(HIP + 0.03), neckline(0, 0.04, 0.75, 1.3)), hood),
+        join(0, overlap(0.02, puff, above(low + 0.02), neckline(0, 0.04, 0.75, 1.3)), hood),
       )
       const pocket: Shape = (x, y, z) =>
-        max(abs(y - HIP - 0.095) - 0.052, abs(x) - 0.118 + (y - HIP - 0.05) * 0.35, -z)
+        max(abs(y - low - 0.085) - 0.045, abs(x) - 0.112 + (y - low - 0.04) * 0.35, -z)
       add(
         'accent',
         'spine',
@@ -693,8 +863,12 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
           0,
           overlap(
             0.012,
-            tube([0, HIP + 0.02, 0], [0, HIP + 0.04, 0], 0.206, 0.206, [1, 0.9, DEEP * 1.06]),
-            (_x, y) => abs(y - HIP - 0.008) - 0.03,
+            tube([0, low + 0.01, 0], [0, low + 0.03, 0], wide - 0.02, wide - 0.02, [
+              1,
+              0.9,
+              DEEP * 1.06,
+            ]),
+            (_x, y) => abs(y - low) - 0.028,
           ),
           overlap(0.014, grow(puff, 0.013), pocket),
         ),
@@ -720,6 +894,41 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
       break
     }
     case 'dress': {
+      if (boy) {
+        // The twirl top: a long stage tunic that flares when it spins, with a sash.
+        const hem = HIP - 0.1
+        const flared: Shape = (x, y, z) => {
+          const t = clamp((WAIST - y) / (WAIST - hem))
+          const fold = cos(Math.atan2(x, z) * 7)
+          return max(
+            (abs(hypot(x, z / 0.9) - lerp(0.178, 0.285, t) - 0.014 * t * fold) - 0.013) * 0.85,
+            y - WAIST,
+            hem - 0.05 * smoothstep(0.1, -0.1, z) - y,
+          )
+        }
+        add('main', 'hips', 0.0105, overlap(0.008, flared))
+        add(
+          'main',
+          'spine',
+          0.0105,
+          overlap(0.012, grow(torso, 0.026), above(WAIST - 0.03), neckline(0, 0.03, 0.9, 1.25)),
+        )
+        add(
+          'accent',
+          'spine',
+          0.0085,
+          join(
+            0.006,
+            band(torso, WAIST, 0.036, 0.036),
+            overlap(0.004, collar(NECK_R + 0.004, 0.02, SY + 0.024, 0.16, 0.006)),
+          ),
+        )
+        add('gold', 'spine', 0.0075, badge(torso, 0.05, WAIST, 0.045))
+        add('main', 'arm', 0.0095, overlap(0.012, arm(0.034, 0.05), above(ELBOW + 0.03)))
+        add('accent', 'arm', 0.0085, band(arm(0), ELBOW + 0.035, 0.014, 0.05, 0.01))
+        add('white', 'arm', 0.0085, band(arm(0), HAND + 0.035, 0.035, 0.012, 0.01))
+        break
+      }
       // The twirl top: a pleated stage skirt, a big bow and puff sleeves.
       const hem = HIP - 0.12
       const top = WAIST + 0.005
@@ -799,7 +1008,7 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
         0.012,
         join(
           0.01,
-          overlap(0.01, grow(torso, 0.01), above(HIP + 0.05)),
+          overlap(0.01, grow(torso, 0.01), above(hem + 0.02)),
           collar(0.086, 0.022, SY + 0.05, 0.1),
         ),
       )
@@ -883,7 +1092,7 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
   }
 
   // ---- from the waist down ----
-  if (style === 'dress') {
+  if (style === 'dress' && !boy) {
     add('skin', 'leg', 0.0115, leg(-0.006))
     add('main', 'hips', 0.014, overlap(0.01, grow(torso, 0.004), below(HIP + 0.09)))
     add(
@@ -896,7 +1105,10 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
   } else {
     const cloth: Role = style === 'sequin' ? 'main' : 'pants'
     const loose = style === 'hoodie' ? 0.018 : 0.004
-    const flare = style === 'sequin' ? 0.05 : 0.014 + loose
+    const flare = style === 'sequin' && !boy ? 0.05 : 0.014 + loose
+    // Boys wear the star tee with long loose shorts.
+    const shorts = boy && style === 'tee'
+    if (shorts) add('skin', 'leg', 0.0115, leg(-0.004))
     add(
       cloth,
       'hips',
@@ -918,11 +1130,11 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
       0.0105,
       overlap(
         0.012,
-        join(0.02, leg(0.012, 0.012 + loose, flare)),
-        above(style === 'sequin' ? 0.075 : 0.125),
+        shorts ? leg(0.02, 0.05) : join(0.02, leg(0.012, 0.012 + loose, flare)),
+        above(shorts ? KNEE - 0.03 : style === 'sequin' ? 0.075 : 0.125),
       ),
     )
-    if (style !== 'sequin' && style !== 'tux')
+    if (style !== 'sequin' && style !== 'tux' && !shorts)
       add(
         'pants',
         'leg',
@@ -933,6 +1145,8 @@ export function outfitModel(style: (typeof OUTFITS)[number]): Model {
           (_x, y) => abs(y - 0.146) - 0.022,
         ),
       )
+    // Ribbed socks above the shoes.
+    if (shorts) add('white', 'leg', 0.0095, overlap(0.01, leg(0.006), below(0.215), above(0.1)))
     add(style === 'tux' ? 'dark' : 'white', 'leg', 0.0095, shoe)
     if (style !== 'tux')
       add(

@@ -9,6 +9,8 @@ const SIZE = 1024
 const MID = SIZE / 2
 /** Where things sit, matching the head sculpted in scripts/star-models/shapes.ts. */
 const EYE = { x: 176, y: 596, w: 90, h: 114 }
+/** Boys' eyes are a little smaller and less tall. */
+const BOY_EYE = [0.94, 0.82]
 const MOUTH = { y: 752, w: 46 }
 const CHEEK = { x: 264, y: 728 }
 
@@ -47,6 +49,7 @@ function drawEye(
   skin: string,
 ) {
   const { w, h } = EYE
+  const girl = look.body !== 'boy'
   if (kind === 'happy') {
     g.strokeStyle = ink
     g.lineWidth = 15
@@ -54,6 +57,13 @@ function drawEye(
     g.moveTo(-w * 0.85, h * 0.22)
     g.quadraticCurveTo(0, -h * 0.62, w * 0.85, h * 0.22)
     g.stroke()
+    if (girl) {
+      g.lineWidth = 9
+      g.beginPath()
+      g.moveTo(w * 0.8, h * 0.12)
+      g.lineTo(w * 1.16, -h * 0.08)
+      g.stroke()
+    }
     return
   }
   const shape = () => {
@@ -123,7 +133,6 @@ function drawEye(
   }
   g.restore()
 
-  const girl = look.body !== 'boy'
   g.fillStyle = ink
   if (drop) {
     g.strokeStyle = ink
@@ -144,10 +153,15 @@ function drawEye(
     g.fill()
     if (girl) {
       g.strokeStyle = ink
-      g.lineWidth = 7
+      g.lineWidth = 8
       g.beginPath()
-      g.moveTo(w * 0.86, -h * 0.42)
-      g.lineTo(w * 1.14, -h * 0.68)
+      for (const [x0, y0, x1, y1] of [
+        [0.86, -0.42, 1.2, -0.68],
+        [0.66, -0.68, 0.92, -0.98],
+      ]) {
+        g.moveTo(w * x0, h * y0)
+        g.lineTo(w * x1, h * y1)
+      }
       g.stroke()
     }
   }
@@ -246,7 +260,8 @@ export function drawIdolFace(look: Required<Look>, lids: Lids = 'open') {
       ? hair
       : ['#a0622f', '#a0622f', '#8a5230', '#8a5230', '#7a4526', '#7a4526'][look.skin]
 
-  const blush = (look.blush ?? 2) / 4
+  const boyish = look.body === 'boy'
+  const blush = (look.blush ?? 2) / (boyish ? 7 : 4)
   if (blush > 0)
     for (const s of [-1, 1]) {
       g.save()
@@ -276,17 +291,20 @@ export function drawIdolFace(look: Required<Look>, lids: Lids = 'open') {
       lids === 'both' || (lids === 'left' && s === 1) || (look.eyes === 'wink' && s === -1)
     g.save()
     g.translate(MID + s * EYE.x, EYE.y)
-    g.scale(s * size, size)
+    const [wide, tall] = look.body === 'boy' ? BOY_EYE : [1, 1]
+    g.scale(s * size * wide, size * tall)
     drawEye(g, s, look, shut ? 'happy' : look.eyes, ink, iris, skin)
     g.restore()
     g.strokeStyle = mix(mix(hair, '#20101a', 0.35), skin, look.skin >= 4 ? 0 : 0.1)
-    g.lineWidth = look.body === 'boy' ? 17 : 12
-    const y = EYE.y - EYE.h * size - 32
+    const boy = look.body === 'boy'
+    g.lineWidth = boy ? 23 : 11
+    const y = EYE.y - EYE.h * size * (boy ? BOY_EYE[1] : 1) - (boy ? 30 : 34)
     g.beginPath()
     g.moveTo(MID + s * (EYE.x - 44), y + 6)
-    g.quadraticCurveTo(MID + s * EYE.x, y - 14, MID + s * (EYE.x + 50), y + 8)
+    if (boy) g.quadraticCurveTo(MID + s * (EYE.x + 14), y - 14, MID + s * (EYE.x + 62), y + 2)
+    else g.quadraticCurveTo(MID + s * EYE.x, y - 18, MID + s * (EYE.x + 50), y + 8)
     g.stroke()
   }
-  drawMouth(g, look.mouth, mix(skin, '#7a1f35', 0.75))
+  drawMouth(g, look.mouth, boyish ? mix(skin, '#6b2a2a', 0.7) : mix(skin, '#c2274f', 0.78))
   return c
 }

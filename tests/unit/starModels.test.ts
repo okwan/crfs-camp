@@ -3,18 +3,18 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { filesFor, unpackModel, type StarModel } from '@/components/three/idolBody'
-import { ACCESSORIES, HAIR_STYLES, OUTFIT_STYLES } from '@/star/options'
+import { ACCESSORIES, BODIES, HAIR_STYLES, OUTFIT_STYLES } from '@/star/options'
 
 const DIR = 'public/models/stars/'
 const open = (name: string): StarModel => {
   const f = readFileSync(`${DIR}${name}.bin`)
   return unpackModel(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer)
 }
-const named = (kind: string, list: readonly { id: string }[]) =>
-  list.filter((o) => o.id !== 'none').map((o) => `${kind}-${o.id}`)
-const hair = named('hair', HAIR_STYLES)
-const outfits = named('outfit', OUTFIT_STYLES)
-const extras = named('extra', ACCESSORIES)
+const cuts = (kind: string, list: readonly { id: string }[]) =>
+  list.flatMap((o) => BODIES.map((b) => `${kind}-${o.id}-${b.id}`))
+const hair = cuts('hair', HAIR_STYLES)
+const outfits = cuts('outfit', OUTFIT_STYLES)
+const extras = ACCESSORIES.filter((o) => o.id !== 'none').map((o) => `extra-${o.id}`)
 
 // The models are baked by `pnpm bake:stars`; a new option without one would show the plain fallback star.
 describe('star models', () => {
@@ -37,7 +37,7 @@ describe('star models', () => {
   })
 
   // Several hair names once shared one model, so children couldn't tell them apart.
-  it('every hair style is its own shape, with places for hats and bows', () => {
+  it('every hair style is its own shape for girls and boys, with places for hats and bows', () => {
     const seen = hair.map((name) => {
       const { pieces, spots } = open(name)
       expect(Object.keys(spots)).toEqual(expect.arrayContaining(['top', 'bow', 'flower', 'wide']))
@@ -49,8 +49,18 @@ describe('star models', () => {
     expect(new Set(seen).size).toBe(hair.length)
   })
 
+  // Picking girl or boy once barely changed the star.
+  it('girls and boys wear a different cut of every outfit', () => {
+    const size = (name: string) =>
+      open(name)
+        .pieces.map((p) => p.shade.length)
+        .join()
+    for (const { id } of OUTFIT_STYLES)
+      expect(size(`outfit-${id}-boy`)).not.toBe(size(`outfit-${id}-girl`))
+  })
+
   it('arms and legs come in pairs', () => {
-    const joints = open('outfit-tee').pieces.map((p) => p.joint)
+    const joints = open('outfit-tee-girl').pieces.map((p) => p.joint)
     for (const limb of ['arm', 'leg'])
       expect(joints.filter((j) => j === `l-${limb}`)).toHaveLength(
         joints.filter((j) => j === `r-${limb}`).length,
@@ -58,9 +68,13 @@ describe('star models', () => {
   })
 
   it('a look asks only for what it wears', () => {
+    expect(filesFor({ body: 'boy', hairStyle: 'bob', outfitStyle: 'tux' })).toEqual([
+      'hair-bob-boy',
+      'outfit-tux-boy',
+    ])
     expect(filesFor({ hairStyle: 'bob', outfitStyle: 'tux', accessory: 'none' })).toEqual([
-      'hair-bob',
-      'outfit-tux',
+      'hair-bob-girl',
+      'outfit-tux-girl',
     ])
     expect(filesFor({ hairStyle: 'bob', outfitStyle: 'tux', accessory: 'cap' })).toContain(
       'extra-cap',
