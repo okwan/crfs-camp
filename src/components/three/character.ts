@@ -1161,6 +1161,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       : look.hairStyle === 'curly' || look.hairStyle === 'spiky'
         ? 0.1
         : 0
+  const onHeadBefore = skull.children.length
   switch (look.accessory) {
     case 'mic': {
       const g = new THREE.Group()
@@ -1175,7 +1176,9 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       grille.position.y = 0.2
       g.add(grille)
       g.position.set(0, 0, 0.04)
-      g.rotation.x = -0.2
+      // The head of the mic points on past the fist, so it is the right way up when the arm lifts.
+      g.rotation.x = Math.PI - 0.2
+      g.scale.setScalar(1.4)
       j.rHand.add(g)
       mic = g
       break
@@ -1299,6 +1302,9 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
     }
   }
 
+  /** The extra itself, so its option tile can be framed around it. */
+  const extra: THREE.Object3D[] = mic ? [mic] : skull.children.slice(onHeadBefore)
+
   // ---------- glow, backdrop and floating effects ----------
   const extras = new THREE.Group()
   root.add(extras)
@@ -1388,6 +1394,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       tail,
       sways,
       mic,
+      extra,
       floaters,
       aura,
       heart,

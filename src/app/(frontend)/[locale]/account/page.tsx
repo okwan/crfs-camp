@@ -158,7 +158,7 @@ export default async function AccountPage(props: {
                     <li key={k.id}>
                       <Link href={`/${locale}/account/kids/${k.id}`} className="kid-card">
                         {k.avatar ? (
-                          <KidThumb look={look} crop="head" px={160} className="kid-card-photo" />
+                          <KidThumb look={look} crop="extra" px={160} className="kid-card-photo" />
                         ) : (
                           // No star yet: no 3D to draw, just a prompt to make one.
                           <span className="kid-card-photo kid-card-empty" aria-hidden="true">

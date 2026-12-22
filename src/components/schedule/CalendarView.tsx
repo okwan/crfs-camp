@@ -237,6 +237,9 @@ export default function CalendarView({
           dayMaxEvents={phone ? 2 : 4}
           slotMinTime={hours.min}
           slotMaxTime={hours.max}
+          // Tall enough that a 15-minute break is a readable line and a half hour fits name + time.
+          slotMinHeight={62}
+          eventMinHeight={26}
           allDaySlot={outside.some((e) => e.allDay)}
           expandRows
           eventClick={onEventClick}
@@ -248,6 +251,19 @@ export default function CalendarView({
           }}
           eventContent={({ event, timeText, timeClass, titleClass }) => {
             const place = event.extendedProps.place as string | null
+            if (view === 'timeGridWeek' && !event.allDay) {
+              const mins = event.start && event.end ? (+event.end - +event.start) / 60000 : 30
+              return (
+                <div
+                  className={`cal-act${mins < 30 ? ' is-short' : mins < 45 ? ' is-half' : ''}`}
+                  title={[timeText, event.title, place].filter(Boolean).join(' · ')}
+                >
+                  <span className="cal-act-name">{event.title}</span>
+                  <span className="cal-act-time">{timeText}</span>
+                  {place && <span className="cal-act-place">{place}</span>}
+                </div>
+              )
+            }
             return (
               <>
                 {timeText && <div className={timeClass}>{timeText}</div>}

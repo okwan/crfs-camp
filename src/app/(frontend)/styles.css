@@ -3894,6 +3894,9 @@ html[data-intro='skip'] .intro-screen {
 
 .tile {
   display: grid;
+  /* a taller neighbour (a lock note, a two-line name) must not stretch and crop the picture */
+  align-content: start;
+  justify-items: stretch;
   gap: 0.3rem;
   padding: 0.35rem 0.35rem 0.45rem;
   border: 2px solid var(--paper-2);
@@ -5834,6 +5837,80 @@ a.sponsor-mark:hover {
   color: var(--ink);
 }
 
+/* One activity in the week view: name, time, then place, as far as its box has room. */
+.cal-scope .cal-block:has(.cal-act) {
+  container-type: size;
+  overflow: hidden;
+}
+
+.cal-scope .cal-block:has(.cal-act) > :has(.cal-act) {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.cal-act {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.cal-act-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cal-act-time,
+.cal-act-place {
+  flex: none;
+}
+
+.cal-act.is-half {
+  justify-content: center;
+  padding-block: 0;
+}
+
+/* Half an hour has two or three lines, so the place joins the longer ones and the list. */
+.cal-act.is-half .cal-act-place {
+  display: none;
+}
+
+/* A quarter of an hour is one line: the name, and when it starts and ends if that fits. */
+.cal-act.is-short {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+.cal-act.is-short .cal-act-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-act.is-short .cal-act-place {
+  display: none;
+}
+
+@container (max-width: 160px) {
+  .cal-act {
+    padding-inline: 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .cal-act.is-short .cal-act-time {
+    display: none;
+  }
+}
+
 .cal-li-title {
   white-space: normal !important;
   overflow: visible !important;
@@ -5857,13 +5934,17 @@ a.sponsor-mark:hover {
 }
 
 /* ---------- K-pop backdrop (tester feedback, 2026-12-20: "more K-pop visuals and colours") ----------
- * Light pages sit on a fixed wash of lightstick colours (pink, sky, butter, lilac) with a sprinkle of
- * sparkles and hearts. Dark bands get pink and sky stage lights. Everything is static, so there is
+ * Light pages sit on a fixed wash of lightstick colours (pink, sky, butter, lilac) with
+ * sparkles and hearts down the side margins. Dark bands get pink and sky stage lights. Everything is static, so there is
  * nothing to switch off for reduced motion, and text keeps its contrast (the washes stay pale).
  */
 :root {
   --sparkles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10C1.2-1.2 1.2-1.2 10 0 1.2 1.2 1.2 1.2 0 10-1.2 1.2-1.2 1.2-10 0-1.2-1.2-1.2-1.2 0-10Z'/%3E%3Cpath id='h' d='M0 7C-9 1-9-6-4.5-7-2-7.6 0-5 0-3.5 0-5 2-7.6 4.5-7 9-6 9 1 0 7Z'/%3E%3C/defs%3E%3Cuse href='%23s' x='34' y='40' fill='%23e98bb8'/%3E%3Cuse href='%23s' x='196' y='26' fill='%23f2bd4c' transform='scale(.7)' transform-origin='196 26'/%3E%3Cuse href='%23h' x='150' y='96' fill='%23f3a3c4'/%3E%3Cuse href='%23s' x='226' y='150' fill='%2386c5e4'/%3E%3Cuse href='%23s' x='92' y='176' fill='%23b49be8' transform='scale(.6)' transform-origin='92 176'/%3E%3Cuse href='%23h' x='40' y='226' fill='%23a9d8ee' transform='scale(.8)' transform-origin='40 226'/%3E%3Cuse href='%23s' x='172' y='224' fill='%23e98bb8' transform='scale(.5)' transform-origin='172 224'/%3E%3Ccircle cx='110' cy='34' r='2.4' fill='%23b49be8'/%3E%3Ccircle cx='70' cy='118' r='2' fill='%23f2bd4c'/%3E%3Ccircle cx='238' cy='84' r='2' fill='%23e98bb8'/%3E%3Ccircle cx='128' cy='246' r='2.4' fill='%2386c5e4'/%3E%3C/svg%3E");
   --sparkles-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10C1.2-1.2 1.2-1.2 10 0 1.2 1.2 1.2 1.2 0 10-1.2 1.2-1.2 1.2-10 0-1.2-1.2-1.2-1.2 0-10Z'/%3E%3C/defs%3E%3Cg fill='%23fff' fill-opacity='.22'%3E%3Cuse href='%23s' x='34' y='40'/%3E%3Cuse href='%23s' x='226' y='150'/%3E%3Cuse href='%23s' x='150' y='96' transform='scale(.6)' transform-origin='150 96'/%3E%3Cuse href='%23s' x='92' y='200' transform='scale(.7)' transform-origin='92 200'/%3E%3Ccircle cx='110' cy='34' r='2'/%3E%3Ccircle cx='238' cy='84' r='1.6'/%3E%3Ccircle cx='40' cy='150' r='1.6'/%3E%3Ccircle cx='190' cy='236' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  /* One column of the same, narrow enough for a phone's 20px side margin. */
+  --sparkle-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='640' viewBox='0 0 20 640'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10C1.2-1.2 1.2-1.2 10 0 1.2 1.2 1.2 1.2 0 10-1.2 1.2-1.2 1.2-10 0-1.2-1.2-1.2-1.2 0-10Z'/%3E%3Cpath id='h' d='M0 7C-9 1-9-6-4.5-7-2-7.6 0-5 0-3.5 0-5 2-7.6 4.5-7 9-6 9 1 0 7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%23e98bb8' transform='translate(10 24) scale(0.9)'/%3E%3Ccircle cx='5' cy='62' r='2' fill='%23b49be8'/%3E%3Cuse href='%23h' fill='%23f3a3c4' transform='translate(11 140) scale(0.9)'/%3E%3Cuse href='%23s' fill='%23f2bd4c' transform='translate(6 168) scale(0.5)'/%3E%3Cuse href='%23s' fill='%2386c5e4' transform='translate(11 256) scale(0.8)'/%3E%3Ccircle cx='14' cy='282' r='1.8' fill='%23e98bb8'/%3E%3Cuse href='%23s' fill='%23b49be8' transform='translate(8 372) scale(0.6)'/%3E%3Cuse href='%23h' fill='%2386c5e4' transform='translate(10 452) scale(0.75)'/%3E%3Ccircle cx='6' cy='480' r='2' fill='%23f2bd4c'/%3E%3Cuse href='%23s' fill='%23f2bd4c' transform='translate(10 556) scale(0.8)'/%3E%3Cuse href='%23s' fill='%23e98bb8' transform='translate(13 588) scale(0.45)'/%3E%3C/svg%3E");
+  --sparkle-edge-wide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='560' viewBox='0 0 56 560'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10C1.2-1.2 1.2-1.2 10 0 1.2 1.2 1.2 1.2 0 10-1.2 1.2-1.2 1.2-10 0-1.2-1.2-1.2-1.2 0-10Z'/%3E%3Cpath id='h' d='M0 7C-9 1-9-6-4.5-7-2-7.6 0-5 0-3.5 0-5 2-7.6 4.5-7 9-6 9 1 0 7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%23e98bb8' transform='translate(18 34) scale(1)'/%3E%3Cuse href='%23s' fill='%23f2bd4c' transform='translate(42 66) scale(0.6)'/%3E%3Ccircle cx='12' cy='98' r='2.2' fill='%23b49be8'/%3E%3Cuse href='%23h' fill='%23f3a3c4' transform='translate(34 150) scale(1)'/%3E%3Cuse href='%23s' fill='%2386c5e4' transform='translate(14 214) scale(0.8)'/%3E%3Ccircle cx='44' cy='238' r='2' fill='%23e98bb8'/%3E%3Cuse href='%23s' fill='%23b49be8' transform='translate(38 300) scale(0.7)'/%3E%3Cuse href='%23h' fill='%2386c5e4' transform='translate(16 356) scale(0.8)'/%3E%3Ccircle cx='30' cy='398' r='2' fill='%23f2bd4c'/%3E%3Cuse href='%23s' fill='%23e98bb8' transform='translate(40 446) scale(0.8)'/%3E%3Cuse href='%23s' fill='%23f2bd4c' transform='translate(14 492) scale(0.7)'/%3E%3Ccircle cx='36' cy='528' r='2.2' fill='%2386c5e4'/%3E%3C/svg%3E");
+  --sparkle-edge-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='260' viewBox='0 0 20 260'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10C1.2-1.2 1.2-1.2 10 0 1.2 1.2 1.2 1.2 0 10-1.2 1.2-1.2 1.2-10 0-1.2-1.2-1.2-1.2 0-10Z'/%3E%3Cpath id='h' d='M0 7C-9 1-9-6-4.5-7-2-7.6 0-5 0-3.5 0-5 2-7.6 4.5-7 9-6 9 1 0 7Z'/%3E%3C/defs%3E%3Cuse href='%23s' fill='%23fff' transform='translate(10 30) scale(0.7)'/%3E%3Ccircle cx='8' cy='92' r='1.6' fill='%23fff'/%3E%3Cuse href='%23s' fill='%23fff' transform='translate(10 150) scale(0.5)'/%3E%3Ccircle cx='12' cy='205' r='1.4' fill='%23fff'/%3E%3C/svg%3E");
   --stage-lights:
     radial-gradient(55% 140% at 6% -15%, rgb(255 92 170 / 0.34), transparent 70%),
     radial-gradient(55% 150% at 96% 0%, rgb(80 190 245 / 0.3), transparent 70%),
@@ -5889,15 +5970,41 @@ body::before {
     var(--paper);
 }
 
-/* Sparkles and hearts on their own faint layer, so they never fight the text. */
+/* Sparkles and hearts live in the side margins only, never behind words: the page scrolls over this
+ * fixed layer, so anything in the middle would end up behind text sooner or later. Phones get one
+ * narrow column down each side; wide screens fill the whole margin beside the 72rem page. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--sparkles) 0 0 / 340px 340px;
-  opacity: 0.4;
+  background:
+    var(--sparkle-edge) 0 0 / 20px 640px repeat-y,
+    var(--sparkle-edge) 100% 290px / 20px 640px repeat-y;
+  opacity: 0.8;
+}
+
+@media (min-width: 80rem) {
+  body::after {
+    background:
+      var(--sparkle-edge-wide) 0 0 / 56px 560px repeat-y,
+      var(--sparkle-edge-wide) 100% 250px / 56px 560px repeat-y;
+  }
+}
+
+@media (min-width: 100rem) {
+  body::after {
+    --margin: calc((100% - 72rem) / 2 - 0.5rem);
+    background: var(--sparkles) 0 0 / 340px 340px;
+    mask: linear-gradient(
+      90deg,
+      #000 calc(var(--margin) - 1.5rem),
+      transparent var(--margin),
+      transparent calc(100% - var(--margin)),
+      #000 calc(100% - var(--margin) + 1.5rem)
+    );
+  }
 }
 
 /* Let the wash show through the light bands that used to paint over it. */
@@ -5913,13 +6020,25 @@ body::after {
   background: rgb(235 229 243 / 0.7);
 }
 
-/* Dark bands: stage lights and a faint white sparkle. */
+/* Dark bands: stage lights, with a faint white sparkle in the side margins. */
 .stage:not(.stage-poster),
 .page-head {
   background:
-    var(--sparkles-light) 0 0 / 260px 260px,
+    var(--sparkle-edge-light) 0 0 / 20px 260px repeat-y,
+    var(--sparkle-edge-light) 100% 110px / 20px 260px repeat-y,
     var(--stage-lights),
     var(--ink);
+}
+
+/* Wide bands have an empty right-hand side (their text stops at --measure), so it sparkles. */
+@media (min-width: 64rem) {
+  .stage-compact:not(.star-hero) {
+    background:
+      var(--sparkle-edge-light) 0 0 / 20px 260px repeat-y,
+      var(--sparkles-light) 100% 0 / 260px 260px repeat-y,
+      var(--stage-lights),
+      var(--ink);
+  }
 }
 
 @media (forced-colors: active) {

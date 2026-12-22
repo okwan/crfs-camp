@@ -621,7 +621,31 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
     )
     const mid = box.getCenter(new THREE.Vector3())
     c.skull.position.copy(mid.sub(at(headB)).multiplyScalar(K))
-    c.skull.scale.setScalar((((box.max.x - box.min.x) / 2) * K * 0.82) / 0.52)
+    const skullScale = (((box.max.x - box.min.x) / 2) * K * 0.82) / 0.52
+    c.skull.scale.setScalar(skullScale)
+    // The flower is placed for a round head, which buries it in this one's blocky hair: pin it to
+    // the front of the hair instead, wherever this hair style's surface is.
+    const [flower] = look.accessory === 'flower' ? c.parts.extra : []
+    if (flower) {
+      const centre = box.getCenter(new THREE.Vector3())
+      const size = box.getSize(new THREE.Vector3())
+      const from = new THREE.Vector3(
+        centre.x - size.x * 0.27,
+        centre.y + size.y * 0.2,
+        box.max.z + 1,
+      )
+      const ray = new THREE.Raycaster(from, new THREE.Vector3(0, 0, -1))
+      const probe = new THREE.Mesh(head.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+      const hit = ray.intersectObject(probe)[0]
+      probe.material.dispose()
+      if (hit) {
+        flower.position.copy(hit.point.sub(centre).multiplyScalar(K / skullScale))
+        flower.position.z += 0.05
+        flower.rotation.set(0, 0, 0)
+        flower.children[0].position.set(0, 0, 0) // it sat out at the round head's surface
+        flower.scale.setScalar(1.35)
+      }
+    }
   }
   c.centerY = centre.y
 

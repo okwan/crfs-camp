@@ -54,7 +54,7 @@ const mix = (a: V3, b: V3, k: number): V3 => [
 ]
 
 /** Hand up by the mouth, holding the mic. */
-const MIC_ARM: Pose = { rSh: [-1.15, 0, 0.45], rEl: [-1.9, 0, 0], rHand: [0.3, 0, 0] }
+export const MIC_ARM: Pose = { rSh: [-0.95, 0, 0.1], rEl: [-1.15, 0, 0], rHand: [-0.45, 0, 0.3] }
 
 export function idle(t: number, type: string, hasMic: boolean): Pose {
   const breathe = S(t * 2)

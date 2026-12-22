@@ -76,10 +76,10 @@ describe('camp calendar', () => {
   })
 
   it('the week view shows the hours in use, with some air', () => {
-    expect(hoursShown([camp])).toEqual({ min: '08:00', max: '14:00' })
-    expect(hoursShown([])).toEqual({ min: '08:00', max: '14:00' })
+    expect(hoursShown([camp])).toEqual({ min: '09:00', max: '13:00' })
+    expect(hoursShown([])).toEqual({ min: '09:00', max: '13:00' })
     const long = toCalendarCamp({ ...THEME_1, dailyStart: '07:00', dailyEnd: '17:15' })
-    expect(hoursShown([long])).toEqual({ min: '06:00', max: '18:00' })
+    expect(hoursShown([long])).toEqual({ min: '07:00', max: '18:00' })
   })
 
   it('adds days across months', () => {

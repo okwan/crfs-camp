@@ -145,4 +145,5 @@ const VIEWBOX: Record<Crop, string> = {
   head: '0 0 124 124',
   face: '0 0 88 72',
   body: '0 0 160 100',
+  extra: '0 0 124 124',
 }

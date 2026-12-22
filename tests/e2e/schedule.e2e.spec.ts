@@ -35,6 +35,39 @@ test.describe('Camp schedule', () => {
     )
   })
 
+  test('the week view shows each activity in full, short breaks included', async ({ page }) => {
+    for (const [path, width] of [
+      ['en', 1280],
+      ['en', 820],
+      ['zh', 1280],
+    ] as const) {
+      await page.setViewportSize({ width, height: 1000 })
+      await page.goto(`http://localhost:3000/${path}/schedule`)
+      await page.locator('.cal-week').nth(1).click()
+      const acts = page.locator('.cal-act')
+      await expect(acts.first()).toBeVisible()
+      expect(await acts.count()).toBeGreaterThan(20)
+      const cut = await acts.evaluateAll((els) =>
+        els
+          .filter((el) => {
+            const box = el.getBoundingClientRect()
+            return [...el.children].some((c) => {
+              const r = c.getBoundingClientRect()
+              if (!r.width) return false // left out on purpose where there is no room
+              return (
+                r.top < box.top - 1 ||
+                r.bottom > box.bottom + 1 ||
+                r.right > box.right + 1 ||
+                c.scrollWidth > c.clientWidth + 1
+              )
+            })
+          })
+          .map((el) => el.textContent),
+      )
+      expect(cut, `${path} at ${width}px`).toEqual([])
+    }
+  })
+
   test('on a phone, a picked week reads as a day-by-day list', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('http://localhost:3000/en/schedule')
