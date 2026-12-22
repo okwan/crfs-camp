@@ -54,6 +54,7 @@ test.describe('Build-A-Star', () => {
     await expect(page.getByText('Made by Hana')).toBeVisible()
 
     // Play mode: walk to the first floating star with the arrow keys, then dance.
+    await expect(page.locator('.play-cta')).toBeInViewport()
     await page.getByRole('button', { name: 'Play with my star' }).click()
     await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
     await page.keyboard.down('ArrowDown')
@@ -72,6 +73,13 @@ test.describe('Build-A-Star', () => {
 
     await page.goto('http://localhost:3000/en/star')
     await expect(page.locator('.star-section').first()).toContainText('Waiting for approval')
+    // The family can play with it from here too.
+    await page.waitForLoadState('networkidle')
+    await page.locator('.star-section').first().locator('.play-pill').first().click()
+    // The stage loads on this first tap while the page is still drawing its stars: slow on a software GPU.
+    await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog.play')).toHaveCount(0)
   })
 
   test('free text keeps only safe, non-personal words', () => {

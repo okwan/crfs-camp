@@ -36,7 +36,7 @@ export default async function BuildPage(props: {
   const contest = await getCurrentContest(payload, locale)
   if (!contest || contestPhase(contest) !== 'entries') redirect(`/${locale}/star`)
 
-  // "Keep playing" on a star that isn't in the gallery yet.
+  // "Change my star" on a star that isn't in the gallery yet.
   const { edit } = await props.searchParams
   let initial = null
   let starId: number | null = null

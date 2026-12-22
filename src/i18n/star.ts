@@ -20,7 +20,7 @@ const en = {
   statusSubmitted: 'Waiting for approval',
   statusApproved: 'In the gallery',
   statusRejected: 'Not approved',
-  edit: 'Keep playing',
+  edit: 'Change my star',
   // game
   stepWho: 'Who’s playing?',
   whoHint: 'Your first name or a nickname. It’s shown with your star.',
@@ -91,6 +91,7 @@ const en = {
   // play mode
   playTool: 'Play',
   playWith: 'Play with my star',
+  playShort: 'Play',
   playNamed: 'Play with {name}’s star',
   playTitle: 'Play with your star',
   playStage: 'The stage. Move your star with the arrow keys and press space to jump.',
@@ -145,7 +146,7 @@ const zh: typeof en = {
   statusSubmitted: '等待审核',
   statusApproved: '已在画廊展示',
   statusRejected: '未通过审核',
-  edit: '继续创作',
+  edit: '修改我的明星',
   stepWho: '谁在玩？',
   whoHint: '你的名字或昵称，会和你的明星一起显示。',
   whoLabel: '名字或昵称',
@@ -213,6 +214,7 @@ const zh: typeof en = {
   finish: '完成',
   playTool: '玩一玩',
   playWith: '和我的明星一起玩',
+  playShort: '一起玩',
   playNamed: '和{name}的明星一起玩',
   playTitle: '和你的明星一起玩',
   playStage: '舞台。用方向键移动明星，按空格键跳跃。',
