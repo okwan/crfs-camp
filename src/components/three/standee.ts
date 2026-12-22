@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
-import { hasKid, kidAssets, loadKidAssets, wearKid } from './kidBody'
+import { hasIdol, loadIdol, wearIdol } from './idolBody'
 
 /** Height of a star without big hair or a hat, in world units (the studio fits it to the card). */
 export const STAR_H = 1.7
@@ -24,8 +24,8 @@ export function createStandee() {
   let disposed = false
   /** The look asked for last; a model that finishes loading late only shows if still wanted. */
   let wanted: Look | null = null
-  /** Set if the kid models can't load: the code-built star shows instead. */
-  let noKids = false
+  /** Set if the models can't load: the code-built star shows instead. */
+  let noModels = false
   const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
   let dance: { d: ReturnType<typeof danceFor>; start: number } | null = null
   let nextBlink = 2
@@ -93,7 +93,6 @@ export function createStandee() {
     const sc = 1 / (1 + body.lift * 2.5)
     shadow.scale.set(sc, sc, 1)
     c.root.rotation.y = body.turn
-    c.sync?.()
 
     // Blinks and winks.
     const wink = dance?.d.wink
@@ -101,6 +100,7 @@ export function createStandee() {
     const winking = !!wink && p > wink[0] && p < wink[1]
     if (t > nextBlink + 0.13) nextBlink = t + 2 + Math.random() * 3
     const blink = t > nextBlink && t < nextBlink + 0.13
+    c.setLids?.(blink ? 'both' : winking ? 'left' : 'open')
     c.parts.eyes.forEach((e, i) => {
       const shut = blink || (winking && i === 0)
       e.scale.y += ((shut ? 0.12 : 1) - e.scale.y) * (still ? 1 : 0.5)
@@ -122,7 +122,7 @@ export function createStandee() {
       )
     })
     if (c.parts.sequin)
-      (c.parts.outfitMat as THREE.MeshStandardMaterial).emissiveIntensity =
+      c.parts.outfitMat.emissiveIntensity =
         0.12 + Math.max(0, Math.sin(t * 5)) * 0.25
     c.parts.aura.material.opacity = c.parts.glow * (0.6 + Math.sin(t * 2) * 0.15)
     const heart = c.parts.heart
@@ -144,22 +144,22 @@ export function createStandee() {
     root,
     setLook(look: Look) {
       wanted = look
-      if (!noKids && !hasKid(look)) {
-        // Fetch just this kid (the current one stays on stage meanwhile).
-        loadKidAssets(look)
+      if (!noModels && !hasIdol(look)) {
+        // Fetch just what this star wears (the current one stays on stage meanwhile).
+        loadIdol(look)
           .then(() => {
             if (!disposed && wanted === look) api.setLook(look)
           })
           .catch(() => {
-            noKids = true
+            noModels = true
             if (!disposed && wanted === look) api.setLook(look)
           })
         return
       }
       const old = character
-      if (!noKids) {
+      if (!noModels) {
         const c = buildCharacter(look, { bodyless: true })
-        character = wearKid(c, c.look, kidAssets())
+        character = wearIdol(c, c.look)
       } else character = buildCharacter(look)
       character.root.scale.setScalar(1.15)
       card.add(character.root)
@@ -233,7 +233,6 @@ export function createStandee() {
       root.traverse((o) => {
         const m = o as THREE.Mesh
         m.geometry?.dispose()
-        // The kid's body carries two materials (clothes and pattern), so this can be a list.
         const mats = m.material as THREE.Material | THREE.Material[] | undefined
         for (const mat of Array.isArray(mats) ? mats : mats ? [mats] : []) mat.dispose()
       })

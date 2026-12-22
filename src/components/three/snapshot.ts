@@ -2,7 +2,8 @@ import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { MIC_ARM, REST } from './dances'
-import { loadKidAssets, wearKid } from './kidBody'
+import { HEAD_TOP, loadIdol, wearIdol } from './idolBody'
+import { studioLight } from './studioLight'
 import { keep, remember, saved, shotKey, shotLook, type ShotCrop } from '@/star/shotCache'
 
 let renderer: THREE.WebGLRenderer | null = null
@@ -32,28 +33,20 @@ function setup() {
   renderer.setPixelRatio(1)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
-  renderer.toneMapping = THREE.NeutralToneMapping
-  renderer.toneMappingExposure = 1.05
   scene = new THREE.Scene()
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9aa2, 2.3))
-  const key = new THREE.DirectionalLight(0xfff3d6, 2.2)
-  key.position.set(1.5, 3, 4)
-  scene.add(key)
-  const rim = new THREE.DirectionalLight(0x9fe8ff, 1.2)
-  rim.position.set(-3, 2, -2)
-  scene.add(rim)
+  studioLight(renderer, scene)
   camera = new THREE.PerspectiveCamera(22, 1, 0.1, 50)
   return renderer
 }
 
 /** The part of the standing star (as fractions of its height, from the feet) each crop frames. */
 const FRAMES: Record<ShotCrop, { lo: number; hi: number; aspect: number }> = {
-  full: { lo: -0.03, hi: 1.03, aspect: 200 / 240 },
-  head: { lo: 0.44, hi: 1.02, aspect: 1 },
-  face: { lo: 0.5, hi: 0.88, aspect: 88 / 72 },
-  body: { lo: 0, hi: 0.5, aspect: 160 / 100 },
+  full: { lo: -0.03, hi: 1.04, aspect: 200 / 240 },
+  head: { lo: 0.49, hi: 1.14, aspect: 1 },
+  face: { lo: 0.55, hi: 0.86, aspect: 88 / 72 },
+  body: { lo: -0.02, hi: 0.57, aspect: 160 / 100 },
   // The head and shoulders; frameExtra moves and widens this to fit the item.
-  extra: { lo: 0.44, hi: 1.02, aspect: 1 },
+  extra: { lo: 0.49, hi: 1.14, aspect: 1 },
 }
 
 /**
@@ -112,11 +105,11 @@ function placeEffects(c: Character, crop: ShotCrop, box: THREE.Box3) {
 }
 
 async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | null> {
-  const assets = await loadKidAssets(look)
+  await loadIdol(look)
   const r = setup()
   if (!r || !scene || !camera) return null
   const base = buildCharacter(look, { bodyless: true })
-  const c = wearKid(base, base.look, assets)
+  const c = wearIdol(base, base.look)
   for (const name of JOINTS) {
     const v = REST[name]
     c.joints[name].rotation.set(v[0], v[1], v[2])
@@ -133,22 +126,21 @@ async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | nu
   aura.visible = false
   heart.visible = false
   c.root.updateMatrixWorld(true)
-  c.sync?.()
-  c.root.updateMatrixWorld(true)
 
-  // Frame from the worn model itself.
-  const box = new THREE.Box3()
-  c.root.traverse((o) => {
-    if ((o as THREE.SkinnedMesh).isSkinnedMesh) box.expandByObject(o, true)
-  })
-  if (box.isEmpty()) box.setFromObject(c.root)
+  // Every star is framed the same way, whatever it wears.
+  const wide = HEAD_TOP * 0.27
+  const box = new THREE.Box3(
+    new THREE.Vector3(-wide, 0, -wide),
+    new THREE.Vector3(wide, HEAD_TOP, wide),
+  )
   const h = box.max.y - box.min.y
   placeEffects(c, crop, box)
   const f = FRAMES[crop]
   const lo = box.min.y + h * f.lo
   let hi = box.min.y + h * f.hi
-  if (crop === 'full' && c.parts.extra.length > 0) {
-    // Step back for a tall hat rather than cutting its top off.
+  if (crop === 'full') {
+    // Step back for tall hair or a hat rather than cutting its top off.
+    hi = Math.max(hi, c.hairTop + h * 0.03)
     const item = new THREE.Box3()
     for (const o of c.parts.extra) item.expandByObject(o, true)
     hi = Math.max(hi, item.max.y + h * 0.04)

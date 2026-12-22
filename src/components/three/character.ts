@@ -343,10 +343,8 @@ function torsoRadius(y: number) {
 export type Character = ReturnType<typeof buildCharacter>
 
 export type BuildOptions = {
-  /** Leave out the code-built body and face (a sculpted model is worn instead). */
+  /** Leave out the code-built body, face and hair (a sculpted model is worn instead). */
   bodyless?: boolean
-  /** With bodyless, still build the code hair (for styles the model has no hair for). */
-  codeHair?: boolean
 }
 
 export function buildCharacter(given: Look, opts: BuildOptions = {}) {
@@ -1146,7 +1144,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       fringe()
   }
 
-  if (opts.bodyless && !opts.codeHair) {
+  if (opts.bodyless) {
     dropSince(beforeHair)
     sways.length = 0
     tail = null
@@ -1384,9 +1382,10 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
     neck,
     /** Height of the centre joint when standing; a worn model moves it. */
     centerY: CENTER_Y,
-    /** Called after each pose update; a worn model copies the pose to its skeleton here. */
-    sync: null as null | (() => void),
-    bodyless: !!opts.bodyless,
+    /** Closes one or both of a worn model's painted eyes. */
+    setLids: null as null | ((lids: 'open' | 'both' | 'left') => void),
+    /** Height of the top of a worn model's hair. */
+    hairTop: 0,
     /** Things that move on their own. */
     parts: {
       eyes,
@@ -1398,7 +1397,7 @@ export function buildCharacter(given: Look, opts: BuildOptions = {}) {
       floaters,
       aura,
       heart,
-      outfitMat,
+      outfitMat: outfitMat as THREE.MeshStandardMaterial,
       glow,
       sequin: style === 'sequin',
     },
