@@ -76,7 +76,8 @@ test.describe('Build-A-Star', () => {
     // The family can play with it from here too.
     await page.waitForLoadState('networkidle')
     await page.locator('.star-section').first().locator('.play-pill').first().click()
-    await expect(page.locator('dialog.play')).toBeVisible()
+    // The stage loads on this first tap while the page is still drawing its stars: slow on a software GPU.
+    await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
     await page.keyboard.press('Escape')
     await expect(page.locator('dialog.play')).toHaveCount(0)
   })
