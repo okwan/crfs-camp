@@ -4,40 +4,21 @@ import { buildCharacter, JOINTS, type Character, type Look } from './character'
 import { danceFor, idle, REST, type Pose } from './dances'
 import { hasKid, kidAssets, loadKidAssets, wearKid } from './kidBody'
 
-/** The figure's framing box in world units (the studio fits it to the page). */
-export const CARD_W = 2
-export const CARD_H = 2.4
-
-/** The pedestal's name plate. */
-function plateCanvas(text: string) {
-  const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 96
-  const g = c.getContext('2d')!
-  g.fillStyle = '#fec96b'
-  g.fillRect(0, 0, 512, 96)
-  g.fillStyle = '#0a2a34'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  g.font = '800 46px system-ui, sans-serif'
-  g.fillText(text.slice(0, 18), 256, 50)
-  return c
-}
+/** Height of a star without big hair or a hat, in world units (the studio fits it to the card). */
+export const STAR_H = 1.7
 
 export type Standee = ReturnType<typeof createStandee>
 
 /**
- * The child's star as a 3D character on a turning pedestal, with a sparkle ring
- * around the base. It idles, hops when something changes, and dances on cue.
+ * The child's star as a 3D character standing at the origin, with a soft shadow at its feet.
+ * It idles, turns with a drag, hops when something changes, and dances on cue.
  */
-export function createStandee(sparkleTexture: THREE.Texture) {
+export function createStandee() {
   const root = new THREE.Group()
   const turn = new THREE.Group() // spins
   const card = new THREE.Group() // hops
   root.add(turn)
   turn.add(card)
-  const baseY = -CARD_H / 2 - 0.12
-  card.position.y = baseY + 0.03
 
   let character: Character | null = null
   let disposed = false
@@ -50,102 +31,25 @@ export function createStandee(sparkleTexture: THREE.Texture) {
   let nextBlink = 2
   let heartT = -1
 
-  // Pedestal.
-  const pedestal = new THREE.Group()
-  pedestal.position.y = baseY
-  root.add(pedestal)
-  const drum = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.0, 1.1, 0.34, 48),
-    new THREE.MeshStandardMaterial({ color: 0x0f3946, metalness: 0.3, roughness: 0.5 }),
-  )
-  drum.position.y = -0.17
-  pedestal.add(drum)
-  const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(1.01, 0.045, 12, 64),
-    new THREE.MeshStandardMaterial({
-      color: 0xfec96b,
-      metalness: 0.7,
-      roughness: 0.25,
-      emissive: 0x5a3a00,
-      emissiveIntensity: 0.4,
-    }),
-  )
-  rim.rotation.x = Math.PI / 2
-  pedestal.add(rim)
-  const top = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.0, 1.0, 0.04, 48),
-    new THREE.MeshStandardMaterial({ color: 0x1c4652, metalness: 0.1, roughness: 0.7 }),
-  )
-  pedestal.add(top) // a plain, still floor
-  top.position.y = 0.01
-
-  const plateCan = plateCanvas('★')
-  const plateTex = new THREE.CanvasTexture(plateCan)
-  plateTex.colorSpace = THREE.SRGBColorSpace
-  const plate = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.1, 0.2),
-    new THREE.MeshBasicMaterial({ map: plateTex }),
-  )
-  plate.position.set(0, -0.17, 1.09)
-  plate.rotation.x = -0.08
-  pedestal.add(plate)
-
-  // Glow pool and sparkle ring.
-  const pool = new THREE.Mesh(
-    new THREE.CircleGeometry(1.7, 48),
-    new THREE.MeshBasicMaterial({
-      map: sparkleTexture,
-      color: 0xfec96b,
-      transparent: true,
-      opacity: 0.55,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }),
-  )
-  pool.rotation.x = -Math.PI / 2
-  pool.position.y = 0.03
-
   // A soft contact shadow under the star's feet.
   const shadowCan = document.createElement('canvas')
   shadowCan.width = shadowCan.height = 128
   {
     const g = shadowCan.getContext('2d')!
     const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    grd.addColorStop(0, 'rgba(0,10,20,0.7)')
-    grd.addColorStop(0.5, 'rgba(0,10,20,0.35)')
-    grd.addColorStop(1, 'rgba(0,10,20,0)')
+    grd.addColorStop(0, 'rgba(60,35,95,0.6)')
+    grd.addColorStop(0.5, 'rgba(60,35,95,0.28)')
+    grd.addColorStop(1, 'rgba(60,35,95,0)')
     g.fillStyle = grd
     g.fillRect(0, 0, 128, 128)
   }
   const shadowTex = new THREE.CanvasTexture(shadowCan)
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.3, 0.9),
+    new THREE.PlaneGeometry(1.7, 1.3),
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
   )
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = 0.04
-  pedestal.add(shadow)
-
-  const RING = 90
-  const ringPos = new Float32Array(RING * 3)
-  for (let i = 0; i < RING; i++) {
-    const a = (i / RING) * Math.PI * 2
-    const r = 1.25 + Math.sin(i * 7.3) * 0.1
-    ringPos[i * 3] = Math.cos(a) * r
-    ringPos[i * 3 + 1] = 0.15 + Math.abs(Math.sin(i * 3.1)) * 0.5
-    ringPos[i * 3 + 2] = Math.sin(a) * r
-  }
-  const ringGeo = new THREE.BufferGeometry()
-  ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos, 3))
-  const ringMat = new THREE.PointsMaterial({
-    size: 0.14,
-    map: sparkleTexture,
-    color: 0xfff1c9,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  })
-  const ring = new THREE.Points(ringGeo, ringMat)
+  root.add(shadow)
 
   // Motion state.
   let angle = 0 // where the turntable is
@@ -214,7 +118,7 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       f.s.position.set(
         Math.cos(a) * f.r,
         f.y + Math.sin(t * 1.3 + f.a) * 0.15,
-        Math.sin(a) * f.r * 0.6,
+        -0.5 + Math.sin(a) * 0.25, // always behind the star, never across its face
       )
     })
     if (c.parts.sequin)
@@ -238,8 +142,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
 
   const api = {
     root,
-    /** Height of the star plus pedestal, for framing. */
-    height: CARD_H + 0.75,
     setLook(look: Look) {
       wanted = look
       if (!noKids && !hasKid(look)) {
@@ -270,10 +172,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         setTimeout(() => old.dispose(), 400)
       }
       applyPose(0, clock, true)
-    },
-    setName(name: string) {
-      plateCan.getContext('2d')!.drawImage(plateCanvas(name || '★'), 0, 0)
-      plateTex.needsUpdate = true
     },
     hop() {
       hopT = 0
@@ -317,20 +215,17 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       if (hopT < 1) {
         hopT = Math.min(1, hopT + dt * 2.6)
         const h = Math.sin(hopT * Math.PI)
-        card.position.y = baseY + 0.03 + h * 0.3
+        card.position.y = h * 0.3
         card.scale.set(
           1 + h * 0.04,
           1 - h * 0.03 + Math.max(0, Math.sin(hopT * Math.PI * 2)) * 0.03,
           1,
         )
       } else {
-        card.position.y = baseY + 0.03
+        card.position.y = 0
         card.scale.set(1, 1, 1)
       }
       applyPose(dt, t, false)
-      ring.rotation.y = -t * 0.35
-      ringMat.opacity = 0.65 + Math.sin(t * 2.4) * 0.25
-      ;(pool.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(t * 1.3) * 0.1
     },
     dispose() {
       disposed = true
@@ -342,7 +237,6 @@ export function createStandee(sparkleTexture: THREE.Texture) {
         const mats = m.material as THREE.Material | THREE.Material[] | undefined
         for (const mat of Array.isArray(mats) ? mats : mats ? [mats] : []) mat.dispose()
       })
-      plateTex.dispose()
       shadowTex.dispose()
     },
   }

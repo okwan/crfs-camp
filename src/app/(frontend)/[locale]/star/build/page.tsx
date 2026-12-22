@@ -68,6 +68,7 @@ export default async function BuildPage(props: {
             starId={starId}
             remaining={remaining}
             theme={contest.theme ?? null}
+            backHref={`/${locale}/star`}
           />
         </div>
       </main>

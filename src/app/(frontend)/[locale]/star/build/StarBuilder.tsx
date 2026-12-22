@@ -10,7 +10,7 @@ import type { ProfileDictionary } from '@/i18n/profile'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
 import { KidThumb } from '@/star/KidThumb'
-import { StarPortrait, type Crop } from '@/star/StarPortrait'
+import { BACKDROPS, StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
   BODIES,
@@ -85,6 +85,7 @@ export function StarBuilder({
   remaining: initialRemaining,
   theme,
   profile,
+  backHref,
 }: {
   locale: Locale
   t: StarDictionary
@@ -93,6 +94,8 @@ export function StarBuilder({
   remaining: number
   theme: string | null
   profile?: ProfileMode
+  /** Where the phone bar's Back goes. */
+  backHref: string
 }) {
   const [c, setC] = useState<StarChoices>({
     ...DEFAULT_CHOICES,
@@ -325,93 +328,151 @@ export function StarBuilder({
     tabRefs.current[next]?.focus()
   }
 
-  // ---------- the stage (left, or top on phones) ----------
+  // Opening a tab brings the pick you already made into view in each row of options.
+  const panelRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    panel.scrollTop = 0
+    for (const tile of panel.querySelectorAll<HTMLElement>('.tile[aria-pressed="true"]')) {
+      const row = tile.parentElement!
+      row.scrollLeft = tile.offsetLeft - row.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2
+    }
+  }, [tab])
+
+  const cannotMake = busy || saved || (!profile && remaining <= 0)
+
+  // ---------- phones: a slim bar in place of the site's menu ----------
+  const bar = (
+    <div className="studio-bar">
+      <Link href={backHref} className="studio-back" aria-label={t.back}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </Link>
+      <p className="studio-bar-title">{t.title}</p>
+      {!story && (
+        <button type="button" className="studio-finish" onClick={make} disabled={cannotMake}>
+          {t.finish}
+        </button>
+      )}
+    </div>
+  )
+
+  /** Said right under the tabs, where it shows whatever is scrolled. */
+  const notice = error ? (
+    <p className="form-error" role="alert">
+      {error}
+    </p>
+  ) : (
+    busy && (
+      <p className="studio-busy" role="status">
+        {profile ? profile.p.saving : t.generating}
+      </p>
+    )
+  )
+
+  // ---------- the star on its photocard (left, or top on phones) ----------
+  const backdrop = BACKDROPS[c.stage === 'auto' ? c.performerType : c.stage] ?? BACKDROPS.dancer
+  const cardName = profile ? profile.name : (story?.starName ?? (name ? fill(t.starBy, { name }) : t.yourStar))
   const stage = (
     <div className={`studio-stage${is3d ? ' is-3d' : view === 'loading' ? ' is-loading' : ''}`}>
+      <div className="photocard">
+        <div
+          className="photocard-in"
+          style={
+            {
+              '--card-top': backdrop[0],
+              '--card-bottom': backdrop[1],
+              '--card-shine': 0.15 + (c.glow / SLIDER_MAX) * 0.7,
+            } as React.CSSProperties
+          }
+        >
+          <div className="studio-figure" ref={figureAnchor}>
+            <div className="studio-preview" key={pop}>
+              <StarPortrait
+                look={c}
+                animated
+                className="studio-portrait"
+                title={story?.starName ?? t.yourStar}
+              />
+            </div>
+          </div>
+          <div className="studio-plate">
+            <span className="studio-plate-name">{cardName}</span>
+            {story && <span className="studio-plate-kicker">{fill(t.madeBy, { name })}</span>}
+          </div>
+        </div>
+      </div>
       <Stage3D
         variant="studio"
         burst={celebrate}
         hop={pop}
         dance={dance}
-        figure={{ look: c, name: story?.starName ?? name }}
+        figure={{ look: c }}
         anchor={figureAnchor}
         onReady={onReady}
       />
-      <div className="studio-plate">
-        <span className="studio-plate-kicker">
-          {profile ? '★ ★ ★' : story ? fill(t.madeBy, { name }) : name ? fill(t.starBy, { name }) : t.yourStar}
-        </span>
-        <span className="studio-plate-name">{profile ? profile.name : (story?.starName ?? '★ ★ ★')}</span>
-      </div>
-      <div className="studio-figure" ref={figureAnchor}>
-        <div className="studio-preview" key={pop}>
-          <StarPortrait
-            look={c}
-            animated
-            className="studio-portrait"
-            title={story?.starName ?? t.yourStar}
-          />
-        </div>
-      </div>
-      {is3d && <p className="studio-spin-hint">{t.spinHint}</p>}
-      <div className="studio-floor" aria-hidden="true" />
       {story && (
         <p className="studio-catch" aria-hidden="true">
           “{story.catchphrase}”
         </p>
       )}
-      {!story && (
-        <div className="studio-tools">
-          <button
-            type="button"
-            className="studio-tool"
-            onClick={() => {
-              setC(profile ? withoutLocked(randomLook(c), profile.locked) : randomLook(c))
-              setCelebrate((n) => n + 1)
-              play('spin')
-            }}
-          >
+      <div className="studio-tools">
+        {is3d && (
+          <button type="button" className="studio-tool" onClick={() => play(c.move)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <circle cx="8" cy="8" r="1.4" />
-              <circle cx="16" cy="16" r="1.4" />
-              <circle cx="12" cy="12" r="1.4" />
-              <circle cx="16" cy="8" r="1.4" />
-              <circle cx="8" cy="16" r="1.4" />
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
             </svg>
-            {t.random}
+            <span>{t.dance}</span>
           </button>
-          <button
-            type="button"
-            className="studio-tool"
-            onClick={() => {
-              setC({
-                ...DEFAULT_CHOICES,
-                creatorName: c.creatorName,
-                move: c.move,
-                funFact: c.funFact,
-                detail: c.detail,
-              })
-              setPop((n) => n + 1)
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
-            </svg>
-            {t.reset}
-          </button>
-          {is3d && (
-            <button type="button" className="studio-tool" onClick={() => play(c.move)}>
+        )}
+        {!story && (
+          <>
+            <button
+              type="button"
+              className="studio-tool"
+              onClick={() => {
+                setC(profile ? withoutLocked(randomLook(c), profile.locked) : randomLook(c))
+                setCelebrate((n) => n + 1)
+                play('spin')
+              }}
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <circle cx="8" cy="8" r="1.4" />
+                <circle cx="16" cy="16" r="1.4" />
+                <circle cx="12" cy="12" r="1.4" />
+                <circle cx="16" cy="8" r="1.4" />
+                <circle cx="8" cy="16" r="1.4" />
               </svg>
-              {t.dance}
+              <span>{t.random}</span>
             </button>
-          )}
-        </div>
-      )}
+            <button
+              type="button"
+              className="studio-tool"
+              onClick={() => {
+                setC({
+                  ...DEFAULT_CHOICES,
+                  creatorName: c.creatorName,
+                  move: c.move,
+                  funFact: c.funFact,
+                  detail: c.detail,
+                })
+                setPop((n) => n + 1)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" />
+              </svg>
+              <span>{t.reset}</span>
+            </button>
+          </>
+        )}
+      </div>
+      {is3d && <p className="studio-spin-hint">{t.spinHint}</p>}
     </div>
   )
 
@@ -420,6 +481,7 @@ export function StarBuilder({
     const bio = locale === 'zh' ? story.bioZh : story.bioEn
     return (
       <div className="studio studio-done">
+        {bar}
         {stage}
         <div className="studio-panel">
           <div className="studio-panel-body">
@@ -470,11 +532,7 @@ export function StarBuilder({
                 {t.entered} <Link href={`/${locale}/star`}>{t.title}</Link>
               </p>
             )}
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
+            {notice}
           </div>
         </div>
       </div>
@@ -484,6 +542,7 @@ export function StarBuilder({
   // ---------- The studio ----------
   return (
     <div className="studio">
+      {bar}
       {stage}
       <div className="studio-panel">
         <div className="studio-tabs" role="tablist" aria-label={t.title} onKeyDown={onTabKey}>
@@ -510,7 +569,10 @@ export function StarBuilder({
           ))}
         </div>
 
+        {notice}
+
         <div
+          ref={panelRef}
           className="studio-panel-body"
           role="tabpanel"
           id={`panel-${tab}`}
@@ -597,7 +659,7 @@ export function StarBuilder({
                 type="button"
                 className="studio-skip"
                 onClick={make}
-                disabled={busy || saved || (!profile && remaining <= 0)}
+                disabled={cannotMake}
               >
                 {profile ? profile.p.save : t.generate}
               </button>
@@ -607,7 +669,7 @@ export function StarBuilder({
               type="button"
               className="cta studio-make"
               onClick={make}
-              disabled={busy || saved || (!profile && remaining <= 0)}
+              disabled={cannotMake}
             >
               {profile
                 ? busy
@@ -621,18 +683,13 @@ export function StarBuilder({
             </button>
           )}
         </div>
-        <p className="studio-left hint">
+        <p className={`studio-left hint${!profile && remaining <= 0 ? ' is-out' : ''}`}>
           {profile
             ? Object.keys(profile.locked).length > 0 && profile.p.lockedHint
             : remaining > 0
               ? fill(t.left, { n: remaining })
               : t.noneLeft}
         </p>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
       </div>
     </div>
   )

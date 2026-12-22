@@ -299,7 +299,7 @@ test.describe('Phone: signed-in flows', () => {
       // The seeded prizes open in July 2027, so some items show as locked until then.
       await page.locator('.studio-tab').nth(4).tap()
       await expect(page.locator('.tile.is-locked').first()).toBeDisabled()
-      await page.locator('.studio-skip').tap()
+      await page.locator('.studio-finish').tap()
       await page.waitForURL((u) => u.pathname === href)
       expect(errors).toEqual([])
     })
@@ -399,6 +399,8 @@ test.describe('Phone: signed-in flows', () => {
   }
 
   test('Build-A-Star studio works by tapping', async ({ page }, testInfo) => {
+    // Every tab in both languages, with the 3D star drawn by a software GPU, takes most of 30 s in CI.
+    test.slow()
     const errors = watchErrors(page)
     await logIn(page, accounts(testInfo).star)
     for (const locale of LOCALES) {
