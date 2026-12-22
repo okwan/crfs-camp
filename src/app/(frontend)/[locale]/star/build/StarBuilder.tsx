@@ -10,6 +10,7 @@ import type { ProfileDictionary } from '@/i18n/profile'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
 import { KidThumb } from '@/star/KidThumb'
+import { PlayStage } from '@/star/play/PlayButton'
 import { BACKDROPS, StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
@@ -133,6 +134,7 @@ export function StarBuilder({
     const timer = setTimeout(() => setView((v) => (v === 'loading' ? 'flat' : v)), gl ? 15000 : 0)
     return () => clearTimeout(timer)
   }, [])
+  const [playing, setPlaying] = useState(false)
   const [dance, setDance] = useState({ move: c.move, n: 0 })
   const play = (move: string) => setDance((d) => ({ move, n: d.n + 1 }))
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
@@ -404,15 +406,28 @@ export function StarBuilder({
           </div>
         </div>
       </div>
-      <Stage3D
-        variant="studio"
-        burst={celebrate}
-        hop={pop}
-        dance={dance}
-        figure={{ look: c }}
-        anchor={figureAnchor}
-        onReady={onReady}
-      />
+      {/* Play mode has its own stage; drawing both at once would slow phones down. */}
+      {!playing && (
+        <Stage3D
+          variant="studio"
+          burst={celebrate}
+          hop={pop}
+          dance={dance}
+          figure={{ look: c }}
+          anchor={figureAnchor}
+          onReady={onReady}
+        />
+      )}
+      {playing && (
+        <PlayStage
+          look={c}
+          name={story?.starName ?? (name || t.yourStar)}
+          locale={locale}
+          t={t}
+          locked={profile?.locked}
+          onClose={() => setPlaying(false)}
+        />
+      )}
       {story && (
         <p className="studio-catch" aria-hidden="true">
           “{story.catchphrase}”
@@ -427,6 +442,14 @@ export function StarBuilder({
               <circle cx="18" cy="16" r="3" />
             </svg>
             <span>{t.dance}</span>
+          </button>
+        )}
+        {is3d && (
+          <button type="button" className="studio-tool" onClick={() => setPlaying(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7h10a5 5 0 0 1 5 5.6c-.3 2.7-1.3 5.4-3 5.4-1.5 0-2.3-2-3.5-3h-7C7.3 16 6.5 18 5 18c-1.7 0-2.7-2.7-3-5.4A5 5 0 0 1 7 7zM8 10v3M6.5 11.5h3M16 11.5h.01" />
+            </svg>
+            <span>{t.playTool}</span>
           </button>
         )}
         {!story && (
@@ -487,6 +510,11 @@ export function StarBuilder({
           <div className="studio-panel-body">
             <h2 className="star-name">{story.starName}</h2>
             <p className="star-bio">{bio}</p>
+            {is3d && (
+              <button type="button" className="btn btn-primary btn-inline" onClick={() => setPlaying(true)}>
+                {t.playWith}
+              </button>
+            )}
 
             {!entered ? (
               <>

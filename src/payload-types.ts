@@ -581,6 +581,18 @@ export interface DailyUnlock {
     | 'move:pointstep'
     | 'move:bodywave'
     | 'move:fingerheart'
+    | 'move:ponyride'
+    | 'move:floss'
+    | 'move:robot'
+    | 'move:armwave'
+    | 'move:runningman'
+    | 'move:twist'
+    | 'move:disco'
+    | 'move:starjump'
+    | 'move:airguitar'
+    | 'move:chicken'
+    | 'move:stompclap'
+    | 'move:sprinkler'
   )[];
   /**
    * Optional, like “Today we learned our first dance!” Shown in every child’s report for this day.

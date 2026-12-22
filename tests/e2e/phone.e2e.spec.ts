@@ -1,5 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 
+import { MOVES } from '../../src/star/options'
+
 /**
  * Phone check: walks the main pages in English and Chinese on a phone-sized screen
  * (the "iphone" and "android" projects in playwright.config.ts) and fails when a page
@@ -303,6 +305,21 @@ test.describe('Phone: signed-in flows', () => {
       await expect(page.locator('.tile.is-locked').first()).toBeDisabled()
       await page.locator('.studio-finish').tap()
       await page.waitForURL((u) => u.pathname === href)
+      // Play mode opens over the page with the saved star, and closes again.
+      await page.locator('.profile-actions button').tap()
+      await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
+      await expect(page.locator('.play-dances .chip')).toHaveCount(MOVES.length)
+      const dance = page.locator('.play-dances .chip').nth(1)
+      await dance.tap()
+      await expect(dance).toHaveAttribute('aria-pressed', 'true')
+      // Walking off (here with a tap on the stage) ends the dance.
+      const stage = (await page.locator('.play-stage').boundingBox())!
+      await page.touchscreen.tap(stage.x + stage.width * 0.7, stage.y + stage.height * 0.62)
+      await expect(dance).toHaveAttribute('aria-pressed', 'false')
+      expect(await sidewaysOverflow(page)).toBeNull()
+      await shot(page, testInfo, `${locale}-play`)
+      await page.locator('.play-done').tap()
+      await expect(page.locator('dialog.play')).toHaveCount(0)
       expect(errors).toEqual([])
     })
 

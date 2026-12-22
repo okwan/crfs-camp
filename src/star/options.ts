@@ -141,6 +141,18 @@ export const MOVES = [
   o('pointstep', 'K-pop point & step', 'K-pop 指点踏步'),
   o('bodywave', 'K-pop body wave', 'K-pop 身体波浪'),
   o('fingerheart', 'K-pop finger heart', 'K-pop 比心'),
+  o('ponyride', 'K-pop pony ride', 'K-pop 骑马舞'),
+  o('floss', 'The floss', '牙线舞'),
+  o('robot', 'Robot', '机器人舞'),
+  o('armwave', 'Arm wave', '手臂波浪'),
+  o('runningman', 'Running man', '奔跑舞步'),
+  o('twist', 'The twist', '扭扭舞'),
+  o('disco', 'Disco point', '迪斯科指天'),
+  o('starjump', 'Star jumps', '星星跳'),
+  o('airguitar', 'Air guitar', '空气吉他'),
+  o('chicken', 'Funky chicken', '小鸡舞'),
+  o('stompclap', 'Stomp and clap', '跺脚拍手'),
+  o('sprinkler', 'Sprinkler', '洒水器舞'),
 ] as const
 
 export const FUN_FACTS = [

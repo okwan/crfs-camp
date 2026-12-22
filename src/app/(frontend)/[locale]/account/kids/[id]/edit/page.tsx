@@ -12,9 +12,7 @@ import { getProfileDictionary } from '@/i18n/profile'
 import { fill } from '@/i18n/signup'
 import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
-import { formatDate } from '@/signup/dates'
-import { familyCamper, getUnlockDays, profileLook } from '@/star/profile'
-import { lockedOn, lockedPicks } from '@/star/unlocks'
+import { familyCamper, getUnlockDays, lockedLabels, profileLook } from '@/star/profile'
 
 import { StarBuilder } from '../../../../star/build/StarBuilder'
 
@@ -37,18 +35,7 @@ export default async function EditProfilePage(props: { params: Promise<{ locale:
   if (!camper) notFound()
   const p = getProfileDictionary(locale)
   const look = profileLook(camper)
-  const lockedNow = lockedOn(await getUnlockDays(payload), todayLocal())
-  // What the child already wears stays theirs (the save allows it too).
-  const worn = camper.avatar ? lockedPicks(look, lockedNow) : []
-  // Unlock days are plain dates; noon in Vancouver reads as the same day in every format.
-  const locked = Object.fromEntries(
-    Object.entries(lockedNow)
-      .filter(([item]) => !worn.includes(item))
-      .map(([item, date]) => [
-        item,
-        fill(p.locked, { date: formatDate(`${date}T19:00:00.000Z`, locale, { month: 'short' }) }),
-      ]),
-  )
+  const locked = lockedLabels(camper, await getUnlockDays(payload), todayLocal(), locale, p.locked)
   const profileHref = `/${locale}/account/kids/${camper.id}`
 
   return (

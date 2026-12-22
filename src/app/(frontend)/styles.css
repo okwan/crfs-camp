@@ -7010,3 +7010,249 @@ body::after {
     transition: none;
   }
 }
+
+/* ---------- Play mode: the star on a stage, full screen ----------
+   A dialog over the page. The 3D stage fills it; the stick and Jump sit over its bottom corners,
+   under a child's thumbs, and the dances are a row to swipe along the bottom. */
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .profile-actions {
+    justify-content: center;
+  }
+}
+
+.play {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2b1f4f 0%, #5a4596 38%, var(--play-bottom) 100%);
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.play[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.play-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 0.9rem 0.6rem;
+}
+
+.play-done,
+.play-count {
+  margin: 0;
+  padding: 0.4rem 1.1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--paper-3);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.play-done {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.play-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.play-count span {
+  color: #b77900;
+}
+
+.play-area {
+  position: relative;
+  min-height: 0;
+}
+
+/* The stage runs up behind the bar, so its big screen has room. */
+.play-stage {
+  position: absolute;
+  inset: -4rem 0 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.play-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.play-stage:focus {
+  outline: none;
+}
+
+.play-stage:focus-visible {
+  outline: 3px solid var(--paper-3);
+  outline-offset: -6px;
+}
+
+.play-note,
+.play-hint {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 1rem;
+  width: fit-content;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-m);
+  background: var(--paper-3);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.play-note {
+  top: 40%;
+}
+
+.play-hint {
+  top: 0.25rem;
+}
+
+/* Wide screens have room for it below the star instead, clear of the big screen. */
+@media (min-width: 700px) {
+  .play-hint {
+    top: auto;
+    bottom: 1rem;
+  }
+}
+
+.play-hint-keys {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play-hint-touch {
+    display: none;
+  }
+
+  .play-hint-keys {
+    display: inline;
+  }
+}
+
+.play-stick,
+.play-jump {
+  position: absolute;
+  z-index: 1;
+  bottom: 1rem;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.play-stick {
+  left: calc(1rem + env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  background: rgb(43 31 79 / 0.32);
+}
+
+.play-stick span {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--paper-3);
+  box-shadow: 0 3px 10px rgb(43 31 79 / 0.4);
+}
+
+.play-jump {
+  right: calc(1rem + env(safe-area-inset-right));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 92px;
+  height: 92px;
+  border: 0;
+  background: var(--action);
+  box-shadow: 0 4px 14px rgb(43 31 79 / 0.4);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.play-jump:active {
+  scale: 0.94;
+}
+
+.play-jump svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play-done:focus-visible,
+.play-jump:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.play-dances {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
+  overflow-x: auto;
+  background: var(--paper-3);
+  scrollbar-width: thin;
+}
+
+.play-dances .chip {
+  flex: none;
+}
+
+.play-dances .chip:focus-visible {
+  outline: 3px solid var(--teal-ink);
+  outline-offset: 1px;
+}
+
+@media (max-height: 480px) {
+  .play-dances {
+    padding-block: 0.35rem;
+  }
+
+  .play-stick,
+  .play-jump {
+    bottom: 0.5rem;
+  }
+
+  .play-hint {
+    top: auto;
+    bottom: 0.5rem;
+    max-width: 17rem;
+  }
+}

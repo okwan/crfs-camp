@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
-import { danceFor, idle, REST, type Pose } from './dances'
+import { danceFor, idle, JUMP, REST, stride, type Pose } from './dances'
 import { hasIdol, loadIdol, wearIdol } from './idolBody'
 
 /** Height of a star without big hair or a hat, in world units (the studio fits it to the card). */
@@ -27,7 +27,10 @@ export function createStandee() {
   /** Set if the models can't load: the code-built star shows instead. */
   let noModels = false
   const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
-  let dance: { d: ReturnType<typeof danceFor>; start: number } | null = null
+  let dance: { d: ReturnType<typeof danceFor>; start: number; loop: boolean } | null = null
+  /** Set while a child walks the star around (play mode): where it faces, how fast it goes, how high it is. */
+  let led: { face: number; speed: number; air: number } | null = null
+  let steps = 0
   let nextBlink = 2
   let heartT = -1
 
@@ -61,6 +64,13 @@ export function createStandee() {
 
   const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
+  /** A dance can end several turns round; count that as facing front instead of spinning back. */
+  function unwind(c: Character) {
+    body.turn = wrap(body.turn)
+    const center = c.joints.center.rotation
+    center.z = wrap(center.z)
+  }
+
   function applyPose(dt: number, t: number, still: boolean) {
     const c = character
     if (!c) return
@@ -68,13 +78,15 @@ export function createStandee() {
     if (dance) {
       const p = (t - dance.start) / dance.d.length
       if (p >= 1) {
-        dance = null
-        body.turn = wrap(body.turn)
-        const center = c.joints.center.rotation
-        center.z = wrap(center.z)
-        target = idle(t, c.look.performerType, c.hasMic)
+        dance = dance.loop ? { ...dance, start: t } : null
+        unwind(c)
+        target = dance ? dance.d.pose(0, t, c.hasMic) : idle(t, c.look.performerType, c.hasMic)
       } else target = dance.d.pose(p, t, c.hasMic)
       if (dance?.d.heartAt != null && heartT < 0 && p >= dance.d.heartAt) heartT = 0
+    } else if (led && led.air > 0.02) target = JUMP
+    else if (led && led.speed > 0.05) {
+      steps += dt * (4 + led.speed * 9)
+      target = stride(steps, led.speed, c.hasMic)
     } else target = idle(t, c.look.performerType, c.hasMic)
     const k = still ? 1 : 1 - Math.exp(-dt * 16)
     for (const name of JOINTS) {
@@ -90,7 +102,7 @@ export function createStandee() {
     c.root.position.set(body.side, body.lift, body.slide)
     shadow.position.x = body.side
     shadow.position.z = body.slide + 0.04
-    const sc = 1 / (1 + body.lift * 2.5)
+    const sc = 1 / (1 + (body.lift + (led?.air ?? 0)) * 2.5)
     shadow.scale.set(sc, sc, 1)
     c.root.rotation.y = body.turn
 
@@ -178,9 +190,18 @@ export function createStandee() {
     },
     isDancing: () => dance !== null,
     /** Plays a move, by its id from MOVES. */
-    dance(move: string) {
-      dance = { d: danceFor(move), start: clock }
+    dance(move: string, loop = false) {
+      if (character) unwind(character)
+      dance = { d: danceFor(move), start: clock, loop }
       heartT = -1
+    },
+    stopDance() {
+      if (dance && character) unwind(character)
+      dance = null
+    },
+    /** Play mode: face this way, walk at this speed (0 to 1) and stand this high off the floor. */
+    lead(face: number, speed: number, air: number) {
+      led = { face, speed, air }
     },
     dragStart() {
       dragging = true
@@ -201,7 +222,8 @@ export function createStandee() {
         applyPose(0, 0, true)
         return
       }
-      if (!dragging) {
+      if (led) angle += wrap(led.face - angle) * (1 - Math.exp(-dt * 12))
+      else if (!dragging) {
         // Momentum from a swipe, then drift back to facing the front with a gentle sway.
         angle += velocity * dt
         velocity *= Math.pow(0.04, dt)
@@ -222,7 +244,7 @@ export function createStandee() {
           1,
         )
       } else {
-        card.position.y = 0
+        card.position.y = led?.air ?? 0
         card.scale.set(1, 1, 1)
       }
       applyPose(dt, t, false)

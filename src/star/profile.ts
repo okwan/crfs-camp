@@ -5,7 +5,8 @@ import type { Payload } from 'payload'
 import { campDates, localDate, todayLocal } from '@/attendance/server'
 import type { Locale } from '@/i18n/config'
 import type { Camp, Camper, User } from '@/payload-types'
-import { TZ } from '@/signup/dates'
+import { fill } from '@/i18n/signup'
+import { TZ, formatDate } from '@/signup/dates'
 
 import { DEFAULT_CHOICES, validChoices, type StarChoices } from './options'
 import {
@@ -48,6 +49,31 @@ const starName = (camper: Pick<Camper, 'firstName'>) => (camper.firstName ?? '')
 export function profileLook(camper: Pick<Camper, 'avatar' | 'firstName'>): StarChoices {
   const saved = camper.avatar ? validChoices({ ...(camper.avatar as object), creatorName: starName(camper) }) : null
   return saved ?? { ...DEFAULT_CHOICES, creatorName: starName(camper) }
+}
+
+/**
+ * Items this child can't use yet, each with the words to show on it ("Unlocks July 8").
+ * What the child already wears stays theirs, so it's never listed.
+ */
+export function lockedLabels(
+  camper: Pick<Camper, 'avatar' | 'firstName'>,
+  days: UnlockDay[],
+  today: string,
+  locale: Locale,
+  /** Words with a {date} in them. */
+  text: string,
+): Record<string, string> {
+  const locked = lockedOn(days, today)
+  const worn = camper.avatar ? lockedPicks(profileLook(camper), locked) : []
+  // Unlock days are plain dates; noon in Vancouver reads as the same day in every format.
+  return Object.fromEntries(
+    Object.entries(locked)
+      .filter(([item]) => !worn.includes(item))
+      .map(([item, date]) => [
+        item,
+        fill(text, { date: formatDate(`${date}T19:00:00.000Z`, locale, { month: 'short' }) }),
+      ]),
+  )
 }
 
 export type SaveResult = { ok: true } | { ok: false; error: 'auth' | 'invalid' | 'locked' }
