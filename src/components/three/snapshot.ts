@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
-import { REST } from './dances'
+import { MIC_ARM, REST } from './dances'
 import { loadKidAssets, wearKid } from './kidBody'
 import { keep, remember, saved, shotKey, shotLook, type ShotCrop } from '@/star/shotCache'
 
@@ -52,6 +52,8 @@ const FRAMES: Record<ShotCrop, { lo: number; hi: number; aspect: number }> = {
   head: { lo: 0.44, hi: 1.02, aspect: 1 },
   face: { lo: 0.5, hi: 0.88, aspect: 88 / 72 },
   body: { lo: 0, hi: 0.5, aspect: 160 / 100 },
+  // The head and shoulders; frameExtra moves and widens this to fit the item.
+  extra: { lo: 0.44, hi: 1.02, aspect: 1 },
 }
 
 /**
@@ -68,6 +70,29 @@ const SLOTS: [number, number][] = [
   [-0.24, 0.07],
   [0.25, 0.94],
 ]
+
+/**
+ * A square around the star's head that also takes in all of the extra it is wearing, so a tall
+ * hat, a crown, wide headphones or a held microphone are never cut off.
+ */
+function frameExtra(c: Character, box: THREE.Box3) {
+  const h = box.max.y - box.min.y
+  const f = FRAMES.extra
+  const item = new THREE.Box3()
+  for (const o of c.parts.extra) item.expandByObject(o, true)
+  const x = (box.min.x + box.max.x) / 2
+  const half = (h * (f.hi - f.lo)) / 2
+  const y = box.min.y + (h * (f.lo + f.hi)) / 2
+  const area = new THREE.Box2(new THREE.Vector2(x - half, y - half), new THREE.Vector2(x + half, y + half))
+  if (!item.isEmpty()) {
+    const air = h * 0.03
+    area.expandByPoint(new THREE.Vector2(item.min.x - air, item.min.y - air))
+    area.expandByPoint(new THREE.Vector2(item.max.x + air, item.max.y + air))
+  }
+  const mid = area.getCenter(new THREE.Vector2())
+  const size = area.getSize(new THREE.Vector2())
+  return { x: mid.x, y: mid.y, span: Math.max(size.x, size.y) }
+}
 
 /** Close-ups leave the effects out; whole-star pictures show them big and in front. */
 function placeEffects(c: Character, crop: ShotCrop, box: THREE.Box3) {
@@ -96,6 +121,13 @@ async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | nu
     const v = REST[name]
     c.joints[name].rotation.set(v[0], v[1], v[2])
   }
+  // Held at the side the microphone is hard to see, so pictures show it held up to sing, as on stage.
+  if ((crop === 'extra' || crop === 'full') && c.hasMic) {
+    for (const name of JOINTS) {
+      const v = MIC_ARM[name]
+      if (v) c.joints[name].rotation.set(v[0], v[1], v[2])
+    }
+  }
   c.joints.center.position.y = c.centerY
   const { aura, heart } = c.parts
   aura.visible = false
@@ -114,18 +146,29 @@ async function render(look: Look, crop: ShotCrop, px: number): Promise<Blob | nu
   placeEffects(c, crop, box)
   const f = FRAMES[crop]
   const lo = box.min.y + h * f.lo
-  const hi = box.min.y + h * f.hi
+  let hi = box.min.y + h * f.hi
+  if (crop === 'full' && c.parts.extra.length > 0) {
+    // Step back for a tall hat rather than cutting its top off.
+    const item = new THREE.Box3()
+    for (const o of c.parts.extra) item.expandByObject(o, true)
+    hi = Math.max(hi, item.max.y + h * 0.04)
+  }
   r.setSize(px, Math.round(px / f.aspect), false)
   camera.aspect = f.aspect
   camera.updateProjectionMatrix()
-  const span = hi - lo
-  const mid = (lo + hi) / 2
-  const dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + box.max.z
-  camera.position.set(0, mid + span * 0.04, dist)
-  camera.lookAt(0, mid, 0)
-
+  let span = hi - lo
+  let mid = (lo + hi) / 2
+  let x = 0
   // A slight turn reads as 3D.
   c.root.rotation.y = crop === 'face' ? 0 : -0.32
+  if (crop === 'extra') {
+    c.root.updateMatrixWorld(true)
+    ;({ x, y: mid, span } = frameExtra(c, box))
+  }
+  const dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + box.max.z
+  camera.position.set(x, mid + span * 0.04, dist)
+  camera.lookAt(x, mid, 0)
+
   scene.add(c.root)
   r.render(scene, camera)
   scene.remove(c.root)

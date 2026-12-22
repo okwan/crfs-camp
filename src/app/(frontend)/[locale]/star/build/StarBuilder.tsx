@@ -549,7 +549,7 @@ export function StarBuilder({
               {tiles(PATTERNS, 'pattern', 'body', t.pattern)}
             </>
           )}
-          {tab === 'extras' && tiles(ACCESSORIES, 'accessory', 'head', t.accessory)}
+          {tab === 'extras' && tiles(ACCESSORIES, 'accessory', 'extra', t.accessory)}
           {tab === 'me' && (
             <>
               {cards(MOVES, 'move', t.stepMove)}

@@ -191,7 +191,7 @@ export default async function KidProfilePage(props: {
                         ) : (
                           <KidThumb
                             look={{ ...look, [u.key]: u.id }}
-                            crop={u.key === 'eyes' || u.key === 'mouth' ? 'face' : u.key === 'accessory' ? 'head' : 'full'}
+                            crop={u.key === 'eyes' || u.key === 'mouth' ? 'face' : u.key === 'accessory' ? 'extra' : 'full'}
                             px={200}
                           />
                         )}

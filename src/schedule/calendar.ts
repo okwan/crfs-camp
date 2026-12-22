@@ -174,8 +174,8 @@ export function hoursShown(camps: CalendarCamp[]) {
       for (const e of ends) if (e > max) max = e
     }
   }
-  // Half an hour of air on each side, on whole hours.
-  const from = Math.max(0, Math.floor((minutes(min) - 30) / 60))
-  const to = Math.min(24, Math.ceil((minutes(max) + 30) / 60))
+  // Whole hours, so the hour labels fall on the hour.
+  const from = Math.floor(minutes(min) / 60)
+  const to = Math.min(24, Math.ceil(minutes(max) / 60))
   return { min: `${String(from).padStart(2, '0')}:00`, max: `${String(to).padStart(2, '0')}:00` }
 }

@@ -29,6 +29,7 @@ const CROPS = {
   head: '38 28 124 124',
   face: '56 80 88 72',
   body: '20 140 160 100',
+  extra: '26 14 148 148',
 } as const
 export type Crop = keyof typeof CROPS
 
