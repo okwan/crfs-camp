@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-import { testHeaders, trackBackground } from './state'
+import { queueBackground, testHeaders } from './state'
 
 // What Next.js gives server code during a request, faked for tests.
 vi.mock('next/headers', () => ({
@@ -30,8 +30,9 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('next/cache', () => ({ revalidatePath: () => {} }))
 
-// after() only works inside a request: run the work straight away; tests can await it with settleBackground().
+// after() only works inside a request, once the response is sent and the save is committed. Starting
+// the work at once raced the save ("Not Found"), so it waits until the test calls settleBackground().
 vi.mock('next/server', async (importOriginal) => {
   const real = await importOriginal<typeof import('next/server')>()
-  return { ...real, after: (fn: () => unknown) => void trackBackground(Promise.resolve().then(fn)) }
+  return { ...real, after: queueBackground }
 })

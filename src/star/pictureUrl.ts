@@ -8,7 +8,7 @@ export const PICTURE_PX = 560
  * then show the old star, so they are left alone but not used; the next visit by the star's
  * family or an organizer saves a new one. Move this on whenever shotCache's VERSION changes.
  */
-export const LOOK_SINCE = Date.parse('2026-12-22T17:45:00.000Z')
+export const LOOK_SINCE = Date.parse('2026-12-22T18:00:00.000Z')
 
 /** The saved picture's address, or undefined when the star has none yet. Changes when a new one is saved. */
 export const pictureUrl = (locale: string, star: Pick<Star, 'id' | 'pictureAt'>) =>
