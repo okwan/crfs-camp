@@ -1326,6 +1326,133 @@ a.cta {
   }
 }
 
+/* One card per child on the family form; its questions open when the child is ticked. */
+.kid-forms {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.kid-form {
+  min-width: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-l);
+}
+
+.kid-form-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.5rem clamp(0.9rem, 3vw, 1.25rem);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+label.kid-form-head {
+  cursor: pointer;
+}
+
+.kid-form-head input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--stage);
+}
+
+.kid-form-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+.kid-form-remove {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--teal-ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kid-form-body {
+  padding: 0.25rem clamp(0.9rem, 3vw, 1.25rem) 0.75rem;
+}
+
+.weeks {
+  min-width: 0;
+  margin: 0.25rem 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.weeks legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.weeks .field-error {
+  margin: 0 0 0.6rem;
+}
+
+/* The agreement is a sentence to read, not a field's name. */
+.field label.check {
+  margin: 1rem 0 0;
+  font-weight: 400;
+}
+
+/* Stops the sticky header covering what the form jumps to. */
+.signup :is(.weeks, .yesno, .step, .form-error) {
+  scroll-margin-top: 6rem;
+}
+
+.signup-summary {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signup-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.signup-summary .signup-total {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.submit-row h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.order-due {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-m);
+  background: var(--warn-soft);
+}
+
+.campers .order-due {
+  margin-bottom: 1rem;
+}
+
+.order-due a {
+  font-weight: 700;
+}
+
 /* ---------- Ticket page ---------- */
 
 .stage-compact {

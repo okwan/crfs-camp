@@ -5,12 +5,15 @@ import React, { useState } from 'react'
 
 import { signupText } from '@/admin/text'
 
+import { OrderBox } from './OrderBox'
+
 /** At the top of a sign-up: what payment to look for, and a one-press "Mark paid" that saves straight away. */
 export default function PaymentBox() {
   const { i18n } = useTranslation()
   const t = signupText(i18n.language)
   const { value: status, setValue } = useField<string>({ path: 'status' })
   const code = useFormFields(([fields]) => fields.ticketCode?.value as string | undefined)
+  const orderCode = useFormFields(([fields]) => fields.orderCode?.value as string | undefined)
   const fee = useFormFields(([fields]) => fields.fee?.value as number | undefined)
   const paidAt = useFormFields(([fields]) => fields.paidAt?.value as string | undefined)
   const { value: refundedAt, setValue: setRefundedAt } = useField<string>({ path: 'refundedAt' })
@@ -42,6 +45,7 @@ export default function PaymentBox() {
     )
   }
   if (status !== 'awaiting_payment') return null
+  if (orderCode) return <OrderBox />
 
   return (
     <div className="crfs-paybox">

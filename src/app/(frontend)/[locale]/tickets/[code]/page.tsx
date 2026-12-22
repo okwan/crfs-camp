@@ -5,7 +5,7 @@ import React from 'react'
 
 import { getCurrentUser } from '@/auth/currentUser'
 import { hasRole } from '@/access/roles'
-import { CopyButton } from '@/components/CopyButton'
+import { PayBox } from '@/components/PayBox'
 import { UpdatesList } from '@/components/UpdatesList'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -13,6 +13,7 @@ import { isLocale } from '@/i18n/config'
 import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
+import { amountDue, orderSignups } from '@/signup/orders'
 import { daysUntil, formatDate, formatHours, formatRange } from '@/signup/dates'
 
 import { checkInQr } from '@/attendance/checkin'
@@ -57,6 +58,9 @@ export default async function TicketPage(props: {
   const camp = reg.camp
   const camper = reg.camper
   const settings = await payload.findGlobal({ slug: 'signup-settings', locale })
+  // Sign-ups sent on one form are paid with one e-transfer.
+  const order = reg.orderCode ? await orderSignups(payload, reg.orderCode, locale) : [reg]
+  const together = order.filter((r) => r.status === 'awaiting_payment').length
   const days = daysUntil(camp.startDate)
   const status = reg.status
   const statusLabel =
@@ -117,34 +121,19 @@ export default async function TicketPage(props: {
 
         <div className="wrap ticket-details">
           {status === 'awaiting_payment' && (
-            <section className="pay" aria-labelledby="pay-heading">
-              <h2 id="pay-heading">{t.payTitle}</h2>
-              {settings.paymentEmail && reg.fee != null ? (
-                <dl className="pay-list">
-                  <div>
-                    <dt>{t.payAmount}</dt>
-                    <dd>${reg.fee} CAD</dd>
-                  </div>
-                  <div>
-                    <dt>{t.payTo}</dt>
-                    <dd>
-                      <span className="mono">{settings.paymentEmail}</span>
-                      <CopyButton value={settings.paymentEmail} label={t.copy} done={t.copied} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.payReference}</dt>
-                    <dd>
-                      <span className="mono">{code}</span>
-                      <CopyButton value={code} label={t.copy} done={t.copied} />
-                    </dd>
-                  </div>
-                </dl>
-              ) : (
-                <p>{t.payPending}</p>
+            <PayBox
+              t={t}
+              title={together > 1 ? t.orderPayTitle : t.payTitle}
+              amount={amountDue(order)}
+              reference={reg.orderCode || code}
+              settings={settings}
+            >
+              {together > 1 && (
+                <p>
+                  {fill(t.orderCovers, { n: together })} <Link href={`/${locale}/payments/${reg.orderCode}`}>{t.orderSee}</Link>
+                </p>
               )}
-              {settings.paymentNote && <p className="hint">{settings.paymentNote}</p>}
-            </section>
+            </PayBox>
           )}
           {status === 'paid' && <p className="paid-note">{t.paidNote}</p>}
           {qr && (

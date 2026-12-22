@@ -5,6 +5,7 @@ import { sendPaidEmail } from '../signup/emails'
 import { GROUPS } from '../admin/groups'
 import { searchTextFor } from '../admin/signupSearch'
 import { exportSignups } from '../admin/signupSheet'
+import { markOrderPaid, orderPreview } from '../signup/orders'
 
 export const REGISTRATION_STATUSES = ['awaiting_payment', 'paid', 'cancelled'] as const
 
@@ -30,7 +31,11 @@ export const Registrations: CollectionConfig = {
     update: isOrganizer,
     delete: isOrganizer,
   },
-  endpoints: [{ path: '/export', method: 'get', handler: exportSignups }],
+  endpoints: [
+    { path: '/export', method: 'get', handler: exportSignups },
+    { path: '/:id/order', method: 'get', handler: orderPreview },
+    { path: '/:id/order-paid', method: 'post', handler: markOrderPaid },
+  ],
   defaultSort: '-createdAt',
   fields: [
     // What to look for, and a one-press Mark paid (src/components/admin/signups/PaymentBox).
@@ -52,6 +57,18 @@ export const Registrations: CollectionConfig = {
           admin: { components: { Cell: '/components/admin/signups/StatusCell' } },
         },
       ],
+    },
+    {
+      // Shared by the sign-ups a family sent on one form, for their one e-transfer (src/signup/orders.ts).
+      name: 'orderCode',
+      type: 'text',
+      index: true,
+      label: { en: 'Payment reference', zh: '付款参考编号' },
+      admin: {
+        readOnly: true,
+        condition: (d) => Boolean(d?.orderCode),
+        description: 'This family pays for several sign-ups with one e-transfer. Look for this reference.',
+      },
     },
     {
       type: 'row',
@@ -142,6 +159,8 @@ export const Registrations: CollectionConfig = {
       // Tell the family when an organizer marks the sign-up paid.
       async ({ doc, previousDoc, operation, req }) => {
         if (operation !== 'update' || doc.status !== 'paid' || previousDoc?.status === 'paid') return doc
+        // Several marked paid together get one email instead (src/signup/orders.ts).
+        if (req.context.orderPaid) return doc
         try {
           const full = await req.payload.findByID({
             collection: 'registrations',

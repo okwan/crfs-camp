@@ -90,6 +90,39 @@ test.describe('CMS for organizers', () => {
     }
   })
 
+  test('marks sign-ups paid together with one press, from the list and from a sign-up', async ({ browser }) => {
+    const ctx = await organizer(browser)
+    const [one, two] = [await makeFamily(ctx.request, 'pay1'), await makeFamily(ctx.request, 'pay2')]
+    const code = `PAY-E${one.stamp}`
+    const set = (id: number, data: object) => ctx.request.patch(`${B}/api/registrations/${id}`, { data })
+    const status = async (id: number) => (await (await ctx.request.get(`${B}/api/registrations/${id}?depth=0`)).json()).status
+    try {
+      for (const f of [one, two]) await set(f.reg.id, { orderCode: code, fee: 150 })
+      const page = await ctx.newPage()
+      await page.goto(`${B}/admin/collections/registrations`)
+      await page.getByPlaceholder(/Search by name, email or ticket/).fill(code)
+      await expect(page.locator('tbody tr')).toHaveCount(2)
+      const row = page.locator('tbody tr').first()
+      await row.getByRole('button', { name: 'Mark paid' }).click()
+      await expect(row.locator('.crfs-confirm')).toContainText('Received $300? This marks 2 sign-ups paid')
+      await row.getByRole('button', { name: 'Yes, paid' }).click()
+      await expect(page.locator('tbody .crfs-pill', { hasText: /^Paid$/ })).toHaveCount(2)
+
+      for (const f of [one, two]) await set(f.reg.id, { status: 'awaiting_payment' })
+      await page.goto(`${B}/admin/collections/registrations/${one.reg.id}`)
+      const box = page.locator('.crfs-paybox')
+      await expect(box).toContainText(`one e-transfer of $300, reference ${code}`)
+      await box.getByRole('button', { name: 'Mark all 2 paid' }).click()
+      await box.getByRole('button', { name: 'Yes, paid' }).click()
+      await expect(page.locator('.crfs-paybox--paid')).toBeVisible()
+      expect([await status(one.reg.id), await status(two.reg.id)]).toEqual(['paid', 'paid'])
+    } finally {
+      await one.remove()
+      await two.remove()
+      await ctx.close()
+    }
+  })
+
   test('asks with the number of families before an update emails them', async ({ browser }) => {
     const ctx = await organizer(browser)
     const page = await ctx.newPage()

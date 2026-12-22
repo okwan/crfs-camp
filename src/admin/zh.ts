@@ -263,6 +263,8 @@ export const ZH: Record<string, string> = {
   'Counted from the Votes list.': '根据投票列表自动计算。',
   'Day 1 is the first day of camp, so the schedule still works if you copy this camp to next year. Times use the 24-hour clock, like 09:00 or 15:30.':
     '第 1 天就是营会第一天，所以复制到明年时日程仍然适用。时间用 24 小时制，例如 09:00 或 15:30。',
+  'This family pays for several sign-ups with one e-transfer. Look for this reference.':
+    '这个家庭用一笔电子转账支付多份报名。请查找这个参考编号。',
   'Each sign-up is one child in one camp. When an e-transfer arrives, search for the parent’s name or the reference code and press Mark paid.':
     '每个报名代表一个孩子参加一个营队。收到电子转账后，搜索家长姓名或参考号，然后点“标记为已付款”。',
   'Extra payment instructions, such as the deadline or the security answer.': '其他付款说明，例如截止日期或安全问题答案。',

@@ -6,6 +6,7 @@ import React from 'react'
 import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { TicketList } from '@/components/TicketList'
 import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -15,7 +16,9 @@ import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
-import { formatDate, formatRange } from '@/signup/dates'
+import { formatDate } from '@/signup/dates'
+import { money } from '@/signup/form'
+import { amountDue } from '@/signup/orders'
 import { getPublishedSeason, signupWindow } from '@/signup/server'
 import { KidThumb } from '@/star/KidThumb'
 import { profileLook } from '@/star/profile'
@@ -80,8 +83,12 @@ export default async function AccountPage(props: {
   const firstName = user.name?.trim().split(' ')[0]
   const isStaff = user.role === 'organizer' || user.role === 'leader'
 
-  const statusLabel = (st: string) =>
-    st === 'paid' ? s.statusPaid : st === 'cancelled' ? s.statusCancelled : s.statusAwaiting
+  // Sign-ups sent on one form and still waiting for their one payment.
+  const waiting = regs.docs.filter((r) => r.orderCode && r.status === 'awaiting_payment')
+  const due = [...new Set(waiting.map((r) => r.orderCode!))]
+    .map((code) => waiting.filter((r) => r.orderCode === code))
+    .filter((group) => group.length > 1)
+    .map((group) => ({ code: group[0].orderCode!, n: group.length, fee: amountDue(group) }))
 
   return (
     <>
@@ -118,32 +125,15 @@ export default async function AccountPage(props: {
             {regs.docs.length === 0 ? (
               <p>{window.state === 'open' ? s.noTickets : t.campersEmpty}</p>
             ) : (
-              <ul className="ticket-list">
-                {regs.docs.map((r) => {
-                  const camp = typeof r.camp === 'object' ? r.camp : null
-                  const camper = typeof r.camper === 'object' ? r.camper : null
-                  return (
-                    <li key={r.id}>
-                      <Link
-                        href={`/${locale}/tickets/${r.ticketCode}`}
-                        className={`mini-ticket status-${r.status}`}
-                      >
-                        <span className="mini-name">
-                          {camper ? `${camper.firstName} ${camper.lastName}` : r.ticketCode}
-                        </span>
-                        {camp && (
-                          <span className="mini-camp">
-                            {camp.name}
-                            <br />
-                            {formatRange(camp.startDate, camp.endDate, locale)}
-                          </span>
-                        )}
-                        <span className="mini-status">{statusLabel(r.status)}</span>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
+              <>
+                {due.map((o) => (
+                  <p key={o.code} className="order-due">
+                    <span>{fill(o.fee != null ? s.orderDue : s.orderDueNoFee, { fee: o.fee != null ? money(o.fee) : '', n: o.n })}</span>{' '}
+                    <Link href={`/${locale}/payments/${o.code}`}>{s.orderDueLink}</Link>
+                  </p>
+                ))}
+                <TicketList regs={regs.docs} locale={locale} t={s} />
+              </>
             )}
             {window.state === 'open' && (
               <Link className="btn btn-primary btn-inline" href={`/${locale}/sign-up`}>

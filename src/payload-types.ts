@@ -165,6 +165,10 @@ export interface Registration {
   id: number;
   ticketCode: string;
   status: 'awaiting_payment' | 'paid' | 'cancelled';
+  /**
+   * This family pays for several sign-ups with one e-transfer. Look for this reference.
+   */
+  orderCode?: string | null;
   camper: number | Camper;
   camp: number | Camp;
   guardian: number | User;
@@ -854,6 +858,7 @@ export interface PayloadMigration {
 export interface RegistrationsSelect<T extends boolean = true> {
   ticketCode?: T;
   status?: T;
+  orderCode?: T;
   camper?: T;
   camp?: T;
   guardian?: T;
