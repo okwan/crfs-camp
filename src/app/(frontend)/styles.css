@@ -2087,9 +2087,9 @@ label.kid-form-head {
 
 /* ---------- Attendance roll call (phone first, used one-handed at the door) ---------- */
 
-/* The day tabs sit on the bottom edge of the band. */
+/* The day tabs are pills, so they keep clear of the band's bottom edge. */
 .page-head.rollcall-head {
-  padding-bottom: 0;
+  padding-bottom: 1.25rem;
 }
 
 .rollcall-head h1 {
@@ -2121,6 +2121,7 @@ label.kid-form-head {
   min-width: 4.5rem;
   padding: 0.5rem 0.75rem 0.6rem;
   border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--paper-3) 10%, transparent);
   color: var(--on-ink-muted);
   text-decoration: none;
   line-height: 1.2;
@@ -2140,9 +2141,55 @@ label.kid-form-head {
   font-size: 0.8rem;
 }
 
+/* As wide as the band above, so the page keeps one left edge. */
 .rollcall-body {
-  max-width: 44rem;
-  padding-block: 0 3rem;
+  padding-block: 1.5rem 3rem;
+}
+
+/* Phones: the list first, then the paper sheet and downloads.
+   Wide screens: the paper sheet and downloads sit beside the list. */
+.rollcall-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+}
+
+@media (min-width: 60rem) {
+  .rollcall-columns {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .rollcall-main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* clip, not hidden: the counts and Save bars inside still stick to the screen edge. */
+.roll-card {
+  overflow: clip;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--paper-3);
+}
+
+.roll-card li:last-child {
+  border-bottom: 0;
+}
+
+/* The list of camps to pick from, on the same card. */
+.ticket-list.roll-card {
+  gap: 0;
+}
+
+.roll-card .mini-ticket {
+  padding-inline: 1rem;
+}
+
+.roll-card li:last-child .mini-ticket {
+  border-bottom: 0;
 }
 
 .rollcall-bar {
@@ -2153,8 +2200,8 @@ label.kid-form-head {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  padding: 0.75rem 0;
-  background: var(--paper);
+  padding: 0.75rem 1rem;
+  background: var(--paper-3);
   border-bottom: 1.5px solid var(--line);
   font-size: 0.9rem;
 }
@@ -2187,7 +2234,7 @@ label.kid-form-head {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.85rem 0 0.85rem 0.85rem;
+  padding: 0.85rem 1rem 0.85rem calc(1rem - 5px);
   border-bottom: 1px solid var(--line);
   border-left: 5px solid transparent;
 }
@@ -2268,7 +2315,7 @@ label.kid-form-head {
 .mark-present[aria-pressed='true'] {
   background: var(--leaf);
   border-color: var(--leaf);
-  color: var(--ok-ink);
+  color: var(--ink);
 }
 
 .mark-late[aria-pressed='true'] {
@@ -2334,7 +2381,6 @@ label.kid-form-head {
 @media (max-width: 560px) {
   .camper-row {
     grid-template-columns: 1fr;
-    padding-right: 0;
   }
 
   .mark-buttons .mark {
@@ -3532,7 +3578,7 @@ html[data-intro='skip'] .intro-screen {
 }
 
 .rollcall-download {
-  margin: 2rem 0 0;
+  margin: 0;
   font-weight: 700;
 }
 
@@ -4805,7 +4851,7 @@ html[data-intro='skip'] .intro-screen {
 
 /* Pages with a stage hero: line the body up with the hero text. */
 .account-page .account {
-  max-width: 68rem;
+  max-width: 72rem;
 }
 
 .account-page .campers,
@@ -6087,7 +6133,6 @@ body::after {
    Parents sign in and out on paper; the roll call links to a sheet to
    print and a page to copy the signed sheet back in. */
 .paper-panel {
-  margin: 1.25rem 0 0.5rem;
   padding: 0.9rem 1rem;
   border: 1.5px solid var(--line);
   border-left: 5px solid var(--teal);
@@ -6127,7 +6172,8 @@ body::after {
 }
 
 .paper-help {
-  margin: 1.25rem 0 0.5rem;
+  max-width: var(--measure);
+  margin: 0 0 1.25rem;
 }
 
 .paper-rows {
@@ -6140,8 +6186,8 @@ body::after {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) repeat(2, minmax(0, 1.6fr));
   align-items: end;
-  gap: 0.5rem 1rem;
-  padding: 0.85rem 0;
+  gap: 0.5rem 1.5rem;
+  padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -6197,9 +6243,14 @@ body::after {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding: 0.85rem 0;
-  background: var(--paper);
+  padding: 0.85rem 1rem;
+  background: var(--paper-3);
   border-top: 1.5px solid var(--line);
+}
+
+.paper-save .btn {
+  width: auto;
+  min-width: 12rem;
 }
 
 .paper-save .hint {
@@ -6758,5 +6809,50 @@ body::after {
   .report-plan li {
     grid-template-columns: 5.25rem 1fr;
     gap: 0.5rem;
+  }
+}
+
+/* Phones: tight space above the list, finger-size links, and day tabs that
+   scroll off the screen's edge instead of being cut short of it. */
+@media (max-width: 860px) {
+  .rollcall-body {
+    padding-top: 1rem;
+  }
+
+  .day-tabs {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+  }
+
+  .paper-links,
+  .rollcall-download {
+    row-gap: 0;
+  }
+
+  .paper-links a,
+  .rollcall-download a,
+  .camper-details dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .camper-details dl div {
+    align-items: center;
+  }
+
+  .camper-details summary {
+    padding-block: 0.6rem;
+    padding-right: 1.5rem;
+  }
+
+  .camper-row {
+    padding-bottom: 0.35rem;
+  }
+
+  .rollcall-bar {
+    row-gap: 0;
+    padding-block: 0.5rem;
   }
 }

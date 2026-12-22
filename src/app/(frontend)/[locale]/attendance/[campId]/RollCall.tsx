@@ -182,117 +182,119 @@ export function RollCall({
 
   return (
     <>
-      <div className="rollcall-bar" role="status" aria-live="polite">
-        <p className="rollcall-counts">{fill(t.summary, counts)}</p>
-        <p className={`rollcall-sync${(!online || signedOut) && waiting ? ' is-offline' : ''}`}>
-          {!online && waiting
-            ? fill(t.offline, { n: waiting })
-            : waiting && signedOut
-              ? fill(t.signedOutWaiting, { n: waiting })
-              : waiting
-                ? saving
-                  ? t.saving
-                  : fill(t.retrying, { n: waiting })
-                : refused.length
-                  ? fill(t.markRefused, {
-                      names: roster.filter((r) => refused.includes(r.registrationId)).map((r) => r.name).join(', '),
-                    })
-                  : t.saved}
-          {waiting > 0 && signedOut && online && (
-            <>
-              {' '}
-              {/* A new tab, so this page and its waiting marks stay open. */}
-              <a href={`/${locale}/sign-in`} target="_blank" rel="noreferrer">
-                {t.signIn}
-              </a>
-            </>
-          )}
-        </p>
-      </div>
+      <div className="roll-card">
+        <div className="rollcall-bar" role="status" aria-live="polite">
+          <p className="rollcall-counts">{fill(t.summary, counts)}</p>
+          <p className={`rollcall-sync${(!online || signedOut) && waiting ? ' is-offline' : ''}`}>
+            {!online && waiting
+              ? fill(t.offline, { n: waiting })
+              : waiting && signedOut
+                ? fill(t.signedOutWaiting, { n: waiting })
+                : waiting
+                  ? saving
+                    ? t.saving
+                    : fill(t.retrying, { n: waiting })
+                  : refused.length
+                    ? fill(t.markRefused, {
+                        names: roster.filter((r) => refused.includes(r.registrationId)).map((r) => r.name).join(', '),
+                      })
+                    : t.saved}
+            {waiting > 0 && signedOut && online && (
+              <>
+                {' '}
+                {/* A new tab, so this page and its waiting marks stay open. */}
+                <a href={`/${locale}/sign-in`} target="_blank" rel="noreferrer">
+                  {t.signIn}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
 
-      <ul className="roster">
-        {roster.map((r) => {
-          const status = marks[r.registrationId]
-          return (
-            <li key={r.registrationId} className={`camper-row${status ? ` is-${status}` : ''}`}>
-              <div className="camper-id">
-                <p className="camper-name">
-                  {r.name} <span className="camper-age">{r.age}</span>
-                </p>
-                <p className="camper-flags">
-                  {r.allergies && <span className="flag flag-alert">{t.allergies}</span>}
-                  {r.medical && <span className="flag flag-alert">{t.medical}</span>}
-                  {!r.photos && <span className="flag">{t.noPhotos}</span>}
-                  {!r.video && <span className="flag">{t.noVideo}</span>}
-                </p>
-                {(r.dropOffTime || r.pickUpTime) && (
-                  <p className="camper-paper">
-                    {[
-                      r.dropOffTime && fill(t.signedIn, { time: r.dropOffTime }),
-                      r.pickUpTime && fill(t.signedOut, { time: r.pickUpTime }),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+        <ul className="roster">
+          {roster.map((r) => {
+            const status = marks[r.registrationId]
+            return (
+              <li key={r.registrationId} className={`camper-row${status ? ` is-${status}` : ''}`}>
+                <div className="camper-id">
+                  <p className="camper-name">
+                    {r.name} <span className="camper-age">{r.age}</span>
                   </p>
-                )}
-              </div>
-              <div className="mark-buttons" role="group" aria-label={r.name}>
-                {BUTTONS.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    className={`mark mark-${b}`}
-                    aria-pressed={status === b}
-                    onClick={() => mark(r.registrationId, b, status)}
-                  >
-                    {t[b]}
-                  </button>
-                ))}
-              </div>
-              <details className="camper-details">
-                <summary>{t.details}</summary>
-                <dl>
-                  {r.allergies && (
-                    <div>
-                      <dt>{t.allergies}</dt>
-                      <dd>{r.allergies}</dd>
-                    </div>
+                  <p className="camper-flags">
+                    {r.allergies && <span className="flag flag-alert">{t.allergies}</span>}
+                    {r.medical && <span className="flag flag-alert">{t.medical}</span>}
+                    {!r.photos && <span className="flag">{t.noPhotos}</span>}
+                    {!r.video && <span className="flag">{t.noVideo}</span>}
+                  </p>
+                  {(r.dropOffTime || r.pickUpTime) && (
+                    <p className="camper-paper">
+                      {[
+                        r.dropOffTime && fill(t.signedIn, { time: r.dropOffTime }),
+                        r.pickUpTime && fill(t.signedOut, { time: r.pickUpTime }),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
                   )}
-                  {r.medical && (
+                </div>
+                <div className="mark-buttons" role="group" aria-label={r.name}>
+                  {BUTTONS.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      className={`mark mark-${b}`}
+                      aria-pressed={status === b}
+                      onClick={() => mark(r.registrationId, b, status)}
+                    >
+                      {t[b]}
+                    </button>
+                  ))}
+                </div>
+                <details className="camper-details">
+                  <summary>{t.details}</summary>
+                  <dl>
+                    {r.allergies && (
+                      <div>
+                        <dt>{t.allergies}</dt>
+                        <dd>{r.allergies}</dd>
+                      </div>
+                    )}
+                    {r.medical && (
+                      <div>
+                        <dt>{t.medical}</dt>
+                        <dd>{r.medical}</dd>
+                      </div>
+                    )}
+                    {r.supportNeeds && (
+                      <div>
+                        <dt>{t.support}</dt>
+                        <dd>{r.supportNeeds}</dd>
+                      </div>
+                    )}
                     <div>
-                      <dt>{t.medical}</dt>
-                      <dd>{r.medical}</dd>
+                      <dt>{t.guardian}</dt>
+                      <dd>
+                        {r.guardianName}{' '}
+                        {r.guardianPhone && (
+                          <a href={`tel:${r.guardianPhone.replace(/[^\d+]/g, '')}`}>
+                            {r.guardianPhone}
+                          </a>
+                        )}
+                      </dd>
                     </div>
-                  )}
-                  {r.supportNeeds && (
-                    <div>
-                      <dt>{t.support}</dt>
-                      <dd>{r.supportNeeds}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t.guardian}</dt>
-                    <dd>
-                      {r.guardianName}{' '}
-                      {r.guardianPhone && (
-                        <a href={`tel:${r.guardianPhone.replace(/[^\d+]/g, '')}`}>
-                          {r.guardianPhone}
-                        </a>
-                      )}
-                    </dd>
-                  </div>
-                  {r.emergency && (
-                    <div>
-                      <dt>{t.emergency}</dt>
-                      <dd>{r.emergency}</dd>
-                    </div>
-                  )}
-                </dl>
-              </details>
-            </li>
-          )
-        })}
-      </ul>
+                    {r.emergency && (
+                      <div>
+                        <dt>{t.emergency}</dt>
+                        <dd>{r.emergency}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </details>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
       <form action={summaryAction} className="rollcall-summary">
         <input type="hidden" name="locale" value={locale} />

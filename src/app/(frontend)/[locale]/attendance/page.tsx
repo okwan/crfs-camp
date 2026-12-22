@@ -51,7 +51,7 @@ export default async function AttendanceHome(props: { params: Promise<{ locale: 
         <div className="account wrap">
           {camps.length > 0 && (
             <>
-              <ul className="ticket-list">
+              <ul className="ticket-list roll-card">
                 {camps.map((c) => (
                   <li key={c.id}>
                     <Link href={`/${locale}/attendance/${c.id}`} className="mini-ticket">
