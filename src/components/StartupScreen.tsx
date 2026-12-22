@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react'
 export const INTRO_KEY = 'crfs-intro-seen'
 
 /**
- * Logo, then the season poster, then the home page. Plays once per visit and can be skipped.
+ * Logo, then the season poster, then the home page. Plays once per device and can be skipped.
  * The timing lives in CSS, so the page still appears if scripts fail; a script in the layout
  * hides it before the first paint for repeat visits and for people who prefer reduced motion.
  */
@@ -29,9 +29,9 @@ export function StartupScreen({
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(INTRO_KEY, '1')
+      localStorage.setItem(INTRO_KEY, '1')
     } catch {
-      // private mode: it just plays again next time
+      // storage is blocked: it just plays again next time
     }
     const done = () => {
       // Later visits to the home page in this tab skip it too.
@@ -42,7 +42,7 @@ export function StartupScreen({
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done()
     }
     window.addEventListener('keydown', onKey)
-    const timer = setTimeout(done, 4600)
+    const timer = setTimeout(done, 2300)
     return () => {
       window.removeEventListener('keydown', onKey)
       clearTimeout(timer)
