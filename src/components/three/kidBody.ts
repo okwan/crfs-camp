@@ -1,10 +1,12 @@
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import { HAIR_COLOURS, OUTFIT_COLOURS, SKIN_TONES } from '@/star/options'
 
 import type { Character, JointName, Look } from './character'
+import { growHair, HEAD_HALF, HEAD_MID, headParts, trimHead } from './kidHair'
 
 /**
  * Cute, chunky kid characters (Kenney "Mini Characters", CC0) that the star wears instead
@@ -15,31 +17,15 @@ import type { Character, JointName, Look } from './character'
 
 const BASE = '/models/kids/'
 
-/** Which character's head (hair) best fits each hair style, for girls and boys. */
+/**
+ * Which character each hair style starts from, for girls and boys. The styles the pack has no
+ * hair for start from its plain cap of hair; kidHair.ts builds the rest on top.
+ */
 const VARIANTS: Record<'girl' | 'boy', Record<string, string>> = {
-  girl: {
-    short: 'female-e',
-    bob: 'female-e',
-    spiky: 'female-e',
-    long: 'female-f',
-    bun: 'female-b',
-    ponytail: 'female-d',
-    pigtails: 'female-d',
-    curly: 'female-c',
-    afro: 'female-c',
-  },
-  boy: {
-    short: 'male-f',
-    bob: 'male-e',
-    long: 'male-e',
-    bun: 'male-f',
-    ponytail: 'male-f',
-    pigtails: 'male-f',
-    spiky: 'male-d',
-    curly: 'male-a',
-    afro: 'male-a',
-  },
+  girl: { bun: 'female-b', pigtails: 'female-f' },
+  boy: { spiky: 'male-d' },
 }
+const PLAIN = { girl: 'female-d', boy: 'male-f' }
 
 /** Model units to star units: the kids are 0.78 tall. */
 const K = 2.2
@@ -90,8 +76,10 @@ export function loadKidAssets(look: Look): Promise<KidAssets> {
   return p.then(() => assets)
 }
 
+const bodyOf = (look: Look) => (look.body === 'boy' ? 'boy' : 'girl')
+
 export const variantFor = (look: Look) =>
-  VARIANTS[look.body === 'boy' ? 'boy' : 'girl'][look.hairStyle ?? 'short'] ?? 'female-e'
+  VARIANTS[bodyOf(look)][look.hairStyle ?? 'short'] ?? PLAIN[bodyOf(look)]
 
 const smooth = (e0: number, e1: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)))
@@ -99,6 +87,108 @@ const smooth = (e0: number, e1: number, v: number) => {
 }
 
 type Chain = JointName[]
+
+/**
+ * Hats, bows, flowers and headphones are placed for a round head: this sits them on the box-shaped
+ * one, on top of whatever hair the star has. `unit` turns model units into the skull's own.
+ */
+function seatExtra(
+  c: Character,
+  look: Required<Look>,
+  head: THREE.Mesh,
+  hair: THREE.Mesh[],
+  headAt: THREE.Vector3,
+  unit: number,
+  accent: THREE.Color,
+) {
+  if (!c.parts.extra.length || look.accessory === 'mic') return
+  const bare = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+  const solids = [
+    new THREE.Mesh(head.geometry, bare),
+    ...hair.map((h) => {
+      const m = new THREE.Mesh(h.geometry, bare)
+      m.position.copy(h.parent!.position).add(headAt)
+      m.updateMatrixWorld()
+      return m
+    }),
+  ]
+  /** Where a line straight down (or straight back) at this place meets the head, in skull units. */
+  const hit = (from: THREE.Vector3, dir: THREE.Vector3) => {
+    const got = new THREE.Raycaster(from, dir).intersectObjects(solids)[0]
+    return got ? got.point.sub(HEAD_MID).multiplyScalar(unit) : null
+  }
+  const down = (x: number, z: number) => hit(new THREE.Vector3(x, 2, z), new THREE.Vector3(0, -1, 0))
+  /** The top of the hair under something this wide. */
+  const topOf = (r: number) => {
+    let y = 0
+    for (const [x, z] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) y = Math.max(y, down(x, z - 0.01)?.y ?? 0)
+    return y
+  }
+  const half = HEAD_HALF * unit
+  const [first, second, third] = c.parts.extra as (THREE.Mesh | undefined)[]
+  if (!first) return
+  switch (look.accessory) {
+    case 'tophat':
+      first.scale.setScalar(1.2)
+      first.position.set(0.06, topOf(0.06), -0.02)
+      break
+    case 'crown':
+      first.scale.setScalar(1.45)
+      first.position.set(0, topOf(0.07) + 0.09, -0.02)
+      first.rotation.x = -0.06
+      break
+    case 'headphones': {
+      const top = topOf(0.03) + 0.05
+      const wide = half + 0.24
+      const ears = -0.17
+      first.position.set(0, ears, -0.16)
+      first.scale.set(wide / 0.6, (top - ears) / 0.6, 1.5)
+      for (const [cup, s] of [[second, 1], [third, -1]] as const) {
+        cup?.position.set(s * wide, ears, -0.16)
+        cup?.scale.setScalar(1.35)
+      }
+      break
+    }
+    case 'bow': {
+      const spot = down(0.09, 0.1)
+      first.scale.setScalar(1.7)
+      first.position.set(0.09 * unit, (spot?.y ?? half) + 0.08, 0.1 * unit)
+      first.rotation.set(0, 0, -0.22)
+      break
+    }
+    case 'cap': {
+      // A cap cut for this head: a soft-cornered crown and a flat peak.
+      const y = topOf(0.09)
+      const size = half * 2 + 0.06
+      const cloth = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.7 })
+      const put = (m: THREE.Mesh, geo: THREE.BufferGeometry, at: [number, number, number]) => {
+        m.geometry.dispose()
+        ;(m.material as THREE.Material).dispose()
+        m.geometry = geo
+        m.material = cloth
+        m.position.set(...at)
+        m.rotation.set(0, 0, 0)
+      }
+      put(first, new RoundedBoxGeometry(size, 0.46, size + 0.16, 4, 0.18), [0, y - 0.09, 0.08])
+      if (second) {
+        put(second, new RoundedBoxGeometry(size * 0.8, 0.08, 0.5, 3, 0.04), [0, y - 0.25, half + 0.34])
+        second.rotation.x = 0.1
+      }
+      break
+    }
+    case 'flower': {
+      const spot = hit(new THREE.Vector3(-0.105, 0.605, 1), new THREE.Vector3(0, 0, -1))
+      if (!spot) break
+      first.position.copy(spot)
+      first.position.z += 0.08
+      first.rotation.set(0, 0, 0)
+      first.children[0].position.set(0, 0, 0) // it sat out at the round head's surface
+      first.scale.setScalar(1.35)
+      break
+    }
+  }
+  bare.dispose()
+}
 
 /**
  * Puts a kid character on a bodyless code character: colours from the look, elbows and
@@ -115,7 +205,10 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
   const head = meshes.find((m) => m !== body)
   // Own copies: the loaded model is shared between stars.
   body.geometry = body.geometry.toNonIndexed()
-  if (head) head.geometry = head.geometry.clone()
+  if (head) {
+    head.geometry = head.geometry.clone()
+    trimHead(head.geometry, bodyOf(look), look.hairStyle)
+  }
   const skeleton = body.skeleton
   const bone = (name: string) => skeleton.getBoneByName(name)!
   const at = (b: THREE.Object3D) => b.getWorldPosition(new THREE.Vector3())
@@ -463,6 +556,7 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
     const colours = new Float32Array(p.count * 3)
     const face = isHead ? faceOf(m, keys) : null
     const hairKey = face?.hairKey ?? -1
+    const parts = isHead ? headParts(m.geometry) : []
     const featureAt = face ? Array.from({ length: p.count }, (_, i) => face.isFeature(i)) : []
     if (face) {
       // The pack's raised eye, brow and mouth blocks: pressed flat into the face so their
@@ -482,7 +576,11 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
     for (let i = 0; i < p.count; i++) {
       const k = keys[i]
       if (isHead) {
-        if (face?.isSkin(i)) col.copy(skinC)
+        // The face and ears are skin right up to the hairline, and a head band is not.
+        if (parts[i] === 'face' || parts[i] === 'ear') col.copy(skinC)
+        else if (parts[i] === 'band') col.copy(accentC)
+        else if (parts[i] === 'hair') col.copy(hairC)
+        else if (face?.isSkin(i)) col.copy(skinC)
         else if (featureAt[i])
           col.copy(skinC) // the pack's eyes, brows, mouth and glasses: our own face goes on top
         else if (k === hairKey) col.copy(hairC)
@@ -616,36 +714,16 @@ export function wearKid(c: Character, look: Required<Look>, assets: KidAssets) {
     j[`${s}Kn`].position.copy(P(joints[`knee-${side}`]).sub(P(leg)))
   }
   if (head) {
-    const box = new THREE.Box3().setFromBufferAttribute(
-      head.geometry.attributes.position as THREE.BufferAttribute,
-    )
-    const mid = box.getCenter(new THREE.Vector3())
-    c.skull.position.copy(mid.sub(at(headB)).multiplyScalar(K))
-    const skullScale = (((box.max.x - box.min.x) / 2) * K * 0.82) / 0.52
+    const headAt = at(headB)
+    const hairMat = new THREE.MeshStandardMaterial({ color: hairC, roughness: 0.62 })
+    const tieMat = new THREE.MeshStandardMaterial({ color: accentC, roughness: 0.5 })
+    const grown = growHair(headB, headAt, bodyOf(look), look.hairStyle, hairMat, tieMat)
+    c.parts.sways.push(...grown.sways)
+
+    c.skull.position.copy(HEAD_MID).sub(headAt).multiplyScalar(K)
+    const skullScale = (HEAD_HALF * K * 0.82) / 0.52
     c.skull.scale.setScalar(skullScale)
-    // The flower is placed for a round head, which buries it in this one's blocky hair: pin it to
-    // the front of the hair instead, wherever this hair style's surface is.
-    const [flower] = look.accessory === 'flower' ? c.parts.extra : []
-    if (flower) {
-      const centre = box.getCenter(new THREE.Vector3())
-      const size = box.getSize(new THREE.Vector3())
-      const from = new THREE.Vector3(
-        centre.x - size.x * 0.27,
-        centre.y + size.y * 0.2,
-        box.max.z + 1,
-      )
-      const ray = new THREE.Raycaster(from, new THREE.Vector3(0, 0, -1))
-      const probe = new THREE.Mesh(head.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
-      const hit = ray.intersectObject(probe)[0]
-      probe.material.dispose()
-      if (hit) {
-        flower.position.copy(hit.point.sub(centre).multiplyScalar(K / skullScale))
-        flower.position.z += 0.05
-        flower.rotation.set(0, 0, 0)
-        flower.children[0].position.set(0, 0, 0) // it sat out at the round head's surface
-        flower.scale.setScalar(1.35)
-      }
-    }
+    seatExtra(c, look, head, grown.meshes, headAt, K / skullScale, accentC)
   }
   c.centerY = centre.y
 

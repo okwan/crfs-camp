@@ -299,7 +299,7 @@ test.describe('Phone: signed-in flows', () => {
       // The seeded prizes open in July 2027, so some items show as locked until then.
       await page.locator('.studio-tab').nth(4).tap()
       await expect(page.locator('.tile.is-locked').first()).toBeDisabled()
-      await page.locator('.studio-skip').tap()
+      await page.locator('.studio-finish').tap()
       await page.waitForURL((u) => u.pathname === href)
       expect(errors).toEqual([])
     })

@@ -68,6 +68,8 @@ describe('saved star pictures', () => {
     expect(canSeePicture(null, star)).toBe(false)
     expect(canSeePicture(null, { ...star, status: 'approved' })).toBe(true)
     expect(pictureUrl('en', { id: 3, pictureAt: null })).toBeUndefined()
+    // A picture from before the star's looks changed is not shown.
+    expect(pictureUrl('en', { id: 3, pictureAt: '2026-12-01T00:00:00.000Z' })).toBeUndefined()
     expect(pictureUrl('zh', { id: 3, pictureAt: '2027-01-01T00:00:00.000Z' })).toBe(`/zh/star/3/picture?v=${Date.parse('2027-01-01T00:00:00.000Z')}`)
   })
 

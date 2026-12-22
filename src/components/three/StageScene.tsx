@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { Look } from './character'
-import { createStandee, type Standee } from './standee'
+import { createStandee, STAR_H, type Standee } from './standee'
 
 export type StageVariant = 'hero' | 'studio'
 
@@ -79,12 +79,13 @@ function beam(color: number, height: number, radius: number) {
 }
 
 /**
- * The 3D stage behind the hero and the Build-A-Star studio: sweeping spotlights,
- * floating stars and sparkles that lean towards the pointer, and confetti on cue.
+ * The 3D layer of the home hero (sweeping spotlights, floating stars and sparkles that lean
+ * towards the pointer) and of the Build-A-Star studio (the star on its photocard, and
+ * confetti on cue).
  * Draws one still frame for people who prefer less motion, pauses off screen, and
  * quietly does nothing where WebGL isn't available (the CSS backdrop stays).
  */
-export type Figure = { look: Look; name: string }
+export type Figure = { look: Look }
 
 export default function StageScene({
   variant,
@@ -124,13 +125,13 @@ export default function StageScene({
     if (!el) return
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: window.devicePixelRatio < 2, powerPreference: 'low-power' })
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: variant === 'studio' || window.devicePixelRatio < 2, powerPreference: 'low-power' })
     } catch {
       return // no WebGL: the CSS stage stays as it is
     }
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const small = window.innerWidth < 700
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, variant === 'studio' ? 2 : small ? 1.5 : 1.75))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     // Checking shader logs makes the browser wait for each new shader; only worth it while developing.
     renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
@@ -142,40 +143,41 @@ export default function StageScene({
     camera.position.set(0, 0, 14)
 
     const studio = variant === 'studio'
-    scene.add(new THREE.AmbientLight(0xffffff, studio ? 0.25 : 0.55))
-    const key = new THREE.DirectionalLight(0xfff3d6, studio ? 2.2 : 1.6)
+    scene.add(
+      studio
+        ? new THREE.HemisphereLight(0xffffff, 0xd9c8f0, 1.3)
+        : new THREE.AmbientLight(0xffffff, 0.55),
+    )
+    const key = new THREE.DirectionalLight(studio ? 0xfff3e0 : 0xfff3d6, studio ? 2 : 1.6)
     key.position.set(3, 6, 8)
     scene.add(key)
     let envTex: THREE.Texture | null = null
     if (studio) {
       // Soft studio reflections and film-style tone mapping, for the star.
       renderer.toneMapping = THREE.NeutralToneMapping
-      renderer.toneMappingExposure = 0.95
+      renderer.toneMappingExposure = 1.02
       const pmrem = new THREE.PMREMGenerator(renderer)
       const room = new RoomEnvironment()
       envTex = pmrem.fromScene(room, 0.04).texture
       scene.environment = envTex
-      scene.environmentIntensity = 0.4
+      scene.environmentIntensity = 0.55
       room.traverse((o) => {
         const m = o as THREE.Mesh
         m.geometry?.dispose()
         ;(m.material as THREE.Material | undefined)?.dispose()
       })
       pmrem.dispose()
-      // Rim lights from behind, so the star stands out from the dark stage.
-      const rimA = new THREE.DirectionalLight(0x9fe8ff, 2.2)
+      // Cool and pink rim lights from behind, so the star stands out from its card.
+      const rimA = new THREE.DirectionalLight(0xa9dcff, 1.6)
       rimA.position.set(-5, 4, -6)
       scene.add(rimA)
-      const rimB = new THREE.DirectionalLight(0xffc2d1, 1.4)
+      const rimB = new THREE.DirectionalLight(0xffb8dc, 1.6)
       rimB.position.set(5, 3, -5)
       scene.add(rimB)
-      const fill = new THREE.DirectionalLight(0xcfe8ff, 0.6)
-      fill.position.set(-6, 1, 6)
-      scene.add(fill)
     }
     const glow = new THREE.PointLight(BRAND.sun, 30, 30, 1.6)
     glow.position.set(0, 2, 6)
-    scene.add(glow)
+    if (!studio) scene.add(glow)
 
     // Spotlights from above.
     const beams = new THREE.Group()
@@ -214,14 +216,13 @@ export default function StageScene({
       (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.35, roughness: 0.3, emissive: c, emissiveIntensity: 0.18 }),
     )
     const stars: THREE.Mesh[] = []
-    const count = variant === 'hero' ? (small ? 9 : 14) : small ? 6 : 9
+    const count = studio ? 0 : small ? 9 : 14
     let seed = 7
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
     for (let i = 0; i < count; i++) {
       const m = new THREE.Mesh(starGeo, mats[i % mats.length])
-      const side = i % 2 === 0 ? 1 : -1
       // Keep the middle (where the words and the star portrait are) mostly clear.
-      const x = variant === 'hero' ? (rnd() > 0.25 ? 3 + rnd() * 6.5 : -9.5 + rnd() * 2) : side * (3.2 + rnd() * 3.2)
+      const x = rnd() > 0.25 ? 3 + rnd() * 6.5 : -9.5 + rnd() * 2
       m.position.set(x, rnd() * 9 - 4.5, -rnd() * 7 - 1)
       const s = 0.25 + rnd() * 0.5
       m.scale.setScalar(s)
@@ -232,7 +233,7 @@ export default function StageScene({
     }
 
     // Sparkles.
-    const sparkleCount = small ? 160 : 320
+    const sparkleCount = studio ? 0 : small ? 160 : 320
     const pos = new Float32Array(sparkleCount * 3)
     for (let i = 0; i < sparkleCount; i++) {
       pos[i * 3] = (rnd() - 0.5) * 26
@@ -256,16 +257,14 @@ export default function StageScene({
     // The child's star on a turning stand (studio only).
     let standee: Standee | null = null
     if (variant === 'studio' && anchor) {
-      standee = createStandee(dot)
+      standee = createStandee()
       scene.add(standee.root)
       standeeRef.current = standee
       if (figureRef.current) {
         standee.setLook(figureRef.current.look)
-        standee.setName(figureRef.current.name)
         onReadyRef.current?.(true)
       }
-      // Calmer backdrop so the figure stands out.
-      // A clean studio: no beams behind the star.
+      // The page draws the star's photocard behind it: no beams.
       beams.visible = false
     }
 
@@ -317,7 +316,7 @@ export default function StageScene({
       camera.updateProjectionMatrix()
       fitStandee()
     }
-    // Place and size the figure so it sits exactly where the flat picture was.
+    // Place and size the figure inside its spot on the card.
     function fitStandee() {
       const a = anchor?.current
       if (!standee || !a || !el) return
@@ -327,12 +326,13 @@ export default function StageScene({
       const dist = baseZ
       const viewH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist
       const perPx = viewH / box.height
-      const cardPx = r.height * 0.7
-      const scale = (cardPx * perPx) / 2.4
+      // The star stands on the bottom edge of the anchor. Tall hair and hats use the room above
+      // it, and dances may lean out past the card's edges.
+      const scale = (Math.min(r.height * 0.8, r.width * 1.12) * perPx) / STAR_H
       standee.root.scale.setScalar(scale)
       const cx = r.left + r.width / 2 - (box.left + box.width / 2)
-      const cy = r.top + r.height * 0.4 - (box.top + box.height / 2)
-      standee.root.position.set(cx * perPx, -cy * perPx, 0)
+      const feet = r.bottom - (box.top + box.height / 2)
+      standee.root.position.set(cx * perPx, -feet * perPx, 0)
     }
     const anchorRo = new ResizeObserver(() => fitStandee())
     if (anchor?.current) anchorRo.observe(anchor.current)
@@ -506,7 +506,6 @@ export default function StageScene({
     const st = standeeRef.current
     if (!st || !figure) return
     st.setLook(figure.look)
-    st.setName(figure.name)
     onReadyRef.current?.(true)
   }, [figureKey]) // eslint-disable-line react-hooks/exhaustive-deps
 

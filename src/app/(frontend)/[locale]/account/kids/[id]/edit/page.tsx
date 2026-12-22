@@ -67,6 +67,7 @@ export default async function EditProfilePage(props: { params: Promise<{ locale:
             starId={null}
             remaining={0}
             theme={null}
+            backHref={profileHref}
             profile={{ camperId: camper.id, name: look.creatorName, locked, doneHref: profileHref, p }}
           />
         </div>

@@ -45,15 +45,15 @@ function starPoints(cx: number, cy: number, outer: number, inner: number) {
 }
 
 export const BACKDROPS: Record<string, [string, string]> = {
-  dancer: ['#e7b3bb', '#8f5a63'],
-  singer: ['#6cc3df', '#0f3946'],
-  actor: ['#ffd98f', '#d9822b'],
-  sunset: ['#ffb36b', '#b8446b'],
-  ocean: ['#7fe0e0', '#155a8a'],
-  candy: ['#ffd1ec', '#b06ad9'],
-  galaxy: ['#5a3fa0', '#0b0f2e'],
-  forest: ['#bfe7a6', '#2f6e4a'],
-  gold: ['#fff0b8', '#c98a12'],
+  dancer: ['#ffd9ea', '#b9b4f5'],
+  singer: ['#c9f0fa', '#7fb4ee'],
+  actor: ['#ffeab5', '#ffab7a'],
+  sunset: ['#ffc27a', '#e8608f'],
+  ocean: ['#a5f0ea', '#3f8fd6'],
+  candy: ['#ffd1ec', '#c98af0'],
+  galaxy: ['#7a5bd0', '#1f1a55'],
+  forest: ['#d3f2b5', '#5fb37c'],
+  gold: ['#fff0b8', '#f0b93a'],
 }
 
 /** A short, stable id for the look, so each picture's gradients don't clash. */
