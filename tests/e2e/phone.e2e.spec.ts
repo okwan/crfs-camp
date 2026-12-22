@@ -399,6 +399,8 @@ test.describe('Phone: signed-in flows', () => {
   }
 
   test('Build-A-Star studio works by tapping', async ({ page }, testInfo) => {
+    // Every tab in both languages, with the 3D star drawn by a software GPU, takes most of 30 s in CI.
+    test.slow()
     const errors = watchErrors(page)
     await logIn(page, accounts(testInfo).star)
     for (const locale of LOCALES) {

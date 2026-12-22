@@ -381,7 +381,20 @@ export default function StageScene({
     const cleanups: (() => void)[] = []
     const timer = new THREE.Timer()
     // Phones and the home page's backdrop draw at 30 fps; the studio star gets the full rate.
-    const minFrame = variant === 'hero' || small ? 1000 / 30 : 0
+    let minFrame = variant === 'hero' || small ? 1000 / 30 : 0
+    // Phones that can't keep up get a softer picture, then fewer frames, so taps stay quick.
+    let slowFrames = 0
+    const easeOff = (gap: number) => {
+      if (!studio || gap > 1000) return // a pause (a hidden tab), not a slow frame
+      slowFrames = gap > 55 ? slowFrames + (gap > 120 ? 3 : 1) : Math.max(0, slowFrames - 1)
+      if (slowFrames < 6) return
+      slowFrames = 0
+      const ratio = renderer.getPixelRatio()
+      if (ratio > 1) {
+        renderer.setPixelRatio(ratio > 1.5 ? Math.min(1.25, ratio) : 1)
+        resize()
+      } else minFrame = 1000 / 12
+    }
     let lastDraw = 0
     let raf = 0
     let running = false
@@ -392,6 +405,7 @@ export default function StageScene({
         else running = false
         return
       }
+      if (lastDraw && minFrame < 1000 / 12) easeOff(now - lastDraw)
       lastDraw = now
       timer.update(now)
       const dt = Math.min(timer.getDelta(), 0.05)

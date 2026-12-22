@@ -112,7 +112,7 @@ function lock(size: V3, pos: V3, turn: V3 = [0, 0, 0], round = 0.35) {
 }
 
 const curl = (r: number, pos: V3) => {
-  const g = new THREE.IcosahedronGeometry(r, 2)
+  const g = new THREE.IcosahedronGeometry(r, 1)
   g.translate(...pos)
   return g
 }
