@@ -6470,6 +6470,8 @@ body::after {
   .rollcall-bar {
     row-gap: 0;
     padding-block: 0.5rem;
+  }
+}
 
 /* ---------- Build-A-Star: the star on its holo photocard ----------
    Oscar's pick, 2026-12-22. The card is drawn by the page; the 3D star is a see-through layer
