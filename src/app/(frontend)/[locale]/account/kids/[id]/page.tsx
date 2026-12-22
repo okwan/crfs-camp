@@ -77,6 +77,17 @@ export default async function KidProfilePage(props: {
           <section className="profile-card" aria-label={fill(p.title, { name })}>
             <div className="profile-photo">
               <KidThumb look={look} crop="full" px={480} title={fill(p.title, { name })} />
+              {camper.avatar && (
+                <PlayButton
+                  className="cta play-over"
+                  label={fill(t.playNamed, { name })}
+                  look={look}
+                  name={name}
+                  locale={locale}
+                  t={t}
+                  locked={lockedLabels(camper, unlockDays, today, locale, p.locked)}
+                />
+              )}
             </div>
             <div className="profile-info">
               <h2>{name}</h2>
@@ -84,17 +95,6 @@ export default async function KidProfilePage(props: {
                 {labelOf(FUN_FACTS, look.funFact, locale)} · {labelOf(MOVES, look.move, locale)}
               </p>
               <div className="profile-actions">
-                {camper.avatar && (
-                  <PlayButton
-                    className="btn btn-primary btn-inline"
-                    label={fill(t.playNamed, { name })}
-                    look={look}
-                    name={name}
-                    locale={locale}
-                    t={t}
-                    locked={lockedLabels(camper, unlockDays, today, locale, p.locked)}
-                  />
-                )}
                 <Link className={`btn ${camper.avatar ? 'btn-quiet' : 'btn-primary'} btn-inline`} href={`${href}/edit`}>
                   {fill(camper.avatar ? p.editStar : p.makeStar, { name })}
                 </Link>

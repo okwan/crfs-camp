@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { todayLocal } from '@/attendance/server'
 import { getCurrentUser } from '@/auth/currentUser'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -20,9 +21,10 @@ import { formatDate } from '@/signup/dates'
 import { money } from '@/signup/form'
 import { amountDue } from '@/signup/orders'
 import { getPublishedSeason, signupWindow } from '@/signup/server'
+import { PlayButton } from '@/star/play/PlayButton'
 import { KidThumb } from '@/star/KidThumb'
-import { profileLook } from '@/star/profile'
-import { StarCard } from '@/star/StarCard'
+import { getUnlockDays, lockedLabels, profileLook } from '@/star/profile'
+import { StarCard, choicesOf } from '@/star/StarCard'
 import { pageMeta } from '@/i18n/titles'
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
@@ -79,6 +81,9 @@ export default async function AccountPage(props: {
     }),
   ])
   const window = signupWindow(season)
+  // Dances still locked stay locked when a child plays with their star.
+  const unlockDays = kids.docs.some((k) => k.avatar) ? await getUnlockDays(payload) : []
+  const today = todayLocal()
 
   const firstName = user.name?.trim().split(' ')[0]
   const isStaff = user.role === 'organizer' || user.role === 'leader'
@@ -168,6 +173,17 @@ export default async function AccountPage(props: {
                         <span className="kid-card-name">{look.creatorName}</span>
                         <span className="kid-card-sub">{k.avatar ? pr.openProfile : fill(pr.makeStar, { name: look.creatorName })}</span>
                       </Link>
+                      {k.avatar && (
+                        <PlayButton
+                          className="play-pill"
+                          label={st.playShort}
+                          name={look.creatorName}
+                          look={look}
+                          locale={locale}
+                          t={st}
+                          locked={lockedLabels(k, unlockDays, today, locale, pr.locked)}
+                        />
+                      )}
                     </li>
                   )
                 })}
@@ -182,6 +198,14 @@ export default async function AccountPage(props: {
                 {stars.docs.map((s) => (
                   <li key={s.id}>
                     <StarCard star={s} t={st} href={`/${locale}/star/${s.id}`} locale={locale} canSave />
+                    <PlayButton
+                      className="play-pill"
+                      label={st.playShort}
+                      name={s.starName}
+                      look={choicesOf(s)}
+                      locale={locale}
+                      t={st}
+                    />
                     <p className={`star-status status-${s.status}`}>
                       {s.status === 'approved'
                         ? st.statusApproved

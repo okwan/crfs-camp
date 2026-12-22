@@ -306,7 +306,7 @@ test.describe('Phone: signed-in flows', () => {
       await page.locator('.studio-finish').tap()
       await page.waitForURL((u) => u.pathname === href)
       // Play mode opens over the page with the saved star, and closes again.
-      await page.locator('.profile-actions button').tap()
+      await page.locator('.profile-photo button').tap()
       await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('.play-dances .chip')).toHaveCount(MOVES.length)
       const dance = page.locator('.play-dances .chip').nth(1)

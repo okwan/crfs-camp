@@ -15,6 +15,7 @@ import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
 import { choicesOf } from '@/star/StarCard'
 import { rankStars } from '@/star/ranking'
+import { PlayButton } from '@/star/play/PlayButton'
 import { KidThumb } from '@/star/KidThumb'
 import { PICTURE_PX, pictureUrl } from '@/star/pictureUrl'
 import { canSavePicture } from '@/star/pictures'
@@ -100,6 +101,9 @@ export default async function StarPage(props: { params: Promise<{ locale: string
               {place && <p className="podium-place">{fill(t.place, { n: t.places[place - 1] })}</p>}
               <p className="builder-made">{fill(t.madeBy, { name: star.creatorName })}</p>
               <h1 className="star-name">{star.starName}</h1>
+              {user && owner === user.id && (
+                <PlayButton className="cta play-cta" label={t.playWith} name={star.starName} look={choicesOf(star)} locale={locale} t={t} />
+              )}
               <p className="star-bio">{bio}</p>
               {star.writtenBy === 'ai' && <p className="hint">{t.writtenByAi}</p>}
               {canVote &&

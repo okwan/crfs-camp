@@ -10,7 +10,7 @@ import type { ProfileDictionary } from '@/i18n/profile'
 import type { StarDictionary } from '@/i18n/star'
 import { Stage3D } from '@/components/three/Stage3D'
 import { KidThumb } from '@/star/KidThumb'
-import { PlayStage } from '@/star/play/PlayButton'
+import { PlayIcon, PlayStage } from '@/star/play/PlayButton'
 import { BACKDROPS, StarPortrait, type Crop } from '@/star/StarPortrait'
 import {
   ACCESSORIES,
@@ -509,12 +509,13 @@ export function StarBuilder({
         <div className="studio-panel">
           <div className="studio-panel-body">
             <h2 className="star-name">{story.starName}</h2>
-            <p className="star-bio">{bio}</p>
-            {is3d && (
-              <button type="button" className="btn btn-primary btn-inline" onClick={() => setPlaying(true)}>
+            {view !== 'flat' && (
+              <button type="button" className="cta play-cta" onClick={() => setPlaying(true)}>
+                <PlayIcon />
                 {t.playWith}
               </button>
             )}
+            <p className="star-bio">{bio}</p>
 
             {!entered ? (
               <>

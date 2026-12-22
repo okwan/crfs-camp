@@ -6158,7 +6158,7 @@ body::after {
   background: var(--holo);
 }
 
-.profile-photo > * {
+.profile-photo > .kid-thumb {
   display: block;
   aspect-ratio: 3 / 4;
   border-radius: 11px;
@@ -7024,6 +7024,73 @@ body::after {
   .profile-actions {
     justify-content: center;
   }
+}
+
+/* The buttons that open it, on a finished star and wherever a family sees its own stars. */
+.play-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
+
+.play-cta,
+.play-over,
+.play-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.account-stars {
+  margin-top: 2rem;
+}
+
+.play-cta {
+  width: 100%;
+  margin: 0.75rem 0;
+}
+
+.profile-photo {
+  position: relative;
+}
+
+.play-over {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  width: max-content;
+  max-width: 94%;
+  translate: -50% 0;
+}
+
+.play-pill {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.6rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.play-pill:focus-visible {
+  outline: 3px solid var(--teal-ink);
+  outline-offset: 3px;
+}
+
+.play-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: linear-gradient(180deg, #2b1f4f 0%, #5a4596 60%);
 }
 
 .play {

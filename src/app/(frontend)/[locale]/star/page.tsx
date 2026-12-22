@@ -16,6 +16,7 @@ import { formatDate } from '@/signup/dates'
 import type { Star } from '@/payload-types'
 import { dailyShuffle, rankStars } from '@/star/ranking'
 import { choicesOf, StarCard } from '@/star/StarCard'
+import { PlayButton } from '@/star/play/PlayButton'
 import { KidThumb } from '@/star/KidThumb'
 import { pictureUrl } from '@/star/pictureUrl'
 import { contestPhase, getCurrentContest, myVotes } from '@/star/server'
@@ -134,6 +135,14 @@ export default async function StarHome(props: { params: Promise<{ locale: string
                 {mine.docs.map((s) => (
                   <li key={s.id}>
                     <StarCard star={s} t={t} href={`/${locale}/star/${s.id}`} locale={locale} canSave />
+                    <PlayButton
+                      className="play-pill"
+                      label={t.playShort}
+                      name={s.starName}
+                      look={choicesOf(s)}
+                      locale={locale}
+                      t={t}
+                    />
                     <p className={`star-status status-${s.status}`}>{statusLabel(s.status)}</p>
                     {phase === 'entries' && s.status !== 'approved' && (
                       <Link href={`/${locale}/star/build?edit=${s.id}`}>{t.edit}</Link>
