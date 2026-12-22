@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 import type { Look } from './character'
 import { createStandee, STAR_H, type Standee } from './standee'
+import { studioLight } from './studioLight'
 
 export type StageVariant = 'hero' | 'studio'
 
@@ -143,37 +143,13 @@ export default function StageScene({
     camera.position.set(0, 0, 14)
 
     const studio = variant === 'studio'
-    scene.add(
-      studio
-        ? new THREE.HemisphereLight(0xffffff, 0xd9c8f0, 1.3)
-        : new THREE.AmbientLight(0xffffff, 0.55),
-    )
-    const key = new THREE.DirectionalLight(studio ? 0xfff3e0 : 0xfff3d6, studio ? 2 : 1.6)
-    key.position.set(3, 6, 8)
-    scene.add(key)
     let envTex: THREE.Texture | null = null
-    if (studio) {
-      // Soft studio reflections and film-style tone mapping, for the star.
-      renderer.toneMapping = THREE.NeutralToneMapping
-      renderer.toneMappingExposure = 1.02
-      const pmrem = new THREE.PMREMGenerator(renderer)
-      const room = new RoomEnvironment()
-      envTex = pmrem.fromScene(room, 0.04).texture
-      scene.environment = envTex
-      scene.environmentIntensity = 0.55
-      room.traverse((o) => {
-        const m = o as THREE.Mesh
-        m.geometry?.dispose()
-        ;(m.material as THREE.Material | undefined)?.dispose()
-      })
-      pmrem.dispose()
-      // Cool and pink rim lights from behind, so the star stands out from its card.
-      const rimA = new THREE.DirectionalLight(0xa9dcff, 1.6)
-      rimA.position.set(-5, 4, -6)
-      scene.add(rimA)
-      const rimB = new THREE.DirectionalLight(0xffb8dc, 1.6)
-      rimB.position.set(5, 3, -5)
-      scene.add(rimB)
+    if (studio) envTex = studioLight(renderer, scene)
+    else {
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55))
+      const key = new THREE.DirectionalLight(0xfff3d6, 1.6)
+      key.position.set(3, 6, 8)
+      scene.add(key)
     }
     const glow = new THREE.PointLight(BRAND.sun, 30, 30, 1.6)
     glow.position.set(0, 2, 6)

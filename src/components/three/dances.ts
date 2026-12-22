@@ -38,6 +38,8 @@ export const REST: Record<JointName, V3> = {
 
 const S = Math.sin
 const PI = Math.PI
+/** An arm raised as high as it goes with the hand still clear of the star's big head. */
+const UP = 2.05
 /** 0 → 1 → 0 over p from a to b (holding at 1 in between, with soft edges). */
 function hold(p: number, a: number, b: number, edge = 0.12) {
   if (p < a || p > b) return 0
@@ -106,8 +108,8 @@ export const DANCES: Record<string, Dance> = {
       return {
         turn: q * PI * 4,
         lift: S(Math.min(1, p / 0.75) * PI) * 0.15,
-        lSh: mix([0, 0, 1.3], [0, 0, 2.5], v),
-        rSh: mix([0, 0, -1.3], [0, 0, -2.5], v),
+        lSh: mix([0, 0, 1.3], [0, 0, UP], v),
+        rSh: mix([0, 0, -1.3], [0, 0, -UP], v),
         lEl: [0, 0, 0],
         rEl: [0, 0, 0],
         rHip: [0, 0, -0.1],
@@ -145,9 +147,9 @@ export const DANCES: Record<string, Dance> = {
       const k = hold(p, 0.05, 0.92, 0.15)
       const vib = S(t * 34) * 0.025 * k
       const reach: Pose = hasMic
-        ? { ...MIC_ARM, lSh: mix(REST.lSh, [0, 0, 2.6], k), lEl: [0, 0, 0] }
+        ? { ...MIC_ARM, lSh: mix(REST.lSh, [0, 0, UP], k), lEl: [0, 0, 0] }
         : {
-            rSh: mix(REST.rSh, [0, 0, -2.7], k),
+            rSh: mix(REST.rSh, [0, 0, -UP], k),
             rEl: [0, 0, 0],
             lSh: mix(REST.lSh, [-1.0, 0, -0.35], k),
             lEl: mix(REST.lEl, [-1.7, 0, 0], k),
@@ -212,8 +214,8 @@ export const DANCES: Record<string, Dance> = {
         center: [0, 0, -q * PI * 2],
         side: (q - 0.5) * 1.1 * k,
         lift: S(q * PI) * 0.75,
-        lSh: mix(REST.lSh, [0, 0, 2.6], k),
-        rSh: mix(REST.rSh, [0, 0, -2.6], k),
+        lSh: mix(REST.lSh, [0, 0, UP], k),
+        rSh: mix(REST.rSh, [0, 0, -UP], k),
         lEl: [0, 0, 0],
         rEl: [0, 0, 0],
         lHip: [0, 0, 0.55 * k],
@@ -232,7 +234,7 @@ export const DANCES: Record<string, Dance> = {
         hips: [0, 0, w * 0.08],
         spine: [0, w * 0.15, 0],
         lSh: mix([0, 0, 0.6 + w * 0.3], [0, 0, 0.6], k),
-        rSh: mix([0, 0, -0.6 - w * 0.3], [0, 0, -2.4], k),
+        rSh: mix([0, 0, -0.6 - w * 0.3], [0, 0, -UP], k),
         lEl: mix([-0.6, 0, 0], [-1.6, 0.8, 0], k),
         rEl: mix([-0.6, 0, 0], [0, 0, 0], k),
         lHip: [0, 0, 0.4 * k],
@@ -242,7 +244,7 @@ export const DANCES: Record<string, Dance> = {
       }
     },
   },
-  // Gasp! Hand to the forehead, leaning back.
+  // Gasp! Hand up by the forehead, leaning back.
   dramatic: {
     length: 2.6,
     pose: (p, t) => {
@@ -250,8 +252,8 @@ export const DANCES: Record<string, Dance> = {
       return {
         center: [-0.22 * k, 0, 0.05 * k],
         side: -0.12 * k,
-        rSh: mix(REST.rSh, [-2.5, 0, 0.35], k),
-        rEl: mix(REST.rEl, [-1.5, 0, 0], k),
+        rSh: mix(REST.rSh, [-0.2, 0, -1.95], k),
+        rEl: mix(REST.rEl, [-1.25, 0, 0], k),
         lSh: mix(REST.lSh, [-0.2, 0, 1.5], k),
         lEl: [-0.15, 0, 0],
         head: [-0.35 * k, 0, S(t * 3) * 0.05 * k],
@@ -271,7 +273,7 @@ export const DANCES: Record<string, Dance> = {
       const pop = Math.sin(Math.min(1, f * 2.5) * PI * 0.5)
       const right = b % 2 === 0
       const dir = right ? -1 : 1
-      const point: V3 = [-2.0, 0, dir * 0.3]
+      const point: V3 = [-0.35, 0, dir * UP]
       const onHip: V3 = [0, 0, -dir * 0.55]
       return {
         side: dir * 0.14 * pop * k,
@@ -325,8 +327,8 @@ export const DANCES: Record<string, Dance> = {
         hips: [0, 0, b * 0.08],
         lSh: mix([0, 0, 0.5 + b * 0.3], [0, 0, 0.55], k),
         lEl: mix([-0.8, 0, 0], [-1.6, 0.8, 0], k),
-        rSh: mix([0, 0, -0.5 + b * 0.3], [-1.9, 0, 0.35], k),
-        rEl: mix([-0.8, 0, 0], [-1.7, 0, 0], k),
+        rSh: mix([0, 0, -0.5 + b * 0.3], [-1.2, 0, -0.45], k),
+        rEl: mix([-0.8, 0, 0], [-0.95, 0, 0], k),
         rHand: [0, 0, 0.6 * k],
         head: [0.05 * k, 0, -0.28 * k],
         center: [0, 0, 0.05 * k],
