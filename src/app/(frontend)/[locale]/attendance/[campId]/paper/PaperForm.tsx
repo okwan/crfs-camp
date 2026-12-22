@@ -53,7 +53,7 @@ export function PaperForm({
   }
 
   return (
-    <form className="paper-form" onSubmit={save}>
+    <form className="paper-form roll-card" onSubmit={save}>
       <ul className="paper-rows">
         {rows.map((r, i) => (
           <li key={r.registrationId} className="paper-row">
