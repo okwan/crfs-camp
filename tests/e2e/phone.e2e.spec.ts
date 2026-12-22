@@ -191,8 +191,8 @@ test.describe('Phone: public pages', () => {
     for (const p of PUBLIC_PAGES) {
       test(`${locale}${p || ' home'}`, async ({ page }, testInfo) => {
         const errors = watchErrors(page)
-        // The start-up screen shows once per visit; skip it so the screenshot shows the page.
-        await page.addInitScript(() => sessionStorage.setItem('crfs-intro-seen', '1'))
+        // The start-up screen shows once per device; skip it so the screenshot shows the page.
+        await page.addInitScript(() => localStorage.setItem('crfs-intro-seen', '1'))
         await checkPage(
           page,
           testInfo,
@@ -205,7 +205,7 @@ test.describe('Phone: public pages', () => {
   }
 
   test('the menu fits and every link works by tap', async ({ page }) => {
-    await page.addInitScript(() => sessionStorage.setItem('crfs-intro-seen', '1'))
+    await page.addInitScript(() => localStorage.setItem('crfs-intro-seen', '1'))
     await page.goto(`${BASE}/en`)
     // The page streams in: until it lands, the real header sits in a hidden holder.
     const links = page.locator('header nav.mainnav a')

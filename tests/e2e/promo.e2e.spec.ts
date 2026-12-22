@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 import { youtubeId } from '../../src/promo/youtube'
 
 test.describe('Start-up screen and promo pages', () => {
-  test('the intro plays once and can be skipped', async ({ page }) => {
+  test('the intro plays once per device and can be skipped', async ({ page, context }) => {
     await page.goto('http://localhost:3000/en')
     const intro = page.locator('.intro-screen')
     await expect(intro).toBeVisible()
@@ -11,7 +11,18 @@ test.describe('Start-up screen and promo pages', () => {
     await page.getByRole('button', { name: 'Skip intro' }).click()
     await expect(intro).toHaveCount(0)
     await page.reload()
-    await expect(intro).toBeHidden() // once per visit
+    await expect(intro).toBeHidden()
+    // A new tab on the same device doesn't play it again.
+    const tab = await context.newPage()
+    await tab.goto('http://localhost:3000/en')
+    await expect(tab.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(tab.locator('.intro-screen')).toBeHidden()
+  })
+
+  test('the intro leaves by itself', async ({ page }) => {
+    await page.goto('http://localhost:3000/en')
+    await expect(page.locator('.intro-screen')).toBeVisible()
+    await expect(page.locator('.intro-screen')).toHaveCount(0, { timeout: 4000 })
   })
 
   test('the intro is skipped for reduced motion', async ({ browser }) => {

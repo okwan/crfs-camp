@@ -40,7 +40,7 @@ export default async function LocaleLayout(props: {
         {/* Before first paint: skip the start-up screen for repeat visits and reduced motion. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem('crfs-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='skip'}catch(e){}`,
+            __html: `try{if(localStorage.getItem('crfs-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='skip'}catch(e){}`,
           }}
         />
       </head>

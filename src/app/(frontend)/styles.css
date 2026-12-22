@@ -2596,7 +2596,7 @@ label.kid-form-head {
   place-items: center;
   background: var(--stage-deep);
   cursor: pointer;
-  animation: intro-out 0.6s ease 4s forwards;
+  animation: intro-out 0.4s ease 1.9s forwards;
 }
 
 html[data-intro='skip'] .intro-screen {
@@ -2609,7 +2609,7 @@ html[data-intro='skip'] .intro-screen {
 }
 
 .intro-logo {
-  animation: intro-logo 1.9s ease forwards;
+  animation: intro-logo 0.9s ease forwards;
 }
 
 .intro-logo img {
@@ -2620,7 +2620,7 @@ html[data-intro='skip'] .intro-screen {
 .intro-poster {
   opacity: 0;
   width: min(88vw, 30rem);
-  animation: intro-poster 0.7s ease 1.6s forwards;
+  animation: intro-poster 0.4s ease 0.7s forwards;
 }
 
 .intro-poster img {
@@ -4594,6 +4594,20 @@ html[data-intro='skip'] .intro-screen {
 }
 
 /* ---------- Loading skeletons ---------- */
+
+/* React keeps a loading screen up for at least 0.3s, however fast the page is. Hold the grey
+   shapes back a little longer than that, so only slow pages show them. */
+.skeleton-page .topbar-actions,
+.skeleton-page .stage .wrap,
+.skeleton-page .sk-cards {
+  animation: sk-in 0.2s ease 0.4s backwards;
+}
+
+@keyframes sk-in {
+  from {
+    opacity: 0;
+  }
+}
 
 .sk {
   display: block;
