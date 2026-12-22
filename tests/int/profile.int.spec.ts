@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { saveProfile } from '@/app/(frontend)/[locale]/account/kids/actions'
 import type { Camp, Camper, User } from '@/payload-types'
 import { DEFAULT_CHOICES } from '@/star/options'
-import { dailyReport, dayBounds, familyCamper, getUnlockDays, pickDay, profileLook, saveProfileLook } from '@/star/profile'
+import { dailyReport, dayBounds, familyCamper, getUnlockDays, lockedLabels, pickDay, profileLook, saveProfileLook } from '@/star/profile'
 
 import { cleanUp, makeFamily, makeUser, seededCamp, signInAs, testPayload } from './helpers'
 
@@ -123,6 +123,18 @@ describe('star profiles and daily reports', () => {
     const r = await dailyReport(payload, parent, lone, { locale: 'en', today: '2027-07-05' })
     expect([r.days, r.camp, r.date]).toEqual([[], null, '2027-07-05'])
     expect(r.unlocks.map((u) => u.value)).toContain('accessory:crown')
+  })
+
+  it('says when each locked item opens, leaving out what the child already wears', () => {
+    const days = [{ date: '2027-07-08', items: ['move:robot', 'accessory:crown'] }]
+    const plain = { firstName: 'Mia', avatar: null }
+    expect(lockedLabels(plain, days, '2027-07-07', 'en', 'Unlocks {date}')).toEqual({
+      'move:robot': expect.stringMatching(/^Unlocks .*Jul.* 8/),
+      'accessory:crown': expect.stringMatching(/^Unlocks .*Jul.* 8/),
+    })
+    const crowned = { firstName: 'Mia', avatar: { ...DEFAULT_CHOICES, accessory: 'crown' } }
+    expect(Object.keys(lockedLabels(crowned, days, '2027-07-07', 'zh', '{date}'))).toEqual(['move:robot'])
+    expect(lockedLabels(plain, days, '2027-07-08', 'en', '{date}')).toEqual({})
   })
 
   it('names each unlock day by its date', async () => {

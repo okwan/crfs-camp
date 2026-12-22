@@ -11,12 +11,14 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { isLocale } from '@/i18n/config'
 import { getProfileDictionary } from '@/i18n/profile'
 import { fill } from '@/i18n/signup'
+import { getStarDictionary } from '@/i18n/star'
 import { pageMeta } from '@/i18n/titles'
 import config from '@/payload.config'
 import { formatDate, formatTime } from '@/signup/dates'
 import { KidThumb } from '@/star/KidThumb'
 import { FUN_FACTS, MOVES, labelOf } from '@/star/options'
-import { dailyReport, familyCamper, getUnlockDays, profileLook } from '@/star/profile'
+import { dailyReport, familyCamper, getUnlockDays, lockedLabels, profileLook } from '@/star/profile'
+import { PlayButton } from '@/star/play/PlayButton'
 import { collection } from '@/star/unlocks'
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
@@ -40,6 +42,7 @@ export default async function KidProfilePage(props: {
   const camper = await familyCamper(payload, user, id)
   if (!camper) notFound()
   const p = getProfileDictionary(locale)
+  const t = getStarDictionary(locale)
   const { day } = await props.searchParams
 
   const today = todayLocal()
@@ -80,9 +83,22 @@ export default async function KidProfilePage(props: {
               <p className="profile-facts">
                 {labelOf(FUN_FACTS, look.funFact, locale)} · {labelOf(MOVES, look.move, locale)}
               </p>
-              <Link className="btn btn-primary btn-inline" href={`${href}/edit`}>
-                {fill(camper.avatar ? p.editStar : p.makeStar, { name })}
-              </Link>
+              <div className="profile-actions">
+                {camper.avatar && (
+                  <PlayButton
+                    className="btn btn-primary btn-inline"
+                    label={fill(t.playNamed, { name })}
+                    look={look}
+                    name={name}
+                    locale={locale}
+                    t={t}
+                    locked={lockedLabels(camper, unlockDays, today, locale, p.locked)}
+                  />
+                )}
+                <Link className={`btn ${camper.avatar ? 'btn-quiet' : 'btn-primary'} btn-inline`} href={`${href}/edit`}>
+                  {fill(camper.avatar ? p.editStar : p.makeStar, { name })}
+                </Link>
+              </div>
               {got.total > 0 && (
                 <div className="profile-collection">
                   <h3>{p.collectionTitle}</h3>

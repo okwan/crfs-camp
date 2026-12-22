@@ -53,6 +53,17 @@ test.describe('Build-A-Star', () => {
     await expect(page.locator('.star-name')).not.toBeEmpty()
     await expect(page.getByText('Made by Hana')).toBeVisible()
 
+    // Play mode: walk to the first floating star with the arrow keys, then dance.
+    await page.getByRole('button', { name: 'Play with my star' }).click()
+    await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
+    await page.keyboard.down('ArrowDown')
+    await expect(page.locator('.play-count')).toContainText('1 of 8 stars')
+    await page.keyboard.up('ArrowDown')
+    await page.getByRole('button', { name: 'Robot', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Robot', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog.play')).toHaveCount(0)
+
     const enter = page.getByRole('button', { name: 'Enter my star' })
     await expect(enter).toBeDisabled() // needs the parent's consent
     await page.locator('.enter-box input[type=checkbox]').check()
