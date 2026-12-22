@@ -1,50 +1,29 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { getPayload, type Where } from 'payload'
+import { getPayload, type PayloadRequest } from 'payload'
 
 import { getCurrentUser } from '@/auth/currentUser'
 import { defaultLocale, isLocale } from '@/i18n/config'
 import { getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
-import type { Camper } from '@/payload-types'
-import { sendTicketEmail } from '@/signup/emails'
-import { campsWithSpots, getPublishedSeason, newTicketCode, signupWindow, withCampLock } from '@/signup/server'
+import { sendOrderEmail, sendTicketEmail } from '@/signup/emails'
+import { readSignupForm, totalFee } from '@/signup/form'
+import { campsWithSpots, childrenOf, freeCode, getPublishedSeason, signupWindow, withCampLock } from '@/signup/server'
 import { signupErrors } from '@/signup/validate'
 
 export type SignupState = {
+  /** What's wrong, by field name. */
   errors: Record<string, string>
-  values: Record<string, string>
   formError?: string
 }
 
-const TEXT_FIELDS = [
-  'campId',
-  'camper',
-  'firstName',
-  'lastName',
-  'dateOfBirth',
-  'allergies',
-  'medical',
-  'supportNeeds',
-  'guardianName',
-  'guardianPhone',
-  'emergencyName',
-  'emergencyRelationship',
-  'emergencyPhone',
-  'photos',
-  'video',
-  'waiverAgree',
-  'waiverName',
-] as const
-
+/** Signs up a family: every child on the form, each for the weeks chosen for them. All of it is saved, or none. */
 export async function submitSignup(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const raw = String(formData.get('locale') ?? '')
   const locale = isLocale(raw) ? raw : defaultLocale
   const t = getSignupDictionary(locale)
-
-  const v: Record<string, string> = {}
-  for (const k of TEXT_FIELDS) v[k] = String(formData.get(k) ?? '').trim().slice(0, 2000)
+  const v = readSignupForm(formData)
 
   const user = await getCurrentUser()
   if (!user) redirect(`/${locale}/sign-in`)
@@ -54,56 +33,23 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
   const window = signupWindow(season)
   if (window.state !== 'open') redirect(`/${locale}/sign-up`)
 
-  // Camp
-  const camps = await campsWithSpots(payload, window.season.id, locale)
-  const camp = camps.find((c) => String(c.id) === v.campId) ?? null
-
-  // Camper: an existing child on this account, or a new one
-  let existing: Camper | null = null
-  if (v.camper && v.camper !== 'new') {
-    const found = await payload.find({
-      collection: 'campers',
-      where: { id: { equals: Number(v.camper) }, guardian: { equals: user.id } },
-      overrideAccess: true,
-      limit: 1,
-    })
-    existing = found.docs[0] ?? null
-    if (!existing) v.camper = 'new'
+  const check = async (req?: PayloadRequest) => {
+    const camps = await campsWithSpots(payload, window.season.id, locale, req)
+    const saved = await childrenOf(payload, user.id, req)
+    return { camps, errors: signupErrors(v, t, { camps, saved }) }
   }
-  const alreadySignedUp =
-    camp && existing
-      ? (
-          await payload.count({
-            collection: 'registrations',
-            where: {
-              camp: { equals: camp.id },
-              camper: { equals: existing.id },
-              status: { not_equals: 'cancelled' },
-            },
-            overrideAccess: true,
-          })
-        ).totalDocs > 0
-      : false
-  const errors = signupErrors(v, t, { camp, existing, alreadySignedUp })
-  const dob = existing?.dateOfBirth ?? `${v.dateOfBirth}T00:00:00.000Z`
 
+  const { errors } = await check()
   const settings = await payload.findGlobal({ slug: 'signup-settings', locale })
-  if (!settings.waiverText?.trim()) return { errors, values: v, formError: t.waiverMissing }
+  if (!settings.waiverText?.trim()) return { errors, formError: t.waiverMissing }
+  if (Object.keys(errors).length > 0) return { errors, formError: t.fixErrors }
 
-  if (Object.keys(errors).length > 0) return { errors, values: v, formError: t.fixErrors }
-
-  // Save everything in one step, holding the camp's place in line: families who submit at the same
-  // moment are handled one after the other, so the last spot goes to one of them.
-  const saved = await withCampLock(payload, camp!.id, async (req) => {
-    const signedUp = (where: Where) =>
-      payload.count({
-        collection: 'registrations',
-        where: { and: [{ camp: { equals: camp!.id } }, { status: { not_equals: 'cancelled' } }, where] },
-        overrideAccess: true,
-        req,
-      })
-    if (camp!.capacity != null && (await signedUp({})).totalDocs >= camp!.capacity) return { full: true as const }
-    if (existing && (await signedUp({ camper: { equals: existing.id } })).totalDocs) return { duplicate: true as const }
+  // Hold every chosen camp's place in line, then check again: families who submit at the same moment
+  // are handled one after the other, so the last spot goes to one of them.
+  const wanted = [...new Set(v.kids.flatMap((k) => k.campIds))]
+  const saved = await withCampLock(payload, wanted, async (req) => {
+    const now = await check(req)
+    if (Object.keys(now.errors).length > 0) return { errors: now.errors }
 
     await payload.update({
       collection: 'users',
@@ -113,90 +59,70 @@ export async function submitSignup(_prev: SignupState, formData: FormData): Prom
       data: { name: v.guardianName, phone: v.guardianPhone },
     })
 
-    const camperData = {
-      allergies: v.allergies,
-      medical: v.medical,
-      supportNeeds: v.supportNeeds,
-      emergencyContact: {
-        name: v.emergencyName,
-        relationship: v.emergencyRelationship,
-        phone: v.emergencyPhone,
-      },
-    }
-    const camper = existing
-      ? await payload.update({
-          collection: 'campers',
-          id: existing.id,
-          overrideAccess: true,
-          req,
-          data: camperData,
-        })
-      : await payload.create({
-          collection: 'campers',
+    const several = v.kids.reduce((n, k) => n + k.campIds.length, 0) > 1
+    const orderCode = several ? await freeCode(payload, 'orderCode', req) : null
+    const signedAt = new Date().toISOString()
+    const signups = []
+    for (const kid of v.kids) {
+      const details = {
+        allergies: kid.allergies,
+        medical: kid.medical,
+        supportNeeds: kid.supportNeeds,
+        emergencyContact: {
+          name: v.emergencyName,
+          relationship: v.emergencyRelationship,
+          phone: v.emergencyPhone,
+        },
+      }
+      const camper =
+        kid.savedId != null
+          ? await payload.update({ collection: 'campers', id: kid.savedId, overrideAccess: true, req, data: details })
+          : await payload.create({
+              collection: 'campers',
+              overrideAccess: true,
+              req,
+              data: {
+                ...details,
+                guardian: user.id,
+                firstName: kid.firstName,
+                lastName: kid.lastName,
+                dateOfBirth: `${kid.dateOfBirth}T00:00:00.000Z`,
+              },
+            })
+      for (const camp of now.camps.filter((c) => kid.campIds.includes(c.id))) {
+        const code = await freeCode(payload, 'ticketCode', req)
+        await payload.create({
+          collection: 'registrations',
           overrideAccess: true,
           req,
           data: {
-            ...camperData,
+            ticketCode: code,
+            orderCode,
+            status: 'awaiting_payment',
+            camper: camper.id,
+            camp: camp.id,
             guardian: user.id,
-            firstName: v.firstName,
-            lastName: v.lastName,
-            dateOfBirth: dob,
+            fee: camp.price ?? null,
+            language: locale,
+            consent: { photos: kid.photos === 'yes', video: kid.video === 'yes' },
+            waiver: { signedName: v.waiverName, signedAt, version: settings.waiverVersion },
           },
         })
-
-    let code = newTicketCode()
-    for (let i = 0; i < 3; i++) {
-      const clash = await payload.count({
-        collection: 'registrations',
-        where: { ticketCode: { equals: code } },
-        overrideAccess: true,
-        req,
-      })
-      if (clash.totalDocs === 0) break
-      code = newTicketCode()
+        signups.push({ code, camperName: camper.firstName, campName: camp.name, startDate: camp.startDate, endDate: camp.endDate, fee: camp.price })
+      }
     }
-
-    await payload.create({
-      collection: 'registrations',
-      overrideAccess: true,
-      req,
-      data: {
-        ticketCode: code,
-        status: 'awaiting_payment',
-        camper: camper.id,
-        camp: camp!.id,
-        guardian: user.id,
-        fee: camp!.price ?? null,
-        language: locale,
-        consent: { photos: v.photos === 'yes', video: v.video === 'yes' },
-        waiver: {
-          signedName: v.waiverName,
-          signedAt: new Date().toISOString(),
-          version: settings.waiverVersion,
-        },
-      },
-    })
-    return { code, camper }
+    return { orderCode, signups }
   })
-  if ('full' in saved) return { errors: { campId: t.errCampFull }, values: v, formError: t.fixErrors }
-  if ('duplicate' in saved) return { errors: { camper: t.errDuplicate }, values: v, formError: t.fixErrors }
-  const { code, camper } = saved
+  if (!('signups' in saved) || !saved.signups) return { errors: saved.errors, formError: t.fixErrors }
 
+  const { orderCode, signups } = saved
+  const mail = { to: user.email, locale, paymentEmail: settings.paymentEmail }
   try {
-    await sendTicketEmail(payload, {
-      to: user.email,
-      locale,
-      code,
-      camperName: camper.firstName,
-      campName: camp!.name,
-      startDate: camp!.startDate,
-      endDate: camp!.endDate,
-      fee: camp!.price,
-      paymentEmail: settings.paymentEmail,
-    })
+    if (orderCode) await sendOrderEmail(payload, { ...mail, orderCode, items: signups, total: totalFee(signups.map((s) => s.fee)) })
+    else await sendTicketEmail(payload, { ...mail, ...signups[0] })
   } catch (err) {
-    payload.logger.error({ err, msg: `Ticket email failed for ${code}` })
+    payload.logger.error({ err, msg: `Ticket email failed for ${orderCode ?? signups[0].code}` })
   }
 
-  redirect(`/${locale}/tickets/${code}?new=1`)
+  redirect(orderCode ? `/${locale}/payments/${orderCode}?new=1` : `/${locale}/tickets/${signups[0].code}?new=1`)
 }

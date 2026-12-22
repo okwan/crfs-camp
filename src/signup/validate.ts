@@ -1,79 +1,97 @@
 import type { SignupDictionary } from '../i18n/signup'
 import { fill } from '../i18n/signup'
 import { ageOn, campStarted } from './dates'
+import { fieldName, MAX_KIDS, type SignupAnswers } from './form'
 
-/** What the sign-up checks need to know about the chosen camp. */
+/** What the sign-up checks need to know about each camp of the season. */
 export type CampForCheck = {
+  id: number
+  name: string
   startDate: string
   minAge?: number | null
   maxAge?: number | null
   spotsLeft: number | null
 }
 
+/** A child already on the account, and the camps they have a ticket for. */
+export type SavedChild = { id: number; firstName: string; lastName: string; dateOfBirth: string; signedUpFor: number[] }
+
+/** Whether a child is too young or too old on the camp's first day, and how old they'll be. */
+export function ageProblem(camp: Pick<CampForCheck, 'startDate' | 'minAge' | 'maxAge'>, dateOfBirth: string): number | null {
+  const age = ageOn(dateOfBirth, camp.startDate)
+  return (camp.minAge != null && age < camp.minAge) || (camp.maxAge != null && age > camp.maxAge) ? age : null
+}
+
+export const validBirthday = (day: string, now = Date.now()) => {
+  const d = new Date(`${day}T00:00:00.000Z`)
+  return !Number.isNaN(d.getTime()) && d.getTime() <= now && d.getUTCFullYear() >= 1990
+}
+
+const sameChild = (c: { firstName: string; lastName: string; dateOfBirth: string }) =>
+  [c.firstName, c.lastName].map((s) => s.trim().toLowerCase()).join(' ') + c.dateOfBirth.slice(0, 10)
+
 /**
- * Checks a sign-up form's answers (already trimmed) and returns the problems by field. Empty means
- * it can be saved. `existing` is the date of birth of a child already on the account, when one was
- * picked; `alreadySignedUp` is true when that child already has a ticket for this camp.
+ * Checks a family's sign-up form and returns the problems by field name. Empty means it can be
+ * saved. `saved` holds the children on this account only, so another family's child id is refused.
  */
 export function signupErrors(
-  v: Record<string, string>,
-  t: Pick<
-    SignupDictionary,
-    'errRequired' | 'errCamp' | 'errCampFull' | 'errCampStarted' | 'errCamperMix' | 'errDate' | 'errAge' | 'errDuplicate' | 'errConsent' | 'errWaiver'
-  >,
-  ctx: {
-    camp: CampForCheck | null
-    existing: { dateOfBirth: string } | null
-    alreadySignedUp?: boolean
-    now?: number
-  },
+  v: SignupAnswers,
+  t: SignupDictionary,
+  ctx: { camps: CampForCheck[]; saved: SavedChild[]; now?: number },
 ): Record<string, string> {
-  const { camp, existing } = ctx
   const now = ctx.now ?? Date.now()
   const errors: Record<string, string> = {}
-  const need = (k: string) => {
-    if (!v[k]) errors[k] = t.errRequired
-  }
 
-  if (!camp) errors.campId = t.errCamp
-  else if (campStarted(camp.startDate, now)) errors.campId = t.errCampStarted
-  else if (camp.spotsLeft === 0) errors.campId = t.errCampFull
+  if (v.kids.length === 0) errors.kids = t.errNoKids
+  if (v.kids.length > MAX_KIDS) errors.kids = fill(t.errTooManyKids, { n: MAX_KIDS })
 
-  if (!existing) {
-    need('firstName')
-    need('lastName')
-    need('dateOfBirth')
-  }
-  const dob = existing?.dateOfBirth ?? (v.dateOfBirth ? `${v.dateOfBirth}T00:00:00.000Z` : '')
-  if (!existing && v.dateOfBirth) {
-    const d = new Date(dob)
-    if (Number.isNaN(d.getTime()) || d.getTime() > now || d.getUTCFullYear() < 1990) {
-      errors.dateOfBirth = t.errDate
+  // Children on this form count together: two of them can't both take the last spot.
+  const wanted = new Map<number, number>()
+  for (const kid of v.kids) for (const id of kid.campIds) wanted.set(id, (wanted.get(id) ?? 0) + 1)
+  const known = new Set(ctx.saved.map(sameChild))
+
+  for (const kid of v.kids) {
+    const at = (field: string) => fieldName(kid.key, field)
+    const saved = kid.savedId != null ? ctx.saved.find((c) => c.id === kid.savedId) : null
+    if (saved === undefined) {
+      errors.kids = t.errUnknownKid
+      continue
     }
-  }
-  if (camp && dob && !errors.dateOfBirth) {
-    const age = ageOn(dob, camp.startDate)
-    const tooYoung = camp.minAge != null && age < camp.minAge
-    const tooOld = camp.maxAge != null && age > camp.maxAge
-    if (tooYoung || tooOld) {
-      errors[existing ? 'camper' : 'dateOfBirth'] = fill(t.errAge, {
-        min: camp.minAge ?? 0,
-        max: camp.maxAge ?? '',
-        age,
-      })
+    if (!saved) {
+      for (const f of ['firstName', 'lastName', 'dateOfBirth'] as const) if (!kid[f]) errors[at(f)] = t.errRequired
+      if (kid.dateOfBirth && !validBirthday(kid.dateOfBirth, now)) errors[at('dateOfBirth')] = t.errDate
+      if (kid.firstName && kid.lastName && kid.dateOfBirth) {
+        const who = sameChild(kid)
+        if (known.has(who)) errors[at('firstName')] = fill(t.errKidTwice, { name: kid.firstName })
+        known.add(who)
+      }
     }
-  }
-  if (camp && existing && ctx.alreadySignedUp) errors.camper = t.errDuplicate
-  // The form only asks for a name when the child is new. A saved child plus a typed name means the
-  // form was mixed up, and saving would overwrite the saved child's allergies and contacts.
-  if (existing && (v.firstName || v.lastName || v.dateOfBirth)) errors.camper = t.errCamperMix
 
-  need('guardianName')
-  need('guardianPhone')
-  need('emergencyName')
-  need('emergencyPhone')
-  for (const k of ['photos', 'video']) if (v[k] !== 'yes' && v[k] !== 'no') errors[k] = t.errConsent
+    const name = saved?.firstName || kid.firstName || t.thisChild
+    const dob = saved?.dateOfBirth ?? (kid.dateOfBirth && !errors[at('dateOfBirth')] ? `${kid.dateOfBirth}T00:00:00.000Z` : '')
+    const problems: string[] = []
+    if (kid.campIds.length === 0) problems.push(t.errCamp)
+    for (const id of kid.campIds) {
+      const camp = ctx.camps.find((c) => c.id === id)
+      if (!camp) {
+        problems.push(t.errCamp)
+        continue
+      }
+      const age = dob ? ageProblem(camp, dob) : null
+      if (saved?.signedUpFor.includes(id)) problems.push(fill(t.errDuplicate, { name, camp: camp.name }))
+      else if (campStarted(camp.startDate, now)) problems.push(fill(t.errCampStarted, { camp: camp.name }))
+      else if (camp.spotsLeft === 0) problems.push(fill(t.errCampFull, { camp: camp.name }))
+      else if (camp.spotsLeft != null && camp.spotsLeft < wanted.get(id)!)
+        problems.push(fill(t.errCampSpots, { camp: camp.name, n: camp.spotsLeft }))
+      else if (age != null) problems.push(fill(t.errAge, { camp: camp.name, name, min: camp.minAge ?? 0, max: camp.maxAge ?? '', age }))
+    }
+    if (problems.length) errors[at('camps')] = [...new Set(problems)].join(' ')
+    for (const f of ['photos', 'video'] as const) if (kid[f] !== 'yes' && kid[f] !== 'no') errors[at(f)] = t.errConsent
+  }
+
+  for (const f of ['guardianName', 'guardianPhone', 'emergencyName', 'emergencyPhone', 'waiverName'] as const) {
+    if (!v[f]) errors[f] = t.errRequired
+  }
   if (v.waiverAgree !== 'on') errors.waiverAgree = t.errWaiver
-  need('waiverName')
   return errors
 }

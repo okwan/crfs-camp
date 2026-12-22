@@ -700,6 +700,15 @@ html[data-theme='dark'] .crfs-mini-btn:not(.crfs-mini-btn--go, .crfs-mini-btn--b
     margin: 0;
     font-weight: 600;
   }
+
+  .crfs-paybox__list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .crfs-paybox__list a {
+    color: inherit;
+  }
 }
 
 .crfs-paybox--paid {

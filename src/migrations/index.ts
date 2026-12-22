@@ -8,6 +8,7 @@ import * as migration_20261220_191800_sponsors from './20261220_191800_sponsors'
 import * as migration_20261220_194336_paper_sign_in from './20261220_194336_paper_sign_in';
 import * as migration_20261221_223729_refunds from './20261221_223729_refunds';
 import * as migration_20261221_225947_star_profiles from './20261221_225947_star_profiles';
+import * as migration_20261222_020201_family_orders from './20261222_020201_family_orders';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261221_225947_star_profiles.up,
     down: migration_20261221_225947_star_profiles.down,
-    name: '20261221_225947_star_profiles'
+    name: '20261221_225947_star_profiles',
+  },
+  {
+    up: migration_20261222_020201_family_orders.up,
+    down: migration_20261222_020201_family_orders.down,
+    name: '20261222_020201_family_orders'
   },
 ];

@@ -127,6 +127,9 @@ export const signupText = (lang: string) =>
         all: '全部',
         allCamps: '所有营队',
         waitingBox: (fee: string, code: string) => `等待电子转账 ${fee}，参考号 ${code}。收到后点下面的按钮。`,
+        orderBox: (fee: string, code: string, n: number) => `这个家庭用一笔电子转账 ${fee} 支付 ${n} 份报名，参考号 ${code}。收到后点下面的按钮，会一起标记。`,
+        markAllPaid: (n: number) => (n === 1 ? '标记为已付款' : `${n} 份全部标记为已付款`),
+        confirmOrder: (fee: string, n: number) => `确认已收到 ${fee}？${n} 份报名会一起标记为已付款，并给家长发一封邮件`,
         paidBox: (when: string) => `已于 ${when} 付款。家长已收到确认邮件。`,
         refundBox: (fee: string) => `付款后已取消。请通过电子转账给家长退款 ${fee}，然后点下面的按钮。`,
         markRefunded: '标记为已退款',
@@ -143,6 +146,13 @@ export const signupText = (lang: string) =>
         all: 'All',
         allCamps: 'All camps',
         waitingBox: (fee: string, code: string) => `Waiting for an e-transfer of ${fee} with reference ${code}. When it arrives, press the button.`,
+        orderBox: (fee: string, code: string, n: number) =>
+          n === 1
+            ? `Waiting for an e-transfer of ${fee} with reference ${code}. When it arrives, press the button.`
+            : `This family pays for ${n} sign-ups with one e-transfer of ${fee}, reference ${code}. When it arrives, press the button to mark them all.`,
+        markAllPaid: (n: number) => (n === 1 ? 'Mark paid' : `Mark all ${n} paid`),
+        confirmOrder: (fee: string, n: number) =>
+          n === 1 ? `Received ${fee}? This emails the family.` : `Received ${fee}? This marks ${n} sign-ups paid and emails the family once.`,
         paidBox: (when: string) => `Paid on ${when}. The family got a confirmation email.`,
         refundBox: (fee: string) => `Cancelled after paying. Send the family their ${fee} back by e-transfer, then press the button.`,
         markRefunded: 'Mark refunded',

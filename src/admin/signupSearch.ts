@@ -2,17 +2,17 @@ import type { CollectionAfterChangeHook, Payload, PayloadRequest, Where } from '
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 
-/** The words a sign-up can be found by in the CMS: ticket code, child's name, parent's name, email and phone. */
+/** The words a sign-up can be found by in the CMS: ticket code, payment reference, child's name, parent's name, email and phone. */
 export async function searchTextFor(
   payload: Payload,
-  data: { ticketCode?: string | null; camper?: unknown; guardian?: unknown },
+  data: { ticketCode?: string | null; orderCode?: string | null; camper?: unknown; guardian?: unknown },
   req?: PayloadRequest,
 ) {
   const [camper, guardian] = await Promise.all([
     data.camper ? payload.findByID({ collection: 'campers', id: idOf(data.camper), depth: 0, overrideAccess: true, req }).catch(() => null) : null,
     data.guardian ? payload.findByID({ collection: 'users', id: idOf(data.guardian), depth: 0, overrideAccess: true, req }).catch(() => null) : null,
   ])
-  return [data.ticketCode, camper?.firstName, camper?.lastName, guardian?.name, guardian?.email, guardian?.phone]
+  return [data.ticketCode, data.orderCode, camper?.firstName, camper?.lastName, guardian?.name, guardian?.email, guardian?.phone]
     .filter(Boolean)
     .join(' ')
 }

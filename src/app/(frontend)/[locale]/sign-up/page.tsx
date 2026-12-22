@@ -11,9 +11,9 @@ import { isLocale } from '@/i18n/config'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import config from '@/payload.config'
 import { campStarted, formatDate, formatHours, formatRange } from '@/signup/dates'
-import { campsWithSpots, getPublishedSeason, signupWindow } from '@/signup/server'
+import { campsWithSpots, childrenOf, getPublishedSeason, signupWindow } from '@/signup/server'
 
-import { SignupForm, type CamperOption, type CampOption } from './SignupForm'
+import { SignupForm, type CampOption, type SavedKid } from './SignupForm'
 import { pageMeta } from '@/i18n/titles'
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
@@ -55,15 +55,9 @@ export default async function SignUpPage(props: {
       </div>
     )
   } else {
-    const [camps, campersRes, settings] = await Promise.all([
+    const [camps, kids, settings] = await Promise.all([
       campsWithSpots(payload, window.season.id, locale),
-      payload.find({
-        collection: 'campers',
-        where: { guardian: { equals: user.id } },
-        overrideAccess: true,
-        sort: 'firstName',
-        limit: 50,
-      }),
+      childrenOf(payload, user.id),
       payload.findGlobal({ slug: 'signup-settings', locale }),
     ])
 
@@ -76,21 +70,26 @@ export default async function SignUpPage(props: {
         c.minAge != null || c.maxAge != null
           ? fill(t.agesShort, { min: c.minAge ?? '', max: c.maxAge ?? '' })
           : null,
+      startDate: c.startDate,
+      minAge: c.minAge ?? null,
+      maxAge: c.maxAge ?? null,
       fee: c.price ?? null,
       spotsLeft: c.spotsLeft,
       started: campStarted(c.startDate),
     }))
 
-    const camperOptions: CamperOption[] = campersRes.docs.map((c) => ({
+    const saved: SavedKid[] = kids.map((c) => ({
       id: c.id,
-      name: `${c.firstName} ${c.lastName}`,
+      firstName: c.firstName,
+      lastName: c.lastName,
+      dateOfBirth: c.dateOfBirth,
+      signedUpFor: c.signedUpFor,
       allergies: c.allergies ?? '',
       medical: c.medical ?? '',
       supportNeeds: c.supportNeeds ?? '',
-      emergencyName: c.emergencyContact?.name ?? '',
-      emergencyRelationship: c.emergencyContact?.relationship ?? '',
-      emergencyPhone: c.emergencyContact?.phone ?? '',
     }))
+    // One emergency contact for the whole form: start from the child saved most recently.
+    const last = [...kids].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.emergencyContact
 
     const waiverParagraphs = (settings.waiverText ?? '')
       .split(/\n\s*\n/)
@@ -102,10 +101,11 @@ export default async function SignUpPage(props: {
         locale={locale}
         t={t}
         camps={campOptions}
-        campers={camperOptions}
+        saved={saved}
         guardian={{ name: user.name ?? '', phone: user.phone ?? '' }}
+        emergency={{ name: last?.name ?? '', relationship: last?.relationship ?? '', phone: last?.phone ?? '' }}
         waiverParagraphs={waiverParagraphs}
-        initialCampId={initialCampId}
+        initialCampId={Number(initialCampId) || undefined}
       />
     )
   }

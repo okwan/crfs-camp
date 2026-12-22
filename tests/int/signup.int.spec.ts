@@ -1,34 +1,42 @@
+import { createLocalReq, type Payload, type PayloadHandler } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { adminOverview } from '@/admin/overview'
 import { submitSignup, type SignupState } from '@/app/(frontend)/[locale]/sign-up/actions'
 import { cancelRegistration } from '@/app/(frontend)/[locale]/tickets/[code]/actions'
-import type { Camp } from '@/payload-types'
+import type { Camp, Camper, User } from '@/payload-types'
 import { sendPaidEmail, sendTicketEmail } from '@/signup/emails'
+import { markOrderPaid, orderPreview, orderSignups } from '@/signup/orders'
 import { campsWithSpots, getPublishedSeason, withCampLock } from '@/signup/server'
 
 import { captureEmails, cleanUp, form, makeFamily, makeUser, redirectOf, seededCamp, signInAs, testPayload } from './helpers'
 
-const empty: SignupState = { errors: {}, values: {} }
-const answers = (camp: Camp, extra: Record<string, string> = {}) =>
-  form({
+const empty: SignupState = { errors: {} }
+const KID = { firstName: 'Mia', lastName: 'Tester', dateOfBirth: '2019-03-02', allergies: 'Peanuts', photos: 'yes', video: 'no' }
+type Kid = Partial<typeof KID> & { saved?: number; camps: Camp[] }
+
+/** A filled-in form for these children; a saved child sends no name or birthday. */
+const familyForm = (kids: Kid[], extra: Record<string, string> = {}) => {
+  const f = form({
     locale: 'en',
-    campId: String(camp.id),
-    camper: 'new',
-    firstName: 'Mia',
-    lastName: 'Tester',
-    dateOfBirth: '2019-03-02',
-    allergies: 'Peanuts',
     guardianName: 'Grace Tester',
     guardianPhone: '604-555-0123',
     emergencyName: 'Wei Tester',
     emergencyPhone: '604-555-0456',
-    photos: 'yes',
-    video: 'no',
     waiverAgree: 'on',
     waiverName: 'Grace Tester',
     ...extra,
   })
+  kids.forEach(({ saved, camps, ...own }, i) => {
+    const key = saved ? `s${saved}` : `n${i + 1}`
+    f.append('kid', key)
+    for (const c of camps) f.append(`${key}-camps`, String(c.id))
+    const { firstName, lastName, dateOfBirth, ...rest } = { ...KID, ...own }
+    for (const [k, v] of Object.entries(saved ? rest : { firstName, lastName, dateOfBirth, ...rest })) f.set(`${key}-${k}`, v)
+  })
+  return f
+}
+const answers = (camp: Camp, own: Omit<Kid, 'camps'> = {}, extra: Record<string, string> = {}) => familyForm([{ ...own, camps: [camp] }], extra)
 
 describe('camp sign-up', () => {
   let camp: Camp
@@ -44,7 +52,7 @@ describe('camp sign-up', () => {
 
   it('sends people who are not signed in to sign in', async () => {
     await signInAs(null)
-    expect(await redirectOf(() => submitSignup(empty, answers(camp, { locale: 'zh' })))).toBe('/zh/sign-in')
+    expect(await redirectOf(() => submitSignup(empty, answers(camp, {}, { locale: 'zh' })))).toBe('/zh/sign-in')
   })
 
   it('signs up a new child, saves the family details and emails the ticket', async () => {
@@ -62,15 +70,56 @@ describe('camp sign-up', () => {
     expect(mail.subject).toContain(code)
     expect(mail.text).toContain('payments@example.test')
 
-    // The same child again: picked from the account, but already signed up for this camp.
-    const camperId = String((reg.camper as { id: number }).id)
-    const again = await submitSignup(empty, answers(camp, { camper: camperId, firstName: '', lastName: '', dateOfBirth: '' }))
-    expect(again.errors.camper).toMatch(/already signed up/)
+    // Paid on its own, so with its own code.
+    expect(reg.orderCode ?? null).toBeNull()
 
-    // A child id from someone else's account is treated as a new child.
-    const other = await submitSignup(empty, answers(camp, { camper: '999999', firstName: '' }))
-    expect(other.values.camper).toBe('new')
-    expect(other.errors.firstName).toBe('Required.')
+    // The same child again: picked from the account, but already signed up for this camp.
+    const camperId = (reg.camper as { id: number }).id
+    const again = await submitSignup(empty, answers(camp, { saved: camperId }))
+    expect(again.errors[`s${camperId}-camps`]).toMatch(/already signed up/)
+    // Typed in as a new child instead (say, after a lost connection): no second Mia.
+    expect((await submitSignup(empty, answers(camp))).errors['n1-firstName']).toMatch(/already on this form or your account/)
+  })
+
+  it('signs up several children for several weeks with one signature and one payment', async () => {
+    const payload = await testPayload()
+    const two = await seededCamp('Theme 2')
+    const { parent, camper } = await makeFamily(camp, { dob: '2018-06-01T00:00:00.000Z' })
+    await signInAs(parent.email)
+    const to = await redirectOf(() =>
+      submitSignup(empty, familyForm([{ saved: camper.id, camps: [two], allergies: 'Bees' }, { firstName: 'Leo', camps: [two, camp], photos: 'no', video: 'yes' }])),
+    )
+    const orderCode = to.match(/^\/en\/payments\/(PAY-[2-9A-HJKMNP-Z]{6})\?new=1$/)![1]
+    const regs = (await payload.find({ collection: 'registrations', where: { orderCode: { equals: orderCode } }, depth: 1, sort: 'id', overrideAccess: true })).docs
+    expect(regs.map((r) => [(r.camper as Camper).firstName, (r.camp as Camp).name, r.fee, r.consent?.photos, r.consent?.video])).toEqual([
+      ['Kit', 'Theme 2', two.price, true, false],
+      ['Leo', 'Theme 1', camp.price, false, true],
+      ['Leo', 'Theme 2', two.price, false, true],
+    ])
+    expect(new Set(regs.map((r) => r.ticketCode)).size).toBe(3)
+    expect(regs.every((r) => r.waiver?.signedName === 'Grace Tester' && r.waiver.version)).toBe(true)
+    // Allergies stay with each child; the emergency contact is shared.
+    expect(regs.map((r) => (r.camper as Camper).allergies)).toEqual(['Bees', 'Peanuts', 'Peanuts'])
+    expect(regs.map((r) => (r.camper as Camper).emergencyContact?.name)).toEqual(['Wei Tester', 'Wei Tester', 'Wei Tester'])
+    // One email, with the total and the one reference.
+    const mine = emails.sent.filter((m) => m.to === parent.email)
+    expect(mine).toHaveLength(1)
+    expect(mine[0].subject).toContain('Kit and Leo')
+    expect(mine[0].text).toContain(`$${camp.price! + two.price! * 2}`)
+    expect(mine[0].text).toContain(orderCode)
+    // Organizers find all of them by the reference on the e-transfer.
+    const found = await payload.find({ collection: 'registrations', where: { searchText: { like: orderCode } }, overrideAccess: true })
+    expect(found.totalDocs).toBe(3)
+  })
+
+  it('saves nobody when one child can’t have their week', async () => {
+    const payload = await testPayload()
+    const teen = await seededCamp('Theme 4')
+    const parent = await makeUser()
+    await signInAs(parent.email)
+    const res = await submitSignup(empty, familyForm([{ camps: [camp] }, { firstName: 'Leo', camps: [camp, teen] }]))
+    expect(Object.keys(res.errors)).toEqual(['n2-camps'])
+    expect((await payload.count({ collection: 'campers', where: { guardian: { equals: parent.id } }, overrideAccess: true })).totalDocs).toBe(0)
   })
 
   it('a returning child signs up for another camp with fewer questions, in Chinese', async () => {
@@ -79,24 +128,23 @@ describe('camp sign-up', () => {
     const musical = await seededCamp('Theme 3')
     await signInAs(parent.email)
     const to = await redirectOf(() =>
-      submitSignup(empty, answers(musical, { locale: 'zh', camper: String(camper.id), firstName: '', lastName: '', dateOfBirth: '' })),
+      submitSignup(empty, answers(musical, { saved: camper.id }, { locale: 'zh' })),
     )
     expect(to).toMatch(/^\/zh\/tickets\/CRFS-/)
     expect(emails.sent.at(-1)!.subject).toMatch(/[一-鿿]/)
-    // Too young for this camp: the error lands on the child picker.
+    // Too young for this camp: the error lands on that child's weeks.
     const teen = await seededCamp('Theme 4')
-    const tooYoung = await submitSignup(empty, answers(teen, { camper: String(camper.id), firstName: '', lastName: '', dateOfBirth: '' }))
-    expect(tooYoung.errors.camper).toMatch(/ages 12–17/)
+    const tooYoung = await submitSignup(empty, answers(teen, { saved: camper.id }))
+    expect(tooYoung.errors[`s${camper.id}-camps`]).toMatch(/ages 12–17/)
     const kids = await payload.find({ collection: 'campers', where: { guardian: { equals: parent.id } }, overrideAccess: true })
     expect(kids.totalDocs).toBe(1)
   })
 
-  it('shows what is missing and keeps the answers', async () => {
+  it('shows what is missing', async () => {
     await signInAs((await makeUser()).email)
     const res = await submitSignup(empty, answers(camp, { firstName: '  ', photos: '' }))
     expect(res.formError).toMatch(/Check the highlighted answers/)
-    expect(res.errors).toEqual({ firstName: 'Required.', photos: 'Choose yes or no.' })
-    expect(res.values.lastName).toBe('Tester')
+    expect(res.errors).toEqual({ 'n1-firstName': 'Required.', 'n1-photos': 'Choose yes or no.' })
   })
 
   it('refuses a full camp', async () => {
@@ -105,7 +153,7 @@ describe('camp sign-up', () => {
     try {
       await signInAs((await makeUser()).email)
       const res = await submitSignup(empty, answers(camp))
-      expect(res.errors.campId).toBe('This camp is full.')
+      expect(res.errors['n1-camps']).toBe('Theme 1 is full.')
       const spots = await campsWithSpots(payload, (await getPublishedSeason(payload, 'en'))!.id, 'en')
       expect(spots.find((c) => c.id === camp.id)!.spotsLeft).toBe(0)
     } finally {
@@ -139,15 +187,26 @@ describe('camp sign-up', () => {
     }
   })
 
+  it('two families wanting the same weeks in a different order both get through', async () => {
+    const two = await seededCamp('Theme 2')
+    const runs: Promise<unknown>[] = []
+    for (const camps of [[camp, two], [two, camp], [camp, two]]) {
+      await signInAs((await makeUser()).email)
+      runs.push(submitSignup(empty, familyForm([{ camps }])).catch((e: { redirectTo?: string }) => e.redirectTo ?? e))
+      await new Promise((r) => setTimeout(r, 5))
+    }
+    for (const r of await Promise.all(runs)) expect(r).toMatch(/\/payments\/PAY-/)
+  })
+
   it('checks the spot and the child again while holding the lock', async () => {
     const payload = await testPayload()
     const { parent, camper } = await makeFamily(camp, { status: 'cancelled' })
     await signInAs(parent.email)
-    const send = () => submitSignup(empty, answers(camp, { camper: String(camper.id), firstName: '', lastName: '', dateOfBirth: '' })).catch((e: { redirectTo?: string }) => e.redirectTo ?? e)
+    const send = () => submitSignup(empty, answers(camp, { saved: camper.id })).catch((e: { redirectTo?: string }) => e.redirectTo ?? e)
     // The same child sent twice at once (two tabs): one ticket.
     const results = await Promise.all([send(), send()])
     expect(results.filter((r) => typeof r === 'string')).toHaveLength(1)
-    expect(results.find((r) => typeof r !== 'string')).toMatchObject({ errors: { camper: 'This child is already signed up for this camp.' } })
+    expect(results.find((r) => typeof r !== 'string')).toMatchObject({ errors: { [`s${camper.id}-camps`]: 'Kit is already signed up for Theme 1.' } })
     const regs = await payload.count({ collection: 'registrations', where: { camper: { equals: camper.id }, status: { not_equals: 'cancelled' } }, overrideAccess: true })
     expect(regs.totalDocs).toBe(1)
   })
@@ -156,7 +215,7 @@ describe('camp sign-up', () => {
     const payload = await testPayload()
     const { parent } = await makeFamily(camp)
     await expect(
-      withCampLock(payload, camp.id, async (req) => {
+      withCampLock(payload, [camp.id], async (req) => {
         await payload.update({ collection: 'users', id: parent.id, data: { name: 'Half Saved' }, overrideAccess: true, req })
         throw new Error('stop')
       }),
@@ -164,13 +223,13 @@ describe('camp sign-up', () => {
     expect((await payload.findByID({ collection: 'users', id: parent.id, overrideAccess: true })).name).toBe('Robin Tester')
   })
 
-  it('refuses a saved child mixed with a new child’s details, and leaves the saved child alone', async () => {
+  it('refuses another family’s child, and leaves that child alone', async () => {
     const payload = await testPayload()
-    const { parent, camper } = await makeFamily(camp)
+    const { camper } = await makeFamily(camp)
     const other = await seededCamp('Theme 2')
-    await signInAs(parent.email)
-    const res = await submitSignup(empty, answers(other, { camper: String(camper.id), allergies: 'None' }))
-    expect(res.errors.camper).toMatch(/Choose who this sign-up is for/)
+    await signInAs((await makeUser()).email)
+    const res = await submitSignup(empty, answers(other, { saved: camper.id, allergies: 'None' }))
+    expect(res.errors.kids).toMatch(/list of children has changed/)
     expect((await payload.findByID({ collection: 'campers', id: camper.id, overrideAccess: true })).allergies ?? '').toBe('')
   })
 
@@ -180,7 +239,7 @@ describe('camp sign-up', () => {
     await payload.update({ collection: 'camps', id: camp.id, data: { startDate: new Date(Date.now() - 2 * day).toISOString(), endDate: new Date(Date.now() + 2 * day).toISOString() }, overrideAccess: true })
     try {
       await signInAs((await makeUser()).email)
-      expect((await submitSignup(empty, answers(camp))).errors.campId).toMatch(/already started/)
+      expect((await submitSignup(empty, answers(camp))).errors['n1-camps']).toMatch(/already started/)
     } finally {
       await payload.update({ collection: 'camps', id: camp.id, data: { startDate: camp.startDate, endDate: camp.endDate }, overrideAccess: true })
     }
@@ -222,6 +281,94 @@ describe('camp sign-up', () => {
     }
     try {
       expect(await redirectOf(() => submitSignup(empty, answers(camp)))).toMatch(/\/tickets\/CRFS-/)
+    } finally {
+      payload.sendEmail = original
+      emails = await captureEmails()
+    }
+  })
+})
+
+describe('one payment for several sign-ups', () => {
+  let camp: Camp
+  let emails: Awaited<ReturnType<typeof captureEmails>>
+  beforeAll(async () => {
+    camp = await seededCamp()
+    emails = await captureEmails()
+  })
+  afterAll(async () => {
+    emails.restore()
+    await cleanUp()
+  })
+
+  const order = async (locale = 'en') => {
+    const payload = await testPayload()
+    const parent = await makeUser()
+    await signInAs(parent.email)
+    const two = await seededCamp('Theme 2')
+    const to = await redirectOf(() => submitSignup(empty, familyForm([{ camps: [camp, two] }, { firstName: 'Leo', camps: [camp] }], { locale })))
+    const orderCode = to.match(/PAY-\w+/)![0]
+    return { payload, parent, orderCode, regs: await orderSignups(payload, orderCode, 'en') }
+  }
+  const call = (handler: PayloadHandler, payload: Payload, user: User, id: number) =>
+    createLocalReq({ user: user as never }, payload).then((req) => handler(Object.assign(req, { routeParams: { id: String(id) } })))
+
+  it('an organizer marks them all paid at once, and the family gets one email', async () => {
+    const { payload, parent, orderCode, regs } = await order('zh')
+    const organizer = await makeUser('organizer')
+    // One was cancelled before paying: the total no longer includes it, and it stays cancelled.
+    await payload.update({ collection: 'registrations', id: regs[2].id, data: { status: 'cancelled' }, overrideAccess: true })
+    const preview = await (await call(orderPreview, payload, organizer, regs[0].id)).json()
+    expect(preview).toMatchObject({ orderCode, waiting: 2, due: regs[0].fee! + regs[1].fee! })
+    expect(preview.signups).toHaveLength(3)
+
+    const before = emails.sent.length
+    expect(await (await call(markOrderPaid, payload, organizer, regs[1].id)).json()).toEqual({ paid: 2 })
+    const after = await orderSignups(payload, orderCode, 'en')
+    expect(after.map((r) => r.status)).toEqual(['paid', 'paid', 'cancelled'])
+    expect(after[0].paidAt).toBeTruthy()
+    const sent = emails.sent.slice(before)
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({ to: parent.email })
+    expect(sent[0].subject).toContain('已收到付款')
+    expect(sent[0].text).toContain(`/zh/payments/${orderCode}`)
+    // Pressed again: nothing left to mark, no second email.
+    expect(await (await call(markOrderPaid, payload, organizer, regs[0].id)).json()).toEqual({ paid: 0 })
+    expect(emails.sent).toHaveLength(before + 1)
+  })
+
+  it('is for organizers only, and only for sign-ups paid together', async () => {
+    const { payload, parent, orderCode, regs } = await order()
+    for (const who of [parent, await makeUser('leader')]) {
+      expect((await call(markOrderPaid, payload, who, regs[0].id)).status).toBe(403)
+      expect((await call(orderPreview, payload, who, regs[0].id)).status).toBe(403)
+    }
+    expect((await orderSignups(payload, orderCode, 'en')).every((r) => r.status === 'awaiting_payment')).toBe(true)
+    const organizer = await makeUser('organizer')
+    const alone = await makeFamily(camp)
+    expect((await call(markOrderPaid, payload, organizer, alone.reg.id)).status).toBe(404)
+    expect((await call(orderPreview, payload, organizer, 999999)).status).toBe(404)
+  })
+
+  it('still marks them paid when the email fails, and marks none when saving fails', async () => {
+    const { payload, orderCode, regs } = await order()
+    const organizer = await makeUser('organizer')
+    const update = payload.update
+    let calls = 0
+    payload.update = ((args: never) => (++calls === 2 ? Promise.reject(new Error('db down')) : update.call(payload, args))) as never
+    try {
+      await expect(call(markOrderPaid, payload, organizer, regs[0].id)).rejects.toThrow('db down')
+    } finally {
+      payload.update = update
+    }
+    expect((await orderSignups(payload, orderCode, 'en')).every((r) => r.status === 'awaiting_payment')).toBe(true)
+
+    emails.restore()
+    const original = payload.sendEmail
+    payload.sendEmail = async () => {
+      throw new Error('mail down')
+    }
+    try {
+      expect(await (await call(markOrderPaid, payload, organizer, regs[0].id)).json()).toEqual({ paid: 3 })
     } finally {
       payload.sendEmail = original
       emails = await captureEmails()

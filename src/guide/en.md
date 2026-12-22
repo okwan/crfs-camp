@@ -134,13 +134,14 @@ Families sign up on the site and pay by e-transfer. Your job is to set the waive
 ### What families go through
 
 1. A parent signs in and taps **Sign up**.
-2. They add each child (name, birthday, allergies, medical notes, support needs, emergency contact), pick a camp, choose photo and video consent, and type their name to sign the waiver.
-3. They get a **ticket** by email and on the site. Each ticket has a **reference code** and a QR code for drop-off.
-4. The ticket tells them how much to send, where to send it, and to put the reference code in the e-transfer message.
+2. On one form, they add all their children. For each child they pick the weeks and fill in allergies, medical notes, support needs, and photo and video consent. Children they signed up before are already listed.
+3. They fill in their own details and one emergency contact, and type their name once to sign the waiver for everyone on the form.
+4. They get a **ticket** for each child and week, by email and on the site. Each ticket has its own code and a QR code for drop-off.
+5. The site and the email tell them how much to send in total, where to send it, and which **reference code** to put in the e-transfer message.
 
-![What parents see when they sign up: each camp with its price, dates, ages and spots left](/api/guide-images/phone-signup.webp)
+![What parents see when they sign up: each child, with the weeks that fit their age, the price and the spots left](/api/guide-images/phone-signup.webp)
 
-One sign-up is one child in one camp. Two kids in the same camp make two sign-ups, each with its own code.
+One sign-up is one child in one camp, so two children for two weeks each make four sign-ups. When they were sent on one form, they share one payment reference that starts with **PAY-**. A family who signs up one child for one week uses the ticket's own code, which starts with **CRFS-**.
 
 ### Set the waiver and payment details
 
@@ -161,7 +162,7 @@ The home page shows how many sign-ups are waiting for an e-transfer. When one co
 
 1. Open **Sign-ups** (or click the waiting number on the home page).
 2. Type the parent's name, the child's name, an email or the reference code into the search box.
-3. Press **Mark paid** next to the sign-up, then **Yes, paid**.
+3. Press **Mark paid** next to the sign-up, then **Yes, paid**. If the family is paying for several sign-ups together, it shows the total and how many it covers, and one press marks them all.
 
 ![Sign-ups with Mark paid in the list, search by name, email or ticket, and one-click filters](/api/guide-images/admin-registrations.webp)
 
@@ -169,7 +170,7 @@ The family gets a "Payment received" email in their language right away, and the
 
 The buttons above the list filter it in one click: **Waiting for payment**, **Paid**, **Cancelled**, and one for each camp. On a phone, each sign-up shows as a card.
 
-You can also open a sign-up: the box at the top says how much to expect and the reference code, with the same **Mark paid** button.
+You can also open a sign-up: the box at the top says how much to expect and the reference code, with the same **Mark paid** button. For a family paying for several together, the box lists every child and week in the payment. To mark only one of them, for example when just part of the money came, change its **Status** to **Paid** and click **Save**.
 
 ![One sign-up: what payment to look for, and Mark paid](/api/guide-images/admin-registration.webp)
 

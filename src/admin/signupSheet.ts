@@ -32,6 +32,7 @@ export const SHEET_HEADER = [
   'Paid on',
   'Signed up on',
   'Staff notes',
+  'Payment reference',
 ]
 
 /** Everyone signed up for one camp (cancelled sign-ups last), one row per child, for a spreadsheet. */
@@ -71,6 +72,7 @@ export async function signupSheet(req: PayloadRequest, camp: Camp) {
       day(r.paidAt),
       day(r.createdAt),
       r.organizerNotes,
+      r.orderCode || r.ticketCode,
     ])
   return [SHEET_HEADER, ...rows]
 }
