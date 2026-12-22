@@ -338,8 +338,9 @@ export function createStandee(sparkleTexture: THREE.Texture) {
       root.traverse((o) => {
         const m = o as THREE.Mesh
         m.geometry?.dispose()
-        const mat = m.material as THREE.Material | undefined
-        mat?.dispose()
+        // The kid's body carries two materials (clothes and pattern), so this can be a list.
+        const mats = m.material as THREE.Material | THREE.Material[] | undefined
+        for (const mat of Array.isArray(mats) ? mats : mats ? [mats] : []) mat.dispose()
       })
       plateTex.dispose()
       shadowTex.dispose()

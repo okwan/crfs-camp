@@ -13,6 +13,8 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
 
+import { DEFAULT_CHOICES } from '../star/options'
+
 export const DEV_PASSWORD = 'camp2027!'
 
 // Every seeded account gets this password.
@@ -284,6 +286,30 @@ async function seed() {
   }
   log('Build-A-Star 2027 contest with sample stars')
 
+  // Star-profile prizes: a few new items each camp day, the same for every child.
+  await payload.delete({ collection: 'daily-unlocks', where: { id: { exists: true } } })
+  const unlockPlan: [string, string[], string?, string?][] = [
+    ['2027-07-05', ['accessory:crown', 'eyes:sparkle', 'effect:hearts'], 'Welcome day! Everyone met their group and learned our camp song.', '欢迎日！大家认识了自己的小组，还学会了营歌。'],
+    ['2027-07-06', ['accessory:headphones', 'stage:ocean', 'move:fingerheart'], 'We started our first K-pop dance today.', '今天我们开始学第一支 K-pop 舞蹈。'],
+    ['2027-07-07', ['outfitStyle:jacket', 'pattern:stars', 'mouth:sing']],
+    ['2027-07-08', ['accessory:glasses', 'stage:galaxy', 'move:pointstep']],
+    ['2027-07-09', ['outfitStyle:sequin', 'effect:confetti', 'eyes:starry'], 'Showcase day: thank you for coming to watch!', '汇演日：谢谢你们来观看！'],
+    ['2027-07-19', ['accessory:tophat', 'stage:candy', 'move:bodywave']],
+    ['2027-07-20', ['outfitStyle:tux', 'pattern:dots', 'eyes:wink']],
+    ['2027-07-21', ['accessory:cap', 'stage:gold', 'move:moonwalk']],
+    ['2027-07-22', ['outfitStyle:hoodie', 'effect:bubbles', 'mouth:grin']],
+    ['2027-07-23', ['accessory:mask', 'stage:sunset', 'move:jazzhands']],
+  ]
+  for (const [date, items, en, zh] of unlockPlan) {
+    const doc = await payload.create({
+      collection: 'daily-unlocks',
+      locale: 'en',
+      data: { unlocksOn: `${date}T19:00:00.000Z`, items: items as never, message: en },
+    })
+    if (zh) await payload.update({ collection: 'daily-unlocks', id: doc.id, locale: 'zh', data: { message: zh } })
+  }
+  log(`${unlockPlan.length} days of star-profile unlocks`)
+
   // Contact and donations
   await payload.updateGlobal({
     slug: 'site-settings',
@@ -352,6 +378,9 @@ async function seed() {
       dateOfBirth: '2018-05-14T00:00:00.000Z',
       allergies: 'Peanuts',
       emergencyContact: { name: 'Alex Parent', relationship: 'Aunt', phone: '604-555-0199' },
+      // Sam's own star profile (only open picks, so it saves on any day).
+      avatar: { ...DEFAULT_CHOICES, creatorName: 'Sam', body: 'boy', hairStyle: 'spiky', hairColour: 0, skin: 2, outfit: 0, accent: 4 },
+      avatarSavedAt: new Date().toISOString(),
     },
   })
   const firstCamp = (

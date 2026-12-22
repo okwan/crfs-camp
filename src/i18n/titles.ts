@@ -10,6 +10,7 @@ const TITLES = {
   checkIn: { en: 'Check-in', zh: '签到' },
   photos: { en: 'Photo album', zh: '相册' },
   ticket: { en: 'Your ticket', zh: '您的入场券' },
+  profile: { en: 'Star and daily report', zh: '明星和每日报告' },
 } as const
 
 export type TitleKey = keyof typeof TITLES

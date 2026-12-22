@@ -6148,3 +6148,355 @@ body::after {
     break-inside: avoid;
   }
 }
+
+/* ---------- Each child's own star (profile), collection and daily report ---------- */
+
+.kid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kid-card {
+  display: grid;
+  gap: 0.15rem;
+  padding: 6px 6px 0.75rem;
+  border-radius: var(--radius-m);
+  background: var(--holo);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.kid-card:hover {
+  transform: translateY(-2px);
+}
+
+.kid-card-photo {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: 0.35rem;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.kid-card-empty {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 3.5rem;
+}
+
+.kid-card-name {
+  padding-inline: 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+
+.kid-card-sub {
+  padding-inline: 0.4rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.profile {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: var(--page-bottom);
+}
+
+.profile-card {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-l);
+  background:
+    linear-gradient(var(--paper-3), var(--paper-3)) padding-box,
+    var(--holo-strip) border-box;
+  box-shadow: var(--card-shadow);
+}
+
+.profile-photo {
+  padding: 6px;
+  border-radius: var(--radius-m);
+  background: var(--holo);
+}
+
+.profile-photo > * {
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.profile-info h2 {
+  margin: 0;
+  font-size: var(--step-2);
+}
+
+.profile-facts {
+  margin: 0.25rem 0 1rem;
+  color: var(--muted);
+}
+
+.profile-collection {
+  margin-top: 1.25rem;
+}
+
+.profile-collection h3,
+.report h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: var(--step-0);
+}
+
+.profile-collection h3 {
+  margin-top: 0;
+}
+
+.profile-meter {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.profile-meter span {
+  display: block;
+  height: 100%;
+  min-width: 12px;
+  border-radius: inherit;
+  background: var(--holo-strip);
+}
+
+.profile-collection .hint {
+  margin: 0.4rem 0 0;
+}
+
+.report {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--paper-3);
+  box-shadow: var(--card-shadow);
+}
+
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.report-head h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.report-date {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.report-nav {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.report-nav a,
+.report-nav span {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 1.6rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.report-nav span {
+  opacity: 0.35;
+}
+
+.report-nav a:hover {
+  background: var(--sun);
+}
+
+.report-camp {
+  margin: 1rem 0 0.5rem;
+  color: var(--muted);
+}
+
+.report-status {
+  display: inline-block;
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  background: var(--paper-2);
+}
+
+.report-status.tone-ok {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+
+.report-status.tone-warn {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
+.report-status.tone-away {
+  background: var(--rose-soft);
+  color: var(--ink-2);
+}
+
+.report-plan {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-plan li {
+  display: grid;
+  grid-template-columns: 5.75rem 1fr;
+  gap: 0.75rem;
+}
+
+.report-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.report-note {
+  margin-top: 1.25rem;
+  padding: 0.25rem 1rem 0.75rem;
+  border-left: 4px solid var(--sun);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.report-note h3 {
+  margin-top: 0.75rem;
+}
+
+.report-note p {
+  margin: 0.25rem 0 0;
+}
+
+.report-unlocks ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-unlocks li {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.4rem 0.4rem 0.6rem;
+  border-radius: var(--radius-m);
+  background: var(--paper-2);
+  font-weight: 700;
+}
+
+.report-unlocks li > :first-child {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.report-unlocks .hint {
+  font-weight: 400;
+}
+
+.report-move {
+  background: var(--holo);
+  color: var(--ink);
+  font-size: 2.5rem;
+}
+
+.report-photos {
+  margin: 1.25rem 0 0;
+  font-weight: 700;
+}
+
+.report-empty {
+  margin: 1rem 0 0;
+}
+
+/* Prizes that open on a later camp day */
+.tile.is-locked,
+.chip.is-locked {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.tile.is-locked:hover {
+  transform: none;
+  border-color: var(--paper-2);
+}
+
+.tile.is-locked .tile-preview {
+  filter: grayscale(1);
+}
+
+.tile-lock {
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+
+.tile-lock::before,
+.chip-lock::before {
+  content: '🔒 ';
+}
+
+.chip-lock {
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .profile-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .profile-photo {
+    width: min(100%, 15rem);
+  }
+
+  .profile-info {
+    width: 100%;
+  }
+
+  .report {
+    padding: 1rem;
+  }
+
+  .report-plan li {
+    grid-template-columns: 5.25rem 1fr;
+    gap: 0.5rem;
+  }
+}

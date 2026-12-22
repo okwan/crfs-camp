@@ -20,6 +20,7 @@ import { Performers } from './collections/Performers'
 import { Sponsors } from './collections/Sponsors'
 import { Videos } from './collections/Videos'
 import { Contests } from './collections/Contests'
+import { DailyUnlocks } from './collections/DailyUnlocks'
 import { StarPictures } from './collections/StarPictures'
 import { Stars } from './collections/Stars'
 import { Votes } from './collections/Votes'
@@ -69,7 +70,7 @@ export default buildConfig({
   },
   endpoints: [guideImagesEndpoint],
   // Menu order: what organizers use most comes first.
-  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, Votes, Performers, Videos, Sponsors, Users, Media, Attendance, StarPictures].map(
+  collections: [Registrations, Campers, Seasons, Camps, Updates, Photos, Stars, Contests, DailyUnlocks, Votes, Performers, Videos, Sponsors, Users, Media, Attendance, StarPictures].map(
     // Every label and help line in English and Chinese (src/admin/zh.ts).
     localizeCollection,
   ),

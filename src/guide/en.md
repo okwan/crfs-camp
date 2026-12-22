@@ -298,6 +298,25 @@ The top of the list counts who's here, late, absent and not yet marked. Marks ma
 
 At the bottom of the roll call, tap **Download the whole camp (spreadsheet)** for every day's marks in one file that opens in Excel or Google Sheets. To fix a mark, open that day on the roll call and tap the right button.
 
+## Kids' own stars and daily unlocks
+
+Every child signed up under a family's account has their own star: a 3D character that works like a profile picture. Parents find it under **My account → Your kids' stars**, make it with their child, and change it any time. A child's own star is private (only the family and staff see it) and is separate from the Build-A-Star contest below.
+
+### Daily unlocks
+
+Some items (hats, outfits, backdrops, dance moves and so on) are prizes that open on camp days, the same day for every child whether or not they came. The more days of camp, the more they collect.
+
+1. In the admin area, open **Build-A-Star → Daily unlocks** and press **Create new**.
+2. Pick the day under **Unlocks on**, then the items under **Items that unlock**.
+3. Optionally write a **Message for parents**, like "Today we learned our first dance!" (switch **Writing in** to 中文 to add the Chinese).
+4. Save.
+
+Items you don't put on any day can be used from the start. Body, skin and hair are never locked. If you move an item to a later day, a child who already wears it keeps it.
+
+### The daily report
+
+On each camp day, parents see a short report on their child's star page: whether the child was marked present, the day's schedule from the camp, your message for that day, the items that unlocked, and how many new photos are in the album. Parents can step back through earlier camp days. Nothing extra to do: it comes from the schedule, roll call, photos and daily unlocks you already keep up to date.
+
 ## Build-A-Star contest
 
 Build-A-Star lets kids design their own 3D star character, get a name and short story for it, and enter it in a contest. Families then vote for their favourites. A parent must be signed in for a child to play.

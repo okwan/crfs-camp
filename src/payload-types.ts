@@ -75,6 +75,7 @@ export interface Config {
     photos: Photo;
     stars: Star;
     contests: Contest;
+    'daily-unlocks': DailyUnlock;
     votes: Vote;
     performers: Performer;
     videos: Video;
@@ -98,6 +99,7 @@ export interface Config {
     photos: PhotosSelect<false> | PhotosSelect<true>;
     stars: StarsSelect<false> | StarsSelect<true>;
     contests: ContestsSelect<false> | ContestsSelect<true>;
+    'daily-unlocks': DailyUnlocksSelect<false> | DailyUnlocksSelect<true>;
     votes: VotesSelect<false> | VotesSelect<true>;
     performers: PerformersSelect<false> | PerformersSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
@@ -204,6 +206,19 @@ export interface Camper {
   allergies?: string | null;
   medical?: string | null;
   supportNeeds?: string | null;
+  avatar?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * When the family last saved this child’s star profile on the site.
+   */
+  avatarSavedAt?: string | null;
   emergencyContact: {
     name: string;
     relationship?: string | null;
@@ -506,6 +521,71 @@ export interface Contest {
   createdAt: string;
 }
 /**
+ * Each child has their own star profile. Pick a day and the items that unlock that day for every child. Items not on any day can be used from the start. Your message shows in that day’s report for parents.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-unlocks".
+ */
+export interface DailyUnlock {
+  id: number;
+  title?: string | null;
+  unlocksOn: string;
+  items: (
+    | 'accessory:mic'
+    | 'accessory:tophat'
+    | 'accessory:crown'
+    | 'accessory:headphones'
+    | 'accessory:bow'
+    | 'accessory:glasses'
+    | 'accessory:cap'
+    | 'accessory:flower'
+    | 'accessory:mask'
+    | 'outfitStyle:jacket'
+    | 'outfitStyle:hoodie'
+    | 'outfitStyle:dress'
+    | 'outfitStyle:tux'
+    | 'outfitStyle:sequin'
+    | 'pattern:stars'
+    | 'pattern:stripes'
+    | 'pattern:dots'
+    | 'eyes:sparkle'
+    | 'eyes:happy'
+    | 'eyes:starry'
+    | 'eyes:wink'
+    | 'eyes:sleepy'
+    | 'mouth:grin'
+    | 'mouth:sing'
+    | 'mouth:tongue'
+    | 'mouth:smirk'
+    | 'stage:sunset'
+    | 'stage:ocean'
+    | 'stage:candy'
+    | 'stage:galaxy'
+    | 'stage:forest'
+    | 'stage:gold'
+    | 'effect:notes'
+    | 'effect:hearts'
+    | 'effect:confetti'
+    | 'effect:bubbles'
+    | 'move:moonwalk'
+    | 'move:highnote'
+    | 'move:bow'
+    | 'move:jazzhands'
+    | 'move:cartwheel'
+    | 'move:freeze'
+    | 'move:dramatic'
+    | 'move:pointstep'
+    | 'move:bodywave'
+    | 'move:fingerheart'
+  )[];
+  /**
+   * Optional, like “Today we learned our first dance!” Shown in every child’s report for this day.
+   */
+  message?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Votes from the community. Delete a vote here if it breaks the rules; the star’s total updates by itself.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -690,6 +770,10 @@ export interface PayloadLockedDocument {
         value: number | Contest;
       } | null)
     | ({
+        relationTo: 'daily-unlocks';
+        value: number | DailyUnlock;
+      } | null)
+    | ({
         relationTo: 'votes';
         value: number | Vote;
       } | null)
@@ -808,6 +892,8 @@ export interface CampersSelect<T extends boolean = true> {
   allergies?: T;
   medical?: T;
   supportNeeds?: T;
+  avatar?: T;
+  avatarSavedAt?: T;
   emergencyContact?:
     | T
     | {
@@ -964,6 +1050,18 @@ export interface ContestsSelect<T extends boolean = true> {
   generationsPerAccount?: T;
   votesPerAccount?: T;
   resultsPublished?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "daily-unlocks_select".
+ */
+export interface DailyUnlocksSelect<T extends boolean = true> {
+  title?: T;
+  unlocksOn?: T;
+  items?: T;
+  message?: T;
   updatedAt?: T;
   createdAt?: T;
 }

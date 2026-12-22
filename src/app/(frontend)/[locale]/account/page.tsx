@@ -10,12 +10,15 @@ import { isLocale } from '@/i18n/config'
 import { getAttendanceDictionary } from '@/i18n/attendance'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPhotosDictionary } from '@/i18n/photos'
+import { getProfileDictionary } from '@/i18n/profile'
 import { getScheduleDictionary } from '@/i18n/schedule'
 import { fill, getSignupDictionary } from '@/i18n/signup'
 import { getStarDictionary } from '@/i18n/star'
 import config from '@/payload.config'
 import { formatDate, formatRange } from '@/signup/dates'
 import { getPublishedSeason, signupWindow } from '@/signup/server'
+import { KidThumb } from '@/star/KidThumb'
+import { profileLook } from '@/star/profile'
 import { StarCard } from '@/star/StarCard'
 import { pageMeta } from '@/i18n/titles'
 
@@ -42,7 +45,8 @@ export default async function AccountPage(props: {
 
   const payload = await getPayload({ config: await config })
   const st = getStarDictionary(locale)
-  const [regs, season, stars] = await Promise.all([
+  const pr = getProfileDictionary(locale)
+  const [regs, season, stars, kids] = await Promise.all([
     payload.find({
       collection: 'registrations',
       where: { guardian: { equals: user.id } },
@@ -60,6 +64,15 @@ export default async function AccountPage(props: {
       depth: 0,
       sort: '-updatedAt',
       limit: 6,
+    }),
+    payload.find({
+      collection: 'campers',
+      where: { guardian: { equals: user.id } },
+      overrideAccess: true,
+      depth: 0,
+      sort: 'firstName',
+      limit: 20,
+      select: { firstName: true, avatar: true },
     }),
   ])
   const window = signupWindow(season)
@@ -143,6 +156,34 @@ export default async function AccountPage(props: {
               </p>
             )}
           </section>
+
+          {kids.docs.length > 0 && (
+            <section className="account-kids" aria-labelledby="kids-heading">
+              <h2 id="kids-heading">{pr.sectionTitle}</h2>
+              <p className="hint">{pr.sectionIntro}</p>
+              <ul className="kid-list">
+                {kids.docs.map((k) => {
+                  const look = profileLook(k)
+                  return (
+                    <li key={k.id}>
+                      <Link href={`/${locale}/account/kids/${k.id}`} className="kid-card">
+                        {k.avatar ? (
+                          <KidThumb look={look} crop="head" px={160} className="kid-card-photo" />
+                        ) : (
+                          // No star yet: no 3D to draw, just a prompt to make one.
+                          <span className="kid-card-photo kid-card-empty" aria-hidden="true">
+                            ★
+                          </span>
+                        )}
+                        <span className="kid-card-name">{look.creatorName}</span>
+                        <span className="kid-card-sub">{k.avatar ? pr.openProfile : fill(pr.makeStar, { name: look.creatorName })}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
           {stars.docs.length > 0 && (
             <section className="account-stars" aria-labelledby="stars-heading">
