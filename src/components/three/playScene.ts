@@ -16,6 +16,8 @@ type Options = {
   name: string
   /** The star's signature move, danced when every floating star is collected. */
   move: string
+  /** Beats of music so far, or null when it's quiet. */
+  beat: () => number | null
   onReady: () => void
   onCount: (got: number, round: number) => void
   onDance: (move: string | null) => void
@@ -193,8 +195,9 @@ export function createPlayScene(host: HTMLElement, opts: Options) {
   scene.add(sticks)
   let cheer = 0 // 0..1: how hard the crowd waves
   let wave = 0
-  const waveSticks = (dt: number) => {
-    wave += dt * (1.6 + cheer * 5)
+  const waveSticks = (dt: number, beats: number | null = null) => {
+    if (beats == null) wave += dt * (1.6 + cheer * 5)
+    else wave = beats * Math.PI // one side to the other every beat
     seats.forEach((s, i) => {
       const w = Math.sin(wave + s.wave * 0.25)
       dummy.position.set(s.x, s.y + Math.abs(w) * 0.16 * cheer, s.z)
@@ -391,6 +394,8 @@ export function createPlayScene(host: HTMLElement, opts: Options) {
     }
 
     standee.root.position.set(world.x, 0.012, world.z) // its shadow lies just above the floor
+    const beats = opts.beat()
+    standee.keepTime(beats)
     standee.lead(world.face, speed, world.y)
     standee.update(Math.min(dt, 0.05), t, false)
 
@@ -418,7 +423,7 @@ export function createPlayScene(host: HTMLElement, opts: Options) {
     if (world.goal) ring.position.set(world.goal.x, 0.015, world.goal.z)
 
     cheer = Math.max(dancing ? 0.7 : 0, cheer - dt * 0.6)
-    if (!calm) waveSticks(dt)
+    if (!calm) waveSticks(dt, beats)
     if (confetti.visible) {
       bits.forEach((b, i) => {
         b.v.y -= 7 * dt

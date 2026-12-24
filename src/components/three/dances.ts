@@ -144,8 +144,11 @@ export function idle(t: number, type: string, hasMic: boolean): Pose {
   return pose
 }
 
-type Dance = {
+export type Dance = {
+  /** Seconds once through, when there's no music. */
   length: number
+  /** Beats once through when there's music, so its steps land on the beat. */
+  beats: number
   pose: (p: number, t: number, hasMic: boolean) => Pose
   heartAt?: number
   wink?: [number, number]
@@ -155,6 +158,7 @@ export const DANCES: Record<string, Dance> = {
   // Two turns with arms out, then a V.
   spin: {
     length: 1.9,
+    beats: 4,
     pose: (p) => {
       const q = ease(Math.min(1, p / 0.75))
       const v = hold(p, 0.7, 1.05, 0.1)
@@ -174,6 +178,7 @@ export const DANCES: Record<string, Dance> = {
   // Glide backwards with heel pops, then slide home.
   moonwalk: {
     length: 3,
+    beats: 8,
     pose: (p) => {
       const ph = p * PI * 8
       const step = hold(p, 0, 0.85, 0.08)
@@ -196,6 +201,7 @@ export const DANCES: Record<string, Dance> = {
   // Up on tiptoe, arm reaching for the sky, a big wobbly note.
   highnote: {
     length: 2.6,
+    beats: 6,
     pose: (p, t, hasMic) => {
       const k = hold(p, 0.05, 0.92, 0.15)
       const vib = S(t * 34) * 0.025 * k
@@ -219,6 +225,7 @@ export const DANCES: Record<string, Dance> = {
   // A sweeping, grand bow.
   bow: {
     length: 2.4,
+    beats: 6,
     pose: (p) => {
       const sweep = ease(Math.min(1, p / 0.3))
       const k = hold(p, 0.2, 0.85, 0.15)
@@ -237,6 +244,7 @@ export const DANCES: Record<string, Dance> = {
   // Arms up and out, hands shaking, knees bouncing.
   jazzhands: {
     length: 2.2,
+    beats: 4,
     pose: (p, t) => {
       const k = hold(p, 0, 1, 0.12)
       const bounce = Math.abs(S(t * 7)) * k
@@ -260,6 +268,7 @@ export const DANCES: Record<string, Dance> = {
   // Over the top sideways, arms and legs like a star.
   cartwheel: {
     length: 2,
+    beats: 4,
     pose: (p) => {
       const q = ease(Math.min(1, p / 0.8))
       const k = hold(p, 0, 0.95, 0.1)
@@ -279,6 +288,7 @@ export const DANCES: Record<string, Dance> = {
   // A shimmy, then FREEZE in a pose.
   freeze: {
     length: 2.8,
+    beats: 6,
     pose: (p, t) => {
       const shimmy = hold(p, 0, 0.38, 0.06)
       const k = hold(p, 0.38, 0.96, 0.03)
@@ -300,6 +310,7 @@ export const DANCES: Record<string, Dance> = {
   // Gasp! Hand up by the forehead, leaning back.
   dramatic: {
     length: 2.6,
+    beats: 6,
     pose: (p, t) => {
       const k = hold(p, 0.08, 0.9, 0.1)
       return {
@@ -318,6 +329,7 @@ export const DANCES: Record<string, Dance> = {
   // K-pop: step side to side, pointing up on the beat.
   pointstep: {
     length: 3.2,
+    beats: 8,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.08)
       const beat = p * 8
@@ -345,6 +357,7 @@ export const DANCES: Record<string, Dance> = {
   // K-pop: a smooth wave rolling down from head to knees.
   bodywave: {
     length: 3,
+    beats: 6,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.1)
       const w = (lag: number) => S(p * PI * 6 - lag) * k
@@ -368,6 +381,7 @@ export const DANCES: Record<string, Dance> = {
   // K-pop: bounce, bounce, then a finger heart and a wink.
   fingerheart: {
     length: 3,
+    beats: 6,
     heartAt: 0.45,
     wink: [0.45, 0.95],
     pose: (p, t) => {
@@ -392,6 +406,7 @@ export const DANCES: Record<string, Dance> = {
   // Straight arms swing across, in front and then behind, with the hips going the other way.
   floss: {
     length: 3.2,
+    beats: 6,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.06)
       const ph = p * PI * 12
@@ -413,6 +428,7 @@ export const DANCES: Record<string, Dance> = {
   // Stiff arms at right angles that click from one pose to the next.
   robot: {
     length: 3.6,
+    beats: 8,
     pose: (p) => {
       const pose = hits(
         p * 8,
@@ -430,6 +446,7 @@ export const DANCES: Record<string, Dance> = {
   // Arms straight out while a ripple runs from one hand to the other.
   armwave: {
     length: 3.2,
+    beats: 6,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.1)
       const w = (lag: number) => S(p * PI * 6 - lag) * k
@@ -450,9 +467,10 @@ export const DANCES: Record<string, Dance> = {
   // Knees up on the spot, arms pumping.
   runningman: {
     length: 3,
+    beats: 8,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.06)
-      const s = S(p * PI * 10)
+      const s = S(p * PI * 8)
       const [l, r] = [Math.max(0, s) * k, Math.max(0, -s) * k]
       return {
         lHip: [-1.15 * l + 0.4 * r, 0, 0.03],
@@ -473,6 +491,7 @@ export const DANCES: Record<string, Dance> = {
   // Hips one way, shoulders the other, sinking low and coming back up.
   twist: {
     length: 3.4,
+    beats: 6,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.08)
       const s = S(p * PI * 12) * k
@@ -496,6 +515,7 @@ export const DANCES: Record<string, Dance> = {
   // One arm points to the sky, then down across to the other hip.
   disco: {
     length: 3.2,
+    beats: 8,
     pose: (p) => {
       const up: Pose = { rSh: [-0.2, 0, -UP], rEl: [0, 0, 0], lSh: [0, 0, 0.6], lEl: [-1.5, 0.6, 0], hips: [0, 0, 0.12], side: 0.08, head: [-0.1, -0.3, -0.1], rHip: [0, 0, -0.3] }
       const down: Pose = { rSh: [-0.75, 0, 0.45], rEl: [-0.1, 0, 0], lSh: [0, 0, 0.6], lEl: [-1.5, 0.6, 0], hips: [0, 0, -0.12], side: -0.08, head: [0.15, 0.3, 0.1], rHip: [-0.2, 0, -0.1], rKn: [0.4, 0, 0] }
@@ -505,6 +525,7 @@ export const DANCES: Record<string, Dance> = {
   // Jump out into a star shape and back in.
   starjump: {
     length: 3,
+    beats: 5,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.05)
       const beat = p * 5
@@ -529,6 +550,7 @@ export const DANCES: Record<string, Dance> = {
   // Leaning back with an invisible guitar, strumming hard.
   airguitar: {
     length: 3.2,
+    beats: 6,
     pose: (p, t) => {
       const k = hold(p, 0, 1, 0.08)
       const strum = S(t * 20) * k
@@ -552,6 +574,7 @@ export const DANCES: Record<string, Dance> = {
   // Elbows out like wings, flap, flap, wiggle.
   chicken: {
     length: 3.2,
+    beats: 8,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.06)
       const wiggle = p > 0.6 ? 1 : 0
@@ -576,6 +599,7 @@ export const DANCES: Record<string, Dance> = {
   // K-pop: galloping with crossed wrists, then a lasso in the air.
   ponyride: {
     length: 3.6,
+    beats: 6,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.06)
       const ph = p * PI * 12
@@ -613,6 +637,7 @@ export const DANCES: Record<string, Dance> = {
   // Stomp, stomp, clap.
   stompclap: {
     length: 3.2,
+    beats: 8,
     pose: (p) => {
       const open: V3 = [-0.75, 0, 0.75]
       const stomp = (left: boolean): Pose => ({
@@ -632,6 +657,7 @@ export const DANCES: Record<string, Dance> = {
   // One hand behind the head, the other arm ticking round like a garden sprinkler.
   sprinkler: {
     length: 3.4,
+    beats: 7,
     pose: (p) => {
       const k = hold(p, 0, 1, 0.08)
       const tick = Math.floor(p * 14) / 14
@@ -648,6 +674,30 @@ export const DANCES: Record<string, Dance> = {
       }
     },
   },
+}
+
+/** A dance under way: how far through it is (0 to 1), and the beat it started on if there's music. */
+export type Going = { d: Dance; p: number; from: number | null }
+
+/**
+ * Moves a dance on by `dt` seconds or, with music, to where the beat has got to. Past the end, `p`
+ * is 1 or more. Music that starts or stops part of the way through doesn't make it jump.
+ */
+export function advance(g: Going, dt: number, beat: number | null) {
+  if (beat == null) {
+    g.from = null
+    g.p += dt / g.d.length
+  } else {
+    g.from ??= Math.floor(beat) - Math.floor(g.p * g.d.beats)
+    g.p = Math.max(0, (beat - g.from) / g.d.beats)
+  }
+}
+
+/** Back to the start for another go, keeping time. */
+export function again(g: Going) {
+  const times = Math.floor(g.p)
+  g.p -= times
+  if (g.from != null) g.from += times * g.d.beats
 }
 
 /** The dance for a move. Unknown moves get a spin. */
