@@ -4,7 +4,10 @@ import { LEAD_IN, songLength, SONGS, songUrl, type Song } from './songs'
 const TIMES = 2
 /** Start loading the next song this many seconds before it's due. */
 const EARLY = 10
-const VOLUME = 0.7
+/** The files are about as loud as streamed music (-15 LUFS); this brings them down to a gentle -24. */
+const VOLUME = 0.35
+/** Seconds the first song takes to fade in, so it never startles anyone. */
+const FADE_IN = 2
 const KEY = 'star-music'
 
 /** Remembers on this device whether a child turned the music off. */
@@ -74,7 +77,12 @@ export function createMusic(first = Math.floor(Math.random() * SONGS.length)) {
     source.loopStart = LEAD_IN
     source.loopEnd = LEAD_IN + songLength(song)
     const gain = c.createGain()
-    gain.gain.value = VOLUME
+    if (last) gain.gain.value = VOLUME
+    else {
+      gain.gain.value = 0
+      gain.gain.setValueAtTime(0, at)
+      gain.gain.linearRampToValueAtTime(VOLUME, at + FADE_IN)
+    }
     source.connect(gain).connect(c.destination)
     source.start(at, LEAD_IN)
     playing = [...playing.slice(-1), { song, source, gain, at, beat0 }]
