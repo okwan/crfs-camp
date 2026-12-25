@@ -7144,6 +7144,46 @@ body::after {
 
 .play-count {
   font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The smallest phones: keep the bar to one line, or the hint and the stage move down. */
+@media (max-width: 360px) {
+  .play-bar {
+    gap: 0.4rem;
+    padding-inline: 0.6rem;
+  }
+
+  .play-done,
+  .play-count {
+    padding-inline: 0.75rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
+
+.play-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-3);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.play-sound svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .play-count span {
@@ -7282,6 +7322,7 @@ body::after {
 }
 
 .play-done:focus-visible,
+.play-sound:focus-visible,
 .play-jump:focus-visible {
   outline: 3px solid var(--sun);
   outline-offset: 3px;

@@ -102,6 +102,7 @@ const en = {
   playHintKeys: 'Move with the arrow keys, or click where to go. Press space to jump.',
   playJump: 'Jump',
   playDances: 'Dances',
+  playMusic: 'Music',
   playLoading: 'Setting up the stage…',
   playNo3d: 'This device can’t show the 3D stage. Try another phone or computer.',
   // voting
@@ -225,6 +226,7 @@ const zh: typeof en = {
   playHintKeys: '用方向键移动，或点击想去的地方。按空格键跳跃。',
   playJump: '跳',
   playDances: '舞蹈',
+  playMusic: '音乐',
   playLoading: '正在布置舞台…',
   playNo3d: '这台设备无法显示 3D 舞台，请换一部手机或电脑试试。',
   judging: '作品提交已截止。投票将于 {date} 开始。',

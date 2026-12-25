@@ -303,7 +303,7 @@ At the bottom of the roll call, tap **Download the whole camp (spreadsheet)** fo
 
 Every child signed up under a family's account has their own star: a 3D character that works like a profile picture. Parents find it under **My account → Your kids' stars**, make it with their child, and change it any time. A child's own star is private (only the family and staff see it) and is separate from the Build-A-Star contest below.
 
-Once a star is made, **Play with (name)'s star** puts it on a concert stage. Kids walk it around with the on-screen stick, the arrow keys or by tapping where to go, jump to collect floating stars, and pick any dance. Nothing is scored or saved. Dances you set as prizes stay locked there too until their day.
+Once a star is made, **Play with (name)'s star** puts it on a concert stage. Kids walk it around with the on-screen stick, the arrow keys or by tapping where to go, jump to collect floating stars, and pick any dance. Upbeat music plays and the dances keep to its beat; the speaker button at the top right turns it off, and a phone on silent stays quiet. The songs were made for the camp, so there is nothing to license. Nothing is scored or saved. Dances you set as prizes stay locked there too until their day.
 
 ### Daily unlocks
 

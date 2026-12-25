@@ -306,6 +306,7 @@ test.describe('Phone: signed-in flows', () => {
       await page.locator('.studio-finish').tap()
       await page.waitForURL((u) => u.pathname === href)
       // Play mode opens over the page with the saved star, and closes again.
+      const song = page.waitForResponse(/\/music\/.+\.mp3$/)
       await page.locator('.profile-photo button').tap()
       await expect(page.locator('.play-stage[data-ready]')).toBeVisible({ timeout: 30_000 })
       await expect(page.locator('.play-dances .chip')).toHaveCount(MOVES.length)
@@ -318,6 +319,13 @@ test.describe('Phone: signed-in flows', () => {
       await expect(dance).toHaveAttribute('aria-pressed', 'false')
       expect(await sidewaysOverflow(page)).toBeNull()
       await shot(page, testInfo, `${locale}-play`)
+      // Music plays until it's turned off, and stays off next time.
+      expect((await song).status()).toBe(200)
+      const sound = page.locator('.play-sound')
+      await expect(sound).toHaveAttribute('aria-pressed', 'true')
+      await sound.tap()
+      await expect(sound).toHaveAttribute('aria-pressed', 'false')
+      expect(await page.evaluate(() => localStorage.getItem('star-music'))).toBe('off')
       await page.locator('.play-done').tap()
       await expect(page.locator('dialog.play')).toHaveCount(0)
       expect(errors).toEqual([])

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { buildCharacter, JOINTS, type Character, type Look } from './character'
-import { danceFor, idle, JUMP, REST, stride, type Pose } from './dances'
+import { advance, again, danceFor, idle, JUMP, REST, stride, type Going, type Pose } from './dances'
 import { hasIdol, loadIdol, wearIdol } from './idolBody'
 
 /** Height of a star without big hair or a hat, in world units (the studio fits it to the card). */
@@ -27,7 +27,9 @@ export function createStandee() {
   /** Set if the models can't load: the code-built star shows instead. */
   let noModels = false
   const body = { lift: 0, drop: 0, side: 0, slide: 0, turn: 0 }
-  let dance: { d: ReturnType<typeof danceFor>; start: number; loop: boolean } | null = null
+  let dance: (Going & { loop: boolean }) | null = null
+  /** Beats of music so far, or null when it's quiet. */
+  let beat: number | null = null
   /** Set while a child walks the star around (play mode): where it faces, how fast it goes, how high it is. */
   let led: { face: number; speed: number; air: number } | null = null
   let steps = 0
@@ -76,13 +78,14 @@ export function createStandee() {
     if (!c) return
     let target: Pose
     if (dance) {
-      const p = (t - dance.start) / dance.d.length
-      if (p >= 1) {
-        dance = dance.loop ? { ...dance, start: t } : null
+      advance(dance, dt, beat)
+      if (dance.p >= 1) {
+        if (dance.loop) again(dance)
+        else dance = null
         unwind(c)
-        target = dance ? dance.d.pose(0, t, c.hasMic) : idle(t, c.look.performerType, c.hasMic)
-      } else target = dance.d.pose(p, t, c.hasMic)
-      if (dance?.d.heartAt != null && heartT < 0 && p >= dance.d.heartAt) heartT = 0
+      }
+      target = dance ? dance.d.pose(dance.p, t, c.hasMic) : idle(t, c.look.performerType, c.hasMic)
+      if (dance?.d.heartAt != null && heartT < 0 && dance.p >= dance.d.heartAt) heartT = 0
     } else if (led && led.air > 0.02) target = JUMP
     else if (led && led.speed > 0.05) {
       steps += dt * (4 + led.speed * 9)
@@ -108,7 +111,7 @@ export function createStandee() {
 
     // Blinks and winks.
     const wink = dance?.d.wink
-    const p = dance ? (t - dance.start) / dance.d.length : 0
+    const p = dance?.p ?? 0
     const winking = !!wink && p > wink[0] && p < wink[1]
     if (t > nextBlink + 0.13) nextBlink = t + 2 + Math.random() * 3
     const blink = t > nextBlink && t < nextBlink + 0.13
@@ -192,12 +195,16 @@ export function createStandee() {
     /** Plays a move, by its id from MOVES. */
     dance(move: string, loop = false) {
       if (character) unwind(character)
-      dance = { d: danceFor(move), start: clock, loop }
+      dance = { d: danceFor(move), p: 0, from: null, loop }
       heartT = -1
     },
     stopDance() {
       if (dance && character) unwind(character)
       dance = null
+    },
+    /** Play mode: dance to the music. `beats` counts up as it plays; null when it's quiet. */
+    keepTime(beats: number | null) {
+      beat = beats
     },
     /** Play mode: face this way, walk at this speed (0 to 1) and stand this high off the floor. */
     lead(face: number, speed: number, air: number) {

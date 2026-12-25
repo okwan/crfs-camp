@@ -9,6 +9,7 @@ import type { StarDictionary } from '@/i18n/star'
 import { MOVES, type StarChoices } from '@/star/options'
 import { BACKDROPS } from '@/star/StarPortrait'
 
+import { createMusic, musicWanted, rememberMusic, type Music } from './music'
 import { PER_ROUND } from './world'
 
 export type PlayProps = {
@@ -45,6 +46,8 @@ export default function PlayStage({ look, name, locale, t, locked = {}, onClose 
   const [got, setGot] = useState(0)
   const [dance, setDance] = useState<string | null>(null)
   const [moved, setMoved] = useState(false)
+  const music = useRef<Music | null>(null)
+  const [sound, setSound] = useState(musicWanted) // only ever drawn in the browser
 
   useEffect(() => {
     const d = dialog.current
@@ -55,7 +58,11 @@ export default function PlayStage({ look, name, locale, t, locked = {}, onClose 
         look,
         name,
         move: look.move,
-        onReady: () => setState('ready'),
+        beat: () => music.current?.beat() ?? null,
+        onReady: () => {
+          setState('ready')
+          music.current?.set(musicWanted())
+        },
         onCount: setGot,
         onDance: setDance,
       })
@@ -68,6 +75,28 @@ export default function PlayStage({ look, name, locale, t, locked = {}, onClose 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the star doesn't change while playing
   }, [])
+
+  // ---------- music ----------
+  useEffect(() => {
+    const m = (music.current = createMusic())
+    const wake = () => m.wake()
+    const away = () => m.hide(document.hidden)
+    // Phones only allow sound after a finger lifts or a key is pressed.
+    const taps = ['pointerup', 'touchend', 'click', 'keydown'] as const
+    for (const e of taps) window.addEventListener(e, wake, true)
+    document.addEventListener('visibilitychange', away)
+    return () => {
+      for (const e of taps) window.removeEventListener(e, wake, true)
+      document.removeEventListener('visibilitychange', away)
+      m.dispose()
+      music.current = null
+    }
+  }, [])
+  const toggleSound = () => {
+    rememberMusic(!sound)
+    music.current?.set(!sound)
+    setSound(!sound)
+  }
 
   // ---------- keys ----------
   useEffect(() => {
@@ -149,6 +178,14 @@ export default function PlayStage({ look, name, locale, t, locked = {}, onClose 
             <span aria-hidden="true">★ </span>
             {got === PER_ROUND ? t.playAll : fill(t.playCount, { n: got, total: PER_ROUND })}
           </p>
+        )}
+        {ready && (
+          <button type="button" className="play-sound" aria-label={t.playMusic} aria-pressed={sound} onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+              <path d={sound ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M15.8 9.5l5 5M20.8 9.5l-5 5'} />
+            </svg>
+          </button>
         )}
       </div>
 
